@@ -29,7 +29,7 @@ export function startMatch(matchId: string): Promise<MatchRecord> {
 export function finishMatch(
   matchId: string,
   input: {
-    finishReason?: "time" | "goals" | "manual" | "penalties";
+    finishReason?: "time" | "goals" | "manual" | "penalties" | "draw_both_out";
     penaltyWinnerTeamId?: string | null;
   } = {}
 ): Promise<MatchRecord> {

@@ -55,7 +55,7 @@ export interface MatchRecord {
   homeScore: number;
   awayScore: number;
   status: "scheduled" | "running" | "finished";
-  finishReason: "time" | "goals" | "manual" | "penalties" | null;
+  finishReason: "time" | "goals" | "manual" | "penalties" | "draw_both_out" | null;
   penaltyWinnerTeamId: string | null;
   startedAt: string | null;
   finishedAt: string | null;

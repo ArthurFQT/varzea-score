@@ -1,4 +1,4 @@
-import { Clock, Flag, ShieldQuestion } from "lucide-react";
+import { Clock, Flag, ShieldQuestion, UsersRound } from "lucide-react";
 import type { Team } from "../../types/player";
 
 interface TimeUpActionsProps {
@@ -6,7 +6,9 @@ interface TimeUpActionsProps {
   awayTeam?: Team;
   allowPenalties: boolean;
   isDraw: boolean;
+  canDrawBothOut: boolean;
   onFinishByTime: () => void;
+  onDrawBothOut: () => void;
   onAddExtraTime: (minutes: number) => void;
   onPenaltyWinner: (teamId: string) => void;
 }
@@ -16,7 +18,9 @@ export function TimeUpActions({
   awayTeam,
   allowPenalties,
   isDraw,
+  canDrawBothOut,
   onFinishByTime,
+  onDrawBothOut,
   onAddExtraTime,
   onPenaltyWinner,
 }: TimeUpActionsProps) {
@@ -31,6 +35,13 @@ export function TimeUpActions({
         <Flag size={16} />
         Saiu, acaba
       </button>
+
+      {canDrawBothOut && (
+        <button onClick={onDrawBothOut} className="w-full flex items-center justify-center gap-2 rounded-lg border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm font-bold text-zinc-200">
+          <UsersRound size={16} />
+          Empate: sai os dois
+        </button>
+      )}
 
       <div className="grid grid-cols-3 gap-2">
         {[1, 3, 5].map((minutes) => (

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LiveMatchScreen } from "../match/LiveMatchScreen";
 import { MatchHistoryScreen } from "../match/MatchHistoryScreen";
 import { MatchSetupScreen } from "../match/MatchSetupScreen";
+import { NextMatchSuggestion, type SuggestedMatch } from "../match/NextMatchSuggestion";
 import { StatsScreen } from "../match/StatsScreen";
 import { Alert } from "../ui/Alert";
 import { useConfirmDialog } from "../../hooks/useConfirmDialog";
@@ -23,6 +24,36 @@ const MATCH_TABS: { id: MatchTab; label: string; icon: typeof Play }[] = [
   { id: "history", label: "Historico", icon: History },
   { id: "stats", label: "Stats", icon: Trophy },
 ];
+
+function getWinnerTeamId(match: MatchRecord) {
+  if (match.penaltyWinnerTeamId) return match.penaltyWinnerTeamId;
+  if (match.homeScore > match.awayScore) return match.homeTeamId;
+  if (match.awayScore > match.homeScore) return match.awayTeamId;
+  return null;
+}
+
+function getMatchFinishedTime(match: MatchRecord) {
+  return match.finishedAt ? new Date(match.finishedAt).getTime() : 0;
+}
+
+function getNextWaitingTeams(teams: Team[], matches: MatchRecord[], excludedTeamIds: string[], count: number) {
+  const excluded = new Set(excludedTeamIds);
+  const lastPlayedByTeam = new Map<string, number>();
+
+  matches.forEach((match) => {
+    const playedAt = getMatchFinishedTime(match) || (match.startedAt ? new Date(match.startedAt).getTime() : 0);
+    [match.homeTeamId, match.awayTeamId].forEach((teamId) => {
+      lastPlayedByTeam.set(teamId, Math.max(lastPlayedByTeam.get(teamId) || 0, playedAt));
+    });
+  });
+
+  return teams
+    .filter((team) => team.id && !excluded.has(team.id))
+    .map((team, index) => ({ team, index, lastPlayedAt: lastPlayedByTeam.get(team.id || "") || 0 }))
+    .sort((a, b) => a.lastPlayedAt - b.lastPlayedAt || a.index - b.index)
+    .slice(0, count)
+    .map((entry) => entry.team);
+}
 
 export function MatchPanel({ drawEventId, teams }: MatchPanelProps) {
   const playableTeams = useMemo(() => teams.filter((team) => team.id), [teams]);
@@ -51,6 +82,34 @@ export function MatchPanel({ drawEventId, teams }: MatchPanelProps) {
     if (!scoringTeam) return [];
     return [...scoringTeam.players, ...(scoringTeam.goalkeeper ? [scoringTeam.goalkeeper] : [])];
   }, [scoringTeam]);
+
+  const nextSuggestion = useMemo((): SuggestedMatch | null => {
+    if (!match || match.status !== "finished" || playableTeams.length < 3) return null;
+
+    const history = matchHistory.some((item) => item.id === match.id) ? matchHistory : [match, ...matchHistory];
+    if (match.finishReason === "draw_both_out") {
+      const waitingTeams = getNextWaitingTeams(playableTeams, history, [match.homeTeamId, match.awayTeamId], 2);
+      if (waitingTeams.length < 2) return null;
+      return {
+        homeTeam: waitingTeams[0],
+        awayTeam: waitingTeams[1],
+        reason: "Empate tirou os dois. Entram os dois times ha mais tempo sem jogar.",
+      };
+    }
+
+    const winnerTeamId = getWinnerTeamId(match);
+    const winner = playableTeams.find((team) => team.id === winnerTeamId);
+    if (!winner) return null;
+
+    const [nextOpponent] = getNextWaitingTeams(playableTeams, history, [winner.id || ""], 1);
+    if (!nextOpponent) return null;
+
+    return {
+      homeTeam: winner,
+      awayTeam: nextOpponent,
+      reason: "Vencedor fica. Entra o proximo time da fila.",
+    };
+  }, [match, matchHistory, playableTeams]);
 
   const refreshMatchHistory = useCallback(async () => {
     if (!drawEventId) return;
@@ -147,11 +206,11 @@ export function MatchPanel({ drawEventId, teams }: MatchPanelProps) {
     setScoringTeamId(shuffled[0].id || "");
   }
 
-  async function handleCreateAndStart() {
-    if (!drawEventId || !homeTeamId || !awayTeamId || homeTeamId === awayTeamId) return;
+  async function createAndStartMatch(nextHomeTeamId: string, nextAwayTeamId: string) {
+    if (!drawEventId || !nextHomeTeamId || !nextAwayTeamId || nextHomeTeamId === nextAwayTeamId) return;
 
     try {
-      const created = await createMatch({ drawEventId, homeTeamId, awayTeamId, durationMinutes, goalLimit, allowPenalties });
+      const created = await createMatch({ drawEventId, homeTeamId: nextHomeTeamId, awayTeamId: nextAwayTeamId, durationMinutes, goalLimit, allowPenalties });
       const started = created.status === "running" ? created : await startMatch(created.id);
       hydrateMatch(started);
       await refreshMatchHistory();
@@ -160,6 +219,17 @@ export function MatchPanel({ drawEventId, teams }: MatchPanelProps) {
       console.error("Nao foi possivel iniciar a partida", error);
       setMessage("Nao foi possivel iniciar a partida.");
     }
+  }
+
+  async function handleCreateAndStart() {
+    await createAndStartMatch(homeTeamId, awayTeamId);
+  }
+
+  async function handleStartSuggestedMatch(suggestion: SuggestedMatch) {
+    setHomeTeamId(suggestion.homeTeam.id || "");
+    setAwayTeamId(suggestion.awayTeam.id || "");
+    setScoringTeamId(suggestion.homeTeam.id || "");
+    await createAndStartMatch(suggestion.homeTeam.id || "", suggestion.awayTeam.id || "");
   }
 
   async function handleGoal() {
@@ -214,11 +284,34 @@ export function MatchPanel({ drawEventId, teams }: MatchPanelProps) {
 
   async function handleFinishByTime() {
     if (!match) return;
+    const confirmed = await confirm({
+      title: "Saiu, acaba",
+      message: "Finalizar a partida agora pelo tempo encerrado?",
+      confirmLabel: "Finalizar",
+    });
+    if (!confirmed) return;
+
     const finished = await finishMatch(match.id, { finishReason: "time" });
     hydrateMatch(finished);
     await refreshMatchHistory();
     await refreshStats();
     setMessage("Partida finalizada pelo tempo.");
+  }
+
+  async function handleDrawBothOut() {
+    if (!match) return;
+    const confirmed = await confirm({
+      title: "Empate sai os dois",
+      message: "Finalizar empatado e tirar os dois times?",
+      confirmLabel: "Finalizar",
+    });
+    if (!confirmed) return;
+
+    const finished = await finishMatch(match.id, { finishReason: "draw_both_out" });
+    hydrateMatch(finished);
+    await refreshMatchHistory();
+    await refreshStats();
+    setMessage("Empate finalizado. Saem os dois times.");
   }
 
   async function handleAddExtraTime(minutes: number) {
@@ -329,16 +422,20 @@ export function MatchPanel({ drawEventId, teams }: MatchPanelProps) {
           scorerOptions={scorerOptions}
           timeLabel={timeLabel}
           isTimeUp={isTimeUp}
+          totalTeams={playableTeams.length}
           onScoringTeamChange={setScoringTeamId}
           onScorerChange={setScorerKey}
           onGoal={handleGoal}
           onFinish={handleFinish}
           onFinishByTime={handleFinishByTime}
+          onDrawBothOut={handleDrawBothOut}
           onAddExtraTime={handleAddExtraTime}
           onPenaltyWinner={handlePenaltyWinner}
           onRemoveGoal={handleRemoveGoal}
         />
       )}
+
+      {tab === "live" && match?.status === "finished" && <NextMatchSuggestion suggestion={nextSuggestion} onStart={handleStartSuggestedMatch} />}
 
       {tab === "history" && (
         <MatchHistoryScreen matches={matchHistory} teams={playableTeams} selectedMatchId={match?.id} onSelectMatch={(selected) => hydrateMatch(selected, "live")} />

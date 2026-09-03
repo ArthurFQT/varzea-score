@@ -10,7 +10,7 @@ export const createMatchSchema = z.object({
 });
 
 export const finishMatchSchema = z.object({
-  finishReason: z.enum(["time", "goals", "manual", "penalties"]).default("manual"),
+  finishReason: z.enum(["time", "goals", "manual", "penalties", "draw_both_out"]).default("manual"),
   penaltyWinnerTeamId: z.string().uuid().nullable().optional(),
 });
 

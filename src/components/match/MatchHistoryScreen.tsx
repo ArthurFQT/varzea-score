@@ -49,5 +49,6 @@ function getFinishLabel(match: MatchRecord, penaltyWinnerName?: string) {
   if (match.finishReason === "goals") return "acabou por gols";
   if (match.finishReason === "time") return "acabou no tempo";
   if (match.finishReason === "penalties") return `penaltis: ${penaltyWinnerName || "vencedor"}`;
+  if (match.finishReason === "draw_both_out") return "empate: sairam os dois";
   return "finalizada";
 }

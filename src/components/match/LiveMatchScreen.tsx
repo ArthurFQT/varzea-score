@@ -13,11 +13,13 @@ interface LiveMatchScreenProps {
   scorerOptions: { key: string; name: string }[];
   timeLabel: string;
   isTimeUp: boolean;
+  totalTeams: number;
   onScoringTeamChange: (teamId: string) => void;
   onScorerChange: (playerKey: string) => void;
   onGoal: () => void;
   onFinish: () => void;
   onFinishByTime: () => void;
+  onDrawBothOut: () => void;
   onAddExtraTime: (minutes: number) => void;
   onPenaltyWinner: (teamId: string) => void;
   onRemoveGoal: (goalId: string) => void;
@@ -32,11 +34,13 @@ export function LiveMatchScreen({
   scorerOptions,
   timeLabel,
   isTimeUp,
+  totalTeams,
   onScoringTeamChange,
   onScorerChange,
   onGoal,
   onFinish,
   onFinishByTime,
+  onDrawBothOut,
   onAddExtraTime,
   onPenaltyWinner,
   onRemoveGoal,
@@ -87,7 +91,9 @@ export function LiveMatchScreen({
           awayTeam={awayTeam}
           allowPenalties={Boolean(match.allowPenalties)}
           isDraw={match.homeScore === match.awayScore}
+          canDrawBothOut={totalTeams >= 4 && match.homeScore === match.awayScore}
           onFinishByTime={onFinishByTime}
+          onDrawBothOut={onDrawBothOut}
           onAddExtraTime={onAddExtraTime}
           onPenaltyWinner={onPenaltyWinner}
         />
