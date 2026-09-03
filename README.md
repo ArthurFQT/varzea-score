@@ -1,77 +1,107 @@
-# ⚽ Sorteio da Pelada
+# Sorteio da Pelada
 
-App web para organizar o sorteio de times de uma pelada semanal: cole a lista
-de confirmados do grupo do WhatsApp, o app separa quem pagou, cruza os nomes
-com um ranking de habilidade (1 a 5 estrelas) salvo localmente e sorteia
-times equilibrados — prontos para copiar e colar de volta no grupo.
+App para organizar sorteio de times, acompanhar partidas e gerar estatisticas da pelada.
 
-## Como funciona
+## Estado Atual
 
-1. **Colar lista** — cole o texto exatamente como sai do WhatsApp (com
-   numeração, "PAGO", ✅, seção de goleiros e lista de espera).
-2. **Conferir** — o parser identifica jogadores, goleiros e quem está
-   marcado como pago. Tudo fica editável: dá pra incluir/excluir, corrigir
-   nomes e adicionar alguém manualmente.
-3. **Notas** — quem já tem estrelas salvas de peladas anteriores aparece
-   direto no ranking; quem é novo, o app pede uma nota de 1 a 5.
-4. **Times** — você escolhe quantos jogadores por time, e o app calcula
-   quantos times formar e distribui todo mundo (incluindo goleiros) de
-   forma equilibrada pela soma de estrelas. É possível sortear de novo a
-   qualquer momento e copiar o resultado formatado para o WhatsApp.
+- Frontend em React + TypeScript + Vite.
+- Backend em Node + Express + TypeScript.
+- Banco planejado e configurado para Neon Postgres.
+- ORM com Drizzle.
+- Validacao de payloads com Zod.
 
-O banco de jogadores fica salvo no `localStorage` do navegador, então as
-notas persistem de uma pelada para a outra sem precisar de backend. Como
-isso é por navegador/dispositivo, o painel "Jogadores" tem botões para
-**exportar** o banco como `.json` e **importar** o `.json` de outra pessoa —
-é assim que o ranking é compartilhado entre quem organiza a pelada em
-aparelhos diferentes. Ao importar, jogadores novos são adicionados e os que
-já existem têm a nota atualizada pela do arquivo, sem apagar ninguém.
+## Fluxo do Produto
 
-## Stack
+1. Colar a lista do WhatsApp.
+2. Conferir jogadores, goleiros e pagamentos.
+3. Avaliar jogadores novos com estrelas.
+4. Sortear times equilibrados.
+5. Editar times depois do sorteio.
+6. Escolher quais times comecam jogando, manualmente ou por sorteio.
+7. Configurar a partida por tempo limite ou limite de gols.
+8. Registrar gols, placar final e historico.
+9. Consultar estatisticas do dia e do mes.
 
-- [React 19](https://react.dev/) + [TypeScript](https://www.typescriptlang.org/)
-- [Vite](https://vite.dev/) como build tool
-- [Tailwind CSS v4](https://tailwindcss.com/) para estilos
-- [lucide-react](https://lucide.dev/) para ícones
+## Estrutura
 
-## Estrutura do projeto
-
-```
+```text
 src/
-├── components/
-│   ├── steps/            # Um componente por etapa do fluxo (colar, conferir, notas, times)
-│   ├── StarPicker.tsx     # Seletor de estrelas reutilizável
-│   ├── StepIndicator.tsx  # Indicador visual de progresso
-│   └── PlayerDatabasePanel.tsx  # Painel para editar o banco de jogadores salvo
-├── hooks/
-│   └── usePlayerDatabase.ts  # Estado + persistência do banco de jogadores
-├── utils/
-│   ├── parseWhatsappList.ts  # Parser da lista colada do WhatsApp
-│   ├── balanceTeams.ts       # Algoritmo de balanceamento de times por estrelas
-│   ├── shareText.ts          # Formatação do texto final para o WhatsApp
-│   ├── normalize.ts          # Normalização de nomes para casar com o banco
-│   └── playerStorage.ts      # Camada de persistência (localStorage)
-├── types/
-│   └── player.ts          # Tipos centrais do domínio
-└── App.tsx                # Orquestra o fluxo entre as etapas
+  components/        UI reutilizavel e etapas do fluxo atual
+  hooks/             estado e integracao do frontend
+  types/             tipos do dominio usados no frontend
+  utils/             parser, normalizacao, balanceamento e formatacao
+
+server/
+  app.ts             app Express
+  index.ts           entrada da API
+  config/            variaveis de ambiente
+  db/                client e schema Drizzle
+  features/          rotas, validacoes e repositorios por feature
+
+drizzle/             migracoes SQL geradas pelo Drizzle Kit
 ```
 
-A lógica de domínio (parsing, balanceamento, persistência) fica isolada em
-`utils/` e `hooks/`, sem depender de React — o que facilita testar e reusar
-cada parte separadamente dos componentes visuais.
+Veja [AGENTS.md](./AGENTS.md) para o planejamento tecnico e as regras de evolucao.
 
-## Rodando localmente
+## Configurando Neon
+
+Crie um arquivo `.env` a partir de `.env.example`:
+
+```bash
+DATABASE_URL="postgresql://USER:PASSWORD@HOST.neon.tech/DB?sslmode=require"
+API_PORT=3001
+```
+
+Depois gere/aplique o schema:
+
+```bash
+npm run db:generate
+npm run db:push
+```
+
+`db:generate` cria migracoes em `drizzle/`. `db:push` aplica o schema no Neon usando `DATABASE_URL`.
+
+## Rodando Localmente
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build de produção
+O comando sobe a API em `http://localhost:3001` e o Vite no endereco exibido no terminal.
+
+## Deploy
+
+O deploy mais simples roda um unico servico Node:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Nesse modo:
+
+- `npm run build` gera o frontend em `dist/`.
+- `npm run build:api` compila a API TypeScript em `dist-server/`.
+- `npm start` roda `node dist-server/server/index.js`.
+- A API atende `/api/*`.
+- O Express serve o frontend compilado para as demais rotas.
+- O banco continua sendo o Neon via `DATABASE_URL`.
+
+Variaveis necessarias no provedor:
+
+```bash
+DATABASE_URL="postgresql://..."
+NODE_ENV="production"
+PORT="3001"
+```
+
+Localmente, `API_PORT` continua aceito. Em deploy, prefira `PORT`, que e o padrao da maioria das plataformas.
+
+## Verificacao
 
 ```bash
 npm run build
+npm run lint
 ```
-
-Gera os arquivos estáticos em `dist/`, prontos para deploy em qualquer
-hospedagem estática (Vercel, Netlify, GitHub Pages etc.).

@@ -1,0 +1,39 @@
+import express from "express";
+import path from "node:path";
+import { drawRoutes } from "./features/draws/drawRoutes.js";
+import { matchRoutes } from "./features/matches/matchRoutes.js";
+import { playerRoutes } from "./features/players/playerRoutes.js";
+import { statsRoutes } from "./features/stats/statsRoutes.js";
+import { errorHandler } from "./http/errorHandler.js";
+
+export function createApp() {
+  const app = express();
+
+  app.use(express.json({ limit: "1mb" }));
+
+  app.get("/api/health", (_request, response) => {
+    response.json({ ok: true });
+  });
+
+  app.use("/api/players", playerRoutes);
+  app.use("/api/draws", drawRoutes);
+  app.use("/api/matches", matchRoutes);
+  app.use("/api/stats", statsRoutes);
+
+  if (process.env.NODE_ENV === "production") {
+    const staticDir = path.resolve(process.cwd(), "dist");
+    app.use(express.static(staticDir));
+    app.use((request, response, next) => {
+      if (request.method !== "GET" || request.path.startsWith("/api")) {
+        next();
+        return;
+      }
+
+      response.sendFile(path.join(staticDir, "index.html"));
+    });
+  }
+
+  app.use(errorHandler);
+
+  return app;
+}
