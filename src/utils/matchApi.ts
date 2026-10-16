@@ -47,11 +47,17 @@ export function addGoal(input: {
   matchId: string;
   teamId: string;
   playerKey: string | null;
+  assistPlayerKey: string | null;
   minute: number | null;
 }): Promise<{ match: MatchRecord }> {
   return apiRequest<{ match: MatchRecord }>(`/matches/${input.matchId}/goals`, {
     method: "POST",
-    body: JSON.stringify({ teamId: input.teamId, playerKey: input.playerKey, minute: input.minute }),
+    body: JSON.stringify({
+      teamId: input.teamId,
+      playerKey: input.playerKey,
+      assistPlayerKey: input.assistPlayerKey,
+      minute: input.minute,
+    }),
   });
 }
 
@@ -59,27 +65,10 @@ export function removeGoal(matchId: string, goalId: string): Promise<MatchRecord
   return apiRequest<MatchRecord>(`/matches/${matchId}/goals/${goalId}`, { method: "DELETE" });
 }
 
-function getPeriodRange(period: "day" | "month") {
-  const start = new Date();
-  if (period === "day") {
-    start.setHours(0, 0, 0, 0);
-  } else {
-    start.setDate(1);
-    start.setHours(0, 0, 0, 0);
-  }
-
-  const end = new Date(start);
-  if (period === "day") {
-    end.setDate(end.getDate() + 1);
-  } else {
-    end.setMonth(end.getMonth() + 1);
-  }
-
-  return { start: start.toISOString(), end: end.toISOString() };
-}
-
-export function loadStats(period: "day" | "month"): Promise<StatsSummary> {
-  const range = getPeriodRange(period);
-  const params = new URLSearchParams({ period, start: range.start, end: range.end });
+export function loadStats(startDate: string, endDate: string): Promise<StatsSummary> {
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+  end.setDate(end.getDate() + 1);
+  const params = new URLSearchParams({ start: start.toISOString(), end: end.toISOString() });
   return apiRequest<StatsSummary>(`/stats?${params.toString()}`);
 }

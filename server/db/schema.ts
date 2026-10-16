@@ -28,6 +28,7 @@ export const teams = pgTable("teams", {
     .notNull()
     .references(() => drawEvents.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 80 }).notNull(),
+  captainPlayerKey: varchar("captain_player_key", { length: 160 }).references(() => players.key, { onDelete: "set null" }),
   totalStars: integer("total_stars").notNull().default(0),
   sortOrder: integer("sort_order").notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -81,6 +82,7 @@ export const goals = pgTable("goals", {
     .notNull()
     .references(() => teams.id),
   playerKey: varchar("player_key", { length: 160 }).references(() => players.key),
+  assistPlayerKey: varchar("assist_player_key", { length: 160 }).references(() => players.key),
   minute: integer("minute"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });

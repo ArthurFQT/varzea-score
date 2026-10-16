@@ -16,16 +16,20 @@ App para organizar sorteio de times, acompanhar partidas e gerar estatisticas da
 2. Conferir jogadores, goleiros e pagamentos.
 3. Avaliar jogadores novos com estrelas.
 4. Sortear times equilibrados.
-5. Editar times depois do sorteio.
+5. Editar nomes dos times, escolher capitaes e ajustar os jogadores depois do sorteio.
 6. Escolher quais times comecam jogando, manualmente ou por sorteio.
 7. Configurar a partida por tempo limite ou limite de gols.
 8. Registrar gols, placar final e historico.
-9. Consultar estatisticas do dia e do mes.
+9. Consultar estatisticas em qualquer intervalo de datas, com artilharia e assistencias.
 10. Organizar torneios de quatro times, com classificacao e final.
 
 ## Torneio
 
 A tela **Torneio** exige quatro times com cinco jogadores cada. Ela organiza os seis jogos classificatorios na ordem definida, calcula a tabela por pontos, saldo de gols, gols marcados e confronto direto, e libera a final para os dois primeiros colocados. Antes do primeiro jogo, configure a duracao das partidas classificatorias, a duracao total da final e o limite de gols; cada partida termina quando atingir primeiro o tempo ou o limite de gols. Os placares e gols sao persistidos junto das partidas; as regras, a selecao dos times e a associacao entre jogos e partidas ficam salvas no navegador para retomar o torneio no mesmo dispositivo.
+
+## Times, gols e estatisticas
+
+Na tela **Times**, edite o nome de cada equipe e escolha um capitao entre os jogadores daquele time; use **Salvar** para persistir as alteracoes. No placar ao vivo, o registro de gol guia o usuario pela selecao do time, autor do gol e, opcionalmente, assistente. As estatisticas aceitam um intervalo de datas, destacam os tres primeiros da artilharia e do ranking de assistencias e permitem expandir as colocacoes restantes.
 
 ## Estrutura
 
@@ -65,6 +69,12 @@ npm run db:push
 ```
 
 `db:generate` cria migracoes em `drizzle/`. `db:push` aplica o schema no Neon usando `DATABASE_URL`.
+
+Ao atualizar uma instalacao existente, aplique tambem as novas colunas de capitao e assistencia antes de usar os recursos:
+
+```bash
+npm run db:push
+```
 
 ## Rodando Localmente
 

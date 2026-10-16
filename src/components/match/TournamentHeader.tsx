@@ -8,7 +8,7 @@ export function TournamentHeader({
   finalDurationMinutes: number;
 }) {
   return (
-    <section className="rounded-xl border border-emerald-900/70 bg-gradient-to-br from-emerald-950/70 to-zinc-950 p-4">
+    <section className="app-card rounded-2xl bg-linear-to-br from-emerald-950/70 via-zinc-900 to-zinc-950 p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <Trophy className="mt-0.5 shrink-0 text-emerald-400" size={21} />
         <div>

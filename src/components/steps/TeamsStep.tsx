@@ -23,6 +23,8 @@ interface TeamsStepProps {
   onGenerate: () => void;
   onCopy: () => void;
   onMovePlayer: (fromTeamIndex: number, playerId: string, toTeamIndex: number) => void;
+  onTeamNameChange: (teamIndex: number, name: string) => void;
+  onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
   onAddPlayerToTeam: (teamIndex: number, name: string, stars: Stars) => void;
   onAddTeam: (name: string) => void;
   onSaveEdits: () => void;
@@ -46,6 +48,8 @@ export function TeamsStep({
   onGenerate,
   onCopy,
   onMovePlayer,
+  onTeamNameChange,
+  onCaptainChange,
   onAddPlayerToTeam,
   onAddTeam,
   onSaveEdits,
@@ -185,7 +189,16 @@ export function TeamsStep({
 
           <div className="grid gap-3 sm:grid-cols-2">
             {teams.map((team, i) => (
-              <TeamCard key={team.id || i} team={team} index={i} showGoalkeeper={useGoalkeepers} teamOptions={teamOptions} onMovePlayer={onMovePlayer} />
+              <TeamCard
+                key={team.id || i}
+                team={team}
+                index={i}
+                showGoalkeeper={useGoalkeepers}
+                teamOptions={teamOptions}
+                onMovePlayer={onMovePlayer}
+                onNameChange={onTeamNameChange}
+                onCaptainChange={onCaptainChange}
+              />
             ))}
           </div>
 

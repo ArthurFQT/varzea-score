@@ -39,7 +39,7 @@ export function TournamentFixtureList({
     : null;
 
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+    <section className="app-card rounded-2xl p-4 sm:p-5">
       <h3 className="mb-3 text-sm font-semibold">Tabela de jogos</h3>
       {finalMatch?.status === "finished" && (
         <p className="mb-3 rounded-lg bg-amber-950/40 p-3 text-sm font-semibold text-amber-200">

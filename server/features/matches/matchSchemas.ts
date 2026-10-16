@@ -21,6 +21,7 @@ export const extraTimeSchema = z.object({
 export const addGoalSchema = z.object({
   teamId: z.string().uuid(),
   playerKey: z.string().trim().min(1).max(160).nullable().optional(),
+  assistPlayerKey: z.string().trim().min(1).max(160).nullable().optional(),
   minute: z.number().int().min(0).max(300).nullable().optional(),
 });
 
