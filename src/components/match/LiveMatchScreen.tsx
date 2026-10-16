@@ -14,6 +14,7 @@ interface LiveMatchScreenProps {
   timeLabel: string;
   isTimeUp: boolean;
   totalTeams: number;
+  isTournamentMatch?: boolean;
   onScoringTeamChange: (teamId: string) => void;
   onScorerChange: (playerKey: string) => void;
   onGoal: () => void;
@@ -35,6 +36,7 @@ export function LiveMatchScreen({
   timeLabel,
   isTimeUp,
   totalTeams,
+  isTournamentMatch = false,
   onScoringTeamChange,
   onScorerChange,
   onGoal,
@@ -91,7 +93,8 @@ export function LiveMatchScreen({
           awayTeam={awayTeam}
           allowPenalties={Boolean(match.allowPenalties)}
           isDraw={match.homeScore === match.awayScore}
-          canDrawBothOut={totalTeams >= 4 && match.homeScore === match.awayScore}
+          canDrawBothOut={!isTournamentMatch && totalTeams >= 4 && match.homeScore === match.awayScore}
+          tournamentMode={isTournamentMatch}
           onFinishByTime={onFinishByTime}
           onDrawBothOut={onDrawBothOut}
           onAddExtraTime={onAddExtraTime}

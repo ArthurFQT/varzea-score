@@ -7,6 +7,7 @@ interface TimeUpActionsProps {
   allowPenalties: boolean;
   isDraw: boolean;
   canDrawBothOut: boolean;
+  tournamentMode: boolean;
   onFinishByTime: () => void;
   onDrawBothOut: () => void;
   onAddExtraTime: (minutes: number) => void;
@@ -19,6 +20,7 @@ export function TimeUpActions({
   allowPenalties,
   isDraw,
   canDrawBothOut,
+  tournamentMode,
   onFinishByTime,
   onDrawBothOut,
   onAddExtraTime,
@@ -43,13 +45,15 @@ export function TimeUpActions({
         </button>
       )}
 
-      <div className="grid grid-cols-3 gap-2">
-        {[1, 3, 5].map((minutes) => (
-          <button key={minutes} onClick={() => onAddExtraTime(minutes)} className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-3 text-sm font-semibold text-zinc-200">
-            +{minutes} min
-          </button>
-        ))}
-      </div>
+      {!tournamentMode && (
+        <div className="grid grid-cols-3 gap-2">
+          {[1, 3, 5].map((minutes) => (
+            <button key={minutes} onClick={() => onAddExtraTime(minutes)} className="rounded-lg border border-zinc-700 bg-zinc-950 px-2 py-3 text-sm font-semibold text-zinc-200">
+              +{minutes} min
+            </button>
+          ))}
+        </div>
+      )}
 
       {allowPenalties && isDraw && homeTeam?.id && awayTeam?.id && (
         <div className="space-y-2">
