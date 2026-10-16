@@ -13,6 +13,7 @@ interface SavedTeamPlayerRow extends Record<string, unknown> {
   use_goalkeepers: number;
   team_id: string;
   team_name: string;
+  captain_player_key: string | null;
   total_stars: number;
   team_order: number;
   player_key: string | null;
@@ -75,6 +76,7 @@ export async function getLatestDrawBetween(start: string, end: string) {
       d.use_goalkeepers,
       t.id as team_id,
       t.name as team_name,
+      t.captain_player_key,
       t.total_stars,
       t.sort_order as team_order,
       p.key as player_key,
@@ -90,13 +92,22 @@ export async function getLatestDrawBetween(start: string, end: string) {
     order by t.sort_order asc, tp.is_goalkeeper asc, tp.sort_order asc
   `);
 
-  const teamMap = new Map<string, { id: string; name: string; totalStars: number; order: number; players: unknown[]; goalkeeper: unknown | null }>();
+  const teamMap = new Map<string, {
+    id: string;
+    name: string;
+    captainPlayerKey: string | null;
+    totalStars: number;
+    order: number;
+    players: unknown[];
+    goalkeeper: unknown | null;
+  }>();
 
   rows.rows.forEach((row) => {
     if (!teamMap.has(row.team_id)) {
       teamMap.set(row.team_id, {
         id: row.team_id,
         name: row.team_name,
+        captainPlayerKey: row.captain_player_key,
         totalStars: row.total_stars,
         order: row.team_order,
         players: [],
@@ -148,6 +159,7 @@ async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]
       .values({
         drawEventId,
         name: team.name,
+        captainPlayerKey: team.captainPlayerKey || null,
         totalStars: team.totalStars,
         sortOrder: teamIndex,
       })
@@ -167,6 +179,7 @@ async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]
     savedTeams.push({
       id: savedTeam.id,
       name: savedTeam.name,
+      captainPlayerKey: savedTeam.captainPlayerKey,
       totalStars: savedTeam.totalStars,
       players: team.players,
     });
@@ -220,7 +233,12 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
       ? (
           await db
             .update(teams)
-            .set({ name: team.name, totalStars: team.totalStars, sortOrder: teamIndex })
+            .set({
+              name: team.name,
+              captainPlayerKey: team.captainPlayerKey || null,
+              totalStars: team.totalStars,
+              sortOrder: teamIndex,
+            })
             .where(eq(teams.id, existingTeam.id))
             .returning()
         )[0]
@@ -230,6 +248,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
             .values({
               drawEventId,
               name: team.name,
+              captainPlayerKey: team.captainPlayerKey || null,
               totalStars: team.totalStars,
               sortOrder: teamIndex,
             })
@@ -252,6 +271,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
     savedTeams.push({
       id: savedTeam.id,
       name: savedTeam.name,
+      captainPlayerKey: savedTeam.captainPlayerKey,
       totalStars: savedTeam.totalStars,
       players: team.players,
     });

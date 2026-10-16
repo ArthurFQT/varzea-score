@@ -31,6 +31,7 @@ export type PlayerDatabase = Record<string, PlayerRecord>;
 export interface Team {
   id?: string;
   name?: string;
+  captainPlayerKey?: string | null;
   players: RatedPlayer[];
   totalStars: number;
   goalkeeper: RatedPlayer | null;
@@ -68,15 +69,18 @@ export interface GoalRecord {
   teamId: string;
   playerKey: string | null;
   playerName: string | null;
+  assistPlayerKey: string | null;
+  assistPlayerName: string | null;
   minute: number | null;
   createdAt: string;
 }
 
 export interface StatsSummary {
-  period: "day" | "month";
+  start: string;
+  end: string;
   totalMatches: number;
-  finishedMatches: number;
   scorers: { playerKey: string | null; name: string; goals: number }[];
+  assists: { playerKey: string; name: string; assists: number }[];
 }
 
 export const STEPS = ["paste", "review", "ratings", "teams"] as const;

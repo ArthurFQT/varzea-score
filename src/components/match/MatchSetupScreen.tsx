@@ -12,6 +12,7 @@ interface MatchSetupScreenProps {
   goalLimit: number;
   allowPenalties: boolean;
   currentMatchStatus?: "scheduled" | "running" | "finished";
+  isLoading?: boolean;
   onHomeTeamChange: (teamId: string) => void;
   onAwayTeamChange: (teamId: string) => void;
   onDurationMinutesChange: (value: number) => void;
@@ -30,6 +31,7 @@ export function MatchSetupScreen({
   goalLimit,
   allowPenalties,
   currentMatchStatus,
+  isLoading = false,
   onHomeTeamChange,
   onAwayTeamChange,
   onDurationMinutesChange,
@@ -91,8 +93,8 @@ export function MatchSetupScreen({
         <Shuffle size={16} /> Sortear quem comeca
       </button>
 
-      <button disabled={!drawEventId || homeTeamId === awayTeamId} onClick={onStart} className="w-full flex items-center justify-center gap-2 bg-emerald-500 disabled:opacity-40 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400">
-        <Play size={16} /> {currentMatchStatus === "running" ? "Carregar jogo em andamento" : currentMatchStatus === "finished" ? "Comecar nova partida" : "Comecar jogo"}
+      <button disabled={!drawEventId || homeTeamId === awayTeamId || isLoading} onClick={onStart} className="w-full flex items-center justify-center gap-2 bg-emerald-500 disabled:opacity-40 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400">
+        <Play size={16} /> {isLoading ? "Carregando partida..." : currentMatchStatus === "running" ? "Abrir partida em andamento" : currentMatchStatus === "finished" ? "Começar nova partida" : "Começar jogo"}
       </button>
     </div>
   );

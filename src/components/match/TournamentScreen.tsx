@@ -202,7 +202,7 @@ export function TournamentScreen({
       {storageError && <Alert tone="warning">{storageError}</Alert>}
       {actionError && <Alert tone="warning">{actionError}</Alert>}
 
-      <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+      <section className="app-card rounded-2xl p-4 sm:p-5">
         <h3 className="mb-3 text-sm font-semibold">Configuracao das partidas</h3>
         <div className="grid grid-cols-2 gap-3">
           <NumberSetting
@@ -236,7 +236,7 @@ export function TournamentScreen({
         {hasStarted && <p className="mt-1 text-xs text-amber-300">As regras ficam bloqueadas depois de iniciar o torneio.</p>}
       </section>
 
-      <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+      <section className="app-card rounded-2xl p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between">
           <h3 className="flex items-center gap-2 text-sm font-semibold"><UsersRound size={16} /> Times do torneio</h3>
           <span className="text-xs text-zinc-500">{selectedTeams.length}/4 selecionados</span>
@@ -288,7 +288,7 @@ export function TournamentScreen({
         </>
       )}
 
-      <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-xs text-zinc-400">
+      <section className="app-card rounded-2xl p-4 text-xs text-zinc-400 sm:p-5">
         <h3 className="mb-2 font-semibold text-zinc-200">Regulamento e cronograma</h3>
         <p>Vitoria: 3 pontos · empate: 1 ponto para cada · derrota: 0 pontos. Cronometro corrido, sem pausa. A duracao da final e configuravel.</p>
         <p className="mt-2">00–60 min: classificatoria · 60–75 min: descanso e classificacao · 75–95 min: final · 95–120 min: premiacao e margem.</p>

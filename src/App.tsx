@@ -1,4 +1,4 @@
-import { Database, Trophy } from "lucide-react";
+import { CircleDot, ClipboardList, Database, Radio, Trophy, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
 import { StepIndicator } from "./components/StepIndicator";
@@ -222,10 +222,25 @@ export default function App() {
 
       const [player] = next[fromTeamIndex].players.splice(playerIndex, 1);
       next[toTeamIndex].players.push(player);
+      if (next[fromTeamIndex].captainPlayerKey === player.key) {
+        next[fromTeamIndex].captainPlayerKey = null;
+      }
 
       return next.map(recalculateTeam);
     });
     flashStatus("Edicao local feita. Salve para gravar no Neon.", 3500);
+  }
+
+  function handleTeamNameChange(teamIndex: number, name: string) {
+    setTeams((current) =>
+      current?.map((team, index) => index === teamIndex ? { ...team, name } : team) || current
+    );
+  }
+
+  function handleCaptainChange(teamIndex: number, captainPlayerKey: string | null) {
+    setTeams((current) =>
+      current?.map((team, index) => index === teamIndex ? { ...team, captainPlayerKey } : team) || current
+    );
   }
 
   async function handleSaveTeamEdits() {
@@ -235,7 +250,13 @@ export default function App() {
     }
 
     try {
-      const saved = await replaceDrawTeams(drawEventId, teams.map(recalculateTeam));
+      const saved = await replaceDrawTeams(
+        drawEventId,
+        teams.map((team, index) => ({
+          ...recalculateTeam(team),
+          name: team.name?.trim() || `Time ${index + 1}`,
+        }))
+      );
       setTeams(saved.teams);
       flashStatus("Edicoes salvas no Neon.");
     } catch (error) {
@@ -352,69 +373,74 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-zinc-950 text-zinc-100 relative overflow-x-hidden">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          opacity: 0.05,
-          backgroundImage: "repeating-linear-gradient(0deg, transparent, transparent 39px, #22c55e 39px, #22c55e 40px)",
-        }}
+        className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]"
       />
-      <div className="relative max-w-2xl mx-auto px-4 py-6 sm:py-10">
-        <header className="mb-6 flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-2">
-              <span className="text-emerald-400">S</span> Sorteio da Pelada
-            </h1>
-            <p className="text-zinc-500 text-sm mt-1">
-              Cole a lista, avalie, sorteie, edite os times e acompanhe o jogo.
-            </p>
+      <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
+        <header className="app-card mb-5 flex items-center justify-between gap-3 rounded-2xl p-4 sm:p-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 sm:size-14">
+              <CircleDot size={27} strokeWidth={2.4} />
+            </div>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400">Futebol de comunidade</p>
+              <h1 className="mt-0.5 truncate text-xl font-black tracking-tight sm:text-2xl">Sorteio da Pelada</h1>
+              <p className="mt-0.5 hidden text-sm text-zinc-500 sm:block">Escalação, rodada e resenha no mesmo lugar.</p>
+            </div>
           </div>
           <button
             onClick={() => setShowDbPanel((s) => !s)}
-            className="shrink-0 flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 transition-colors"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-zinc-700/70 bg-zinc-800/70 px-3 text-xs font-semibold text-zinc-300 hover:border-zinc-600 hover:bg-zinc-700/80"
           >
             <Database size={14} />
-            <span className="hidden sm:inline">Jogadores</span>
+            <span className="hidden sm:inline">Banco de jogadores</span>
           </button>
         </header>
 
-        <nav className="mb-5 grid grid-cols-4 gap-2">
+        <nav aria-label="Navegação principal" className="mb-5 grid grid-cols-4 gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/80 p-1.5 sm:gap-2 sm:p-2">
           <button
             onClick={openPrepareScreen}
-            className={`rounded-lg border px-3 py-2 text-sm font-medium ${
-              screen === "prepare" ? "border-emerald-500 bg-emerald-500 text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300"
+            aria-current={screen === "prepare" ? "page" : undefined}
+            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-sm ${
+              screen === "prepare" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
             }`}
           >
-            Preparar
+            <ClipboardList size={16} />
+            <span>Preparar</span>
           </button>
           <button
             onClick={() => {
               setStep("teams");
               setScreen("teams");
             }}
-            className={`rounded-lg border px-3 py-2 text-sm font-medium ${
-              screen === "teams" ? "border-emerald-500 bg-emerald-500 text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300"
+            aria-current={screen === "teams" ? "page" : undefined}
+            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-sm ${
+              screen === "teams" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
             }`}
           >
-            Times do dia
+            <UsersRound size={16} />
+            <span>Times</span>
           </button>
           <button
             onClick={() => setScreen("match")}
-            className={`rounded-lg border px-3 py-2 text-sm font-medium ${
-              screen === "match" ? "border-emerald-500 bg-emerald-500 text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300"
+            aria-current={screen === "match" ? "page" : undefined}
+            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-sm ${
+              screen === "match" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
             }`}
           >
-            Jogo
+            <Radio size={16} />
+            <span>Jogo</span>
           </button>
           <button
             onClick={() => setScreen("tournament")}
-            className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-2 text-sm font-medium ${
-              screen === "tournament" ? "border-emerald-500 bg-emerald-500 text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300"
+            aria-current={screen === "tournament" ? "page" : undefined}
+            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 font-medium sm:gap-2 sm:px-3 ${
+              screen === "tournament" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
             }`}
           >
-            <Trophy size={14} />
-            Torneio
+            <Trophy size={16} />
+            <span className="text-[11px] font-bold sm:text-sm">Torneio</span>
           </button>
         </nav>
 
@@ -481,6 +507,8 @@ export default function App() {
             onGenerate={handleGenerateTeams}
             onCopy={handleCopy}
             onMovePlayer={handleMovePlayer}
+            onTeamNameChange={handleTeamNameChange}
+            onCaptainChange={handleCaptainChange}
             onAddPlayerToTeam={handleAddPlayerToTeam}
             onAddTeam={handleAddTeam}
             onSaveEdits={handleSaveTeamEdits}

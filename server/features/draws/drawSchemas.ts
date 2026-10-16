@@ -8,8 +8,17 @@ const teamPlayerSchema = playerSchema.extend({
 export const drawTeamSchema = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1).max(80),
+  captainPlayerKey: z.string().trim().min(1).max(160).nullable().optional(),
   totalStars: z.number().int().min(0),
   players: z.array(teamPlayerSchema).max(30),
+}).superRefine((team, context) => {
+  if (team.captainPlayerKey && !team.players.some((player) => player.key === team.captainPlayerKey)) {
+    context.addIssue({
+      code: "custom",
+      path: ["captainPlayerKey"],
+      message: "O capitão precisa fazer parte do time.",
+    });
+  }
 });
 
 export const saveDrawSchema = z.object({

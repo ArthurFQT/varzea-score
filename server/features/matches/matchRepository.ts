@@ -1,12 +1,14 @@
-import { and, asc, desc, eq, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "../../db/client.js";
-import { goals, matches, players } from "../../db/schema.js";
+import { goals, matches, players, teamPlayers } from "../../db/schema.js";
 import type { z } from "zod";
 import type { addGoalSchema, createMatchSchema, finishMatchSchema } from "./matchSchemas.js";
 
 type CreateMatchInput = z.infer<typeof createMatchSchema>;
 type AddGoalInput = z.infer<typeof addGoalSchema>;
 type FinishMatchInput = z.infer<typeof finishMatchSchema>;
+const assistPlayers = alias(players, "assist_players");
 
 async function getMatchDetails(matchId: string) {
   const [match] = await db.select().from(matches).where(eq(matches.id, matchId));
@@ -19,11 +21,14 @@ async function getMatchDetails(matchId: string) {
       teamId: goals.teamId,
       playerKey: goals.playerKey,
       playerName: players.name,
+      assistPlayerKey: goals.assistPlayerKey,
+      assistPlayerName: assistPlayers.name,
       minute: goals.minute,
       createdAt: goals.createdAt,
     })
     .from(goals)
     .leftJoin(players, eq(players.key, goals.playerKey))
+    .leftJoin(assistPlayers, eq(assistPlayers.key, goals.assistPlayerKey))
     .where(eq(goals.matchId, matchId))
     .orderBy(asc(goals.createdAt));
 
@@ -125,12 +130,39 @@ export async function addExtraTime(matchId: string, minutes: number) {
 }
 
 export async function addGoal(matchId: string, input: AddGoalInput) {
+  const [matchTeams] = await db
+    .select({ homeTeamId: matches.homeTeamId, awayTeamId: matches.awayTeamId })
+    .from(matches)
+    .where(eq(matches.id, matchId));
+  if (!matchTeams) throw Object.assign(new Error("Partida nao encontrada."), { statusCode: 404 });
+  if (input.teamId !== matchTeams.homeTeamId && input.teamId !== matchTeams.awayTeamId) {
+    throw Object.assign(new Error("O time selecionado nao participa desta partida."), { statusCode: 400 });
+  }
+  if (input.assistPlayerKey && !input.playerKey) {
+    throw Object.assign(new Error("Uma assistencia exige um jogador como autor do gol."), { statusCode: 400 });
+  }
+  if (input.assistPlayerKey && input.assistPlayerKey === input.playerKey) {
+    throw Object.assign(new Error("O autor do gol nao pode dar assistencia para si mesmo."), { statusCode: 400 });
+  }
+
+  const playerKeys = [input.playerKey, input.assistPlayerKey].filter((key): key is string => Boolean(key));
+  if (playerKeys.length > 0) {
+    const roster = await db
+      .select({ playerKey: teamPlayers.playerKey })
+      .from(teamPlayers)
+      .where(and(eq(teamPlayers.teamId, input.teamId), inArray(teamPlayers.playerKey, playerKeys)));
+    if (roster.length !== playerKeys.length) {
+      throw Object.assign(new Error("Autor do gol e assistente precisam pertencer ao time selecionado."), { statusCode: 400 });
+    }
+  }
+
   const [goal] = await db
     .insert(goals)
     .values({
       matchId,
       teamId: input.teamId,
       playerKey: input.playerKey || null,
+      assistPlayerKey: input.assistPlayerKey || null,
       minute: input.minute ?? null,
     })
     .returning();

@@ -2,7 +2,7 @@ import type { TournamentStanding } from "../../utils/tournament";
 
 export function TournamentStandings({ standings }: { standings: TournamentStanding[] }) {
   return (
-    <section className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+    <section className="app-card rounded-2xl p-4 sm:p-5">
       <h3 className="mb-3 text-sm font-semibold">Classificacao</h3>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[460px] text-left text-xs">

@@ -21,11 +21,10 @@ interface MatchPanelProps {
 type MatchTab = "setup" | "live" | "history" | "stats" | "tournament";
 
 const MATCH_TABS: { id: MatchTab; label: string; icon: typeof Play }[] = [
-  { id: "setup", label: "Comecar", icon: Play },
+  { id: "setup", label: "Preparar", icon: Play },
   { id: "live", label: "Ao vivo", icon: Radio },
-  { id: "history", label: "Historico", icon: History },
-  { id: "stats", label: "Stats", icon: Trophy },
-  { id: "tournament", label: "Torneio", icon: Trophy },
+  { id: "history", label: "Histórico", icon: History },
+  { id: "stats", label: "Estatísticas", icon: Trophy },
 ];
 
 function getWinnerTeamId(match: MatchRecord) {
@@ -37,6 +36,13 @@ function getWinnerTeamId(match: MatchRecord) {
 
 function getMatchFinishedTime(match: MatchRecord) {
   return match.finishedAt ? new Date(match.finishedAt).getTime() : 0;
+}
+
+function getDateInputValue(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 function getNextWaitingTeams(teams: Team[], matches: MatchRecord[], excludedTeamIds: string[], count: number) {
@@ -72,11 +78,19 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
   const [scorerKey, setScorerKey] = useState("");
   const [remainingSeconds, setRemainingSeconds] = useState(0);
   const [stats, setStats] = useState<StatsSummary | null>(null);
-  const [statsPeriod, setStatsPeriod] = useState<"day" | "month">("day");
+  const [statsError, setStatsError] = useState("");
+  const [statsStartDate, setStatsStartDate] = useState(() => getDateInputValue(new Date()));
+  const [statsEndDate, setStatsEndDate] = useState(() => getDateInputValue(new Date()));
   const [message, setMessage] = useState("");
+  const [isLoading, setIsLoading] = useState(Boolean(drawEventId));
+  const [isStarting, setIsStarting] = useState(false);
   const [isTimeUp, setIsTimeUp] = useState(false);
   const timeEndSoundPlayedRef = useRef<string | null>(null);
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
+
+  function changeTab(nextTab: MatchTab) {
+    setTab(nextTab);
+  }
 
   const homeTeam = playableTeams.find((team) => team.id === homeTeamId);
   const awayTeam = playableTeams.find((team) => team.id === awayTeamId);
@@ -120,8 +134,19 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
   }, [drawEventId]);
 
   const refreshStats = useCallback(async () => {
-    setStats(await loadStats(statsPeriod));
-  }, [statsPeriod]);
+    if (!statsStartDate || !statsEndDate || statsStartDate > statsEndDate) return;
+    try {
+      const result = await loadStats(statsStartDate, statsEndDate);
+      if (!Array.isArray(result.scorers) || !Array.isArray(result.assists) || typeof result.totalMatches !== "number") {
+        throw new Error("A resposta da API de estatisticas esta desatualizada.");
+      }
+      setStats(result);
+      setStatsError("");
+    } catch (error) {
+      console.error("Nao foi possivel carregar as estatisticas", error);
+      setStatsError("Nao foi possivel carregar as estatisticas. Verifique se a migracao do banco foi aplicada e a API esta atualizada.");
+    }
+  }, [statsEndDate, statsStartDate]);
 
   function hydrateMatch(nextMatch: MatchRecord, nextTab: MatchTab = "live") {
     setMatch(nextMatch);
@@ -131,7 +156,8 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
     setDurationMinutes(nextMatch.ruleLimit);
     setGoalLimit(nextMatch.goalLimit);
     setAllowPenalties(Boolean(nextMatch.allowPenalties));
-    setTab(nextTab);
+    changeTab(nextTab);
+    setMatchHistory((previous) => [nextMatch, ...previous.filter((item) => item.id !== nextMatch.id)]);
 
     if (nextMatch.startedAt && nextMatch.status === "running") {
       const elapsed = Math.floor((Date.now() - new Date(nextMatch.startedAt).getTime()) / 1000);
@@ -150,6 +176,10 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
   }
 
   useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
+
+  useEffect(() => {
     if (playableTeams.length < 2 || homeTeamId || awayTeamId) return;
     const first = playableTeams[0].id || "";
     const second = playableTeams[1].id || "";
@@ -162,29 +192,40 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
     if (!drawEventId) return;
     let active = true;
 
-    loadCurrentMatch(drawEventId)
-      .then((currentMatch) => {
-        if (!active || !currentMatch) return;
-        const currentTab = currentMatch.status === "running" ? "live" : initialTab === "tournament" ? "tournament" : "history";
-        hydrateMatch(currentMatch, currentTab);
-        setMessage(currentMatch.status === "running" ? "Partida em andamento carregada." : "Ultima partida carregada.");
+    setIsLoading(true);
+    Promise.allSettled([loadCurrentMatch(drawEventId), loadMatches(drawEventId)])
+      .then(([currentResult, historyResult]) => {
+        if (!active) return;
+        if (historyResult.status === "fulfilled") {
+          setMatchHistory(historyResult.value);
+        } else {
+          console.error("Nao foi possivel carregar o historico", historyResult.reason);
+        }
+        if (currentResult.status === "fulfilled" && currentResult.value) {
+          const currentMatch = currentResult.value;
+          const currentTab =
+            initialTab === "tournament" ? "tournament" : currentMatch.status === "running" ? "live" : "history";
+          hydrateMatch(currentMatch, currentTab);
+          setMessage(currentMatch.status === "running" ? "Partida em andamento carregada." : "Ultima partida carregada.");
+        } else if (currentResult.status === "rejected") {
+          console.error("Nao foi possivel carregar a partida atual", currentResult.reason);
+          setMessage("Nao foi possivel carregar a partida atual.");
+        }
+        if (historyResult.status === "rejected" && currentResult.status === "fulfilled") {
+          setMessage("Partida carregada, mas o historico nao respondeu.");
+        }
       })
-      .catch((error) => {
-        console.error("Nao foi possivel carregar a partida atual", error);
-        if (active) setMessage("Nao foi possivel carregar a partida atual.");
+      .finally(() => {
+        if (active) setIsLoading(false);
       });
-
-    void refreshMatchHistory();
 
     return () => {
       active = false;
     };
-  }, [drawEventId, initialTab, refreshMatchHistory]);
+  }, [drawEventId, initialTab]);
 
   useEffect(() => {
-    void refreshStats().catch((error) => {
-      console.error("Nao foi possivel carregar stats", error);
-    });
+    void refreshStats();
   }, [refreshStats]);
 
   useEffect(() => {
@@ -220,15 +261,26 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
   async function createAndStartMatch(nextHomeTeamId: string, nextAwayTeamId: string) {
     if (!drawEventId || !nextHomeTeamId || !nextAwayTeamId || nextHomeTeamId === nextAwayTeamId) return;
 
+    setIsStarting(true);
+    setMessage("");
     try {
       const created = await createMatch({ drawEventId, homeTeamId: nextHomeTeamId, awayTeamId: nextAwayTeamId, durationMinutes, goalLimit, allowPenalties });
+      if (created.homeTeamId !== nextHomeTeamId || created.awayTeamId !== nextAwayTeamId) {
+        hydrateMatch(created, "live");
+        setMessage("Ja existe outra partida em andamento. Ela foi aberta para voce.");
+        return;
+      }
       const started = created.status === "running" ? created : await startMatch(created.id);
       hydrateMatch(started);
-      await refreshMatchHistory();
+      await refreshMatchHistory().catch((error) => {
+        console.error("Nao foi possivel atualizar o historico", error);
+      });
       setMessage(created.status === "running" ? "Partida em andamento carregada." : "Partida iniciada e salva no banco.");
     } catch (error) {
       console.error("Nao foi possivel iniciar a partida", error);
       setMessage("Nao foi possivel iniciar a partida.");
+    } finally {
+      setIsStarting(false);
     }
   }
 
@@ -242,6 +294,8 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       return null;
     }
 
+    setIsStarting(true);
+    setMessage("");
     try {
       const current = await loadCurrentMatch(drawEventId);
       if (current && current.status !== "finished") {
@@ -257,8 +311,14 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
         goalLimit,
         allowPenalties: false,
       });
-      if (created.homeTeamId !== homeTeamId || created.awayTeamId !== awayTeamId || created.ruleLimit !== durationMinutes) {
-        setMessage("Outra partida foi iniciada. Finalize-a antes de continuar o torneio.");
+      if (
+        created.homeTeamId !== homeTeamId ||
+        created.awayTeamId !== awayTeamId ||
+        created.ruleLimit !== durationMinutes ||
+        created.goalLimit !== goalLimit
+      ) {
+        hydrateMatch(created, "tournament");
+        setMessage("Ja existe outra partida em andamento. Ela foi aberta para voce.");
         return null;
       }
 
@@ -275,6 +335,8 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       console.error("Nao foi possivel iniciar a partida do torneio", error);
       setMessage("Nao foi possivel iniciar a partida do torneio.");
       return null;
+    } finally {
+      setIsStarting(false);
     }
   }
 
@@ -285,15 +347,16 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
     await createAndStartMatch(suggestion.homeTeam.id || "", suggestion.awayTeam.id || "");
   }
 
-  async function handleGoal() {
-    if (!match || !scoringTeamId) return;
+  async function handleGoal(assistPlayerKey: string | null): Promise<boolean> {
+    if (!match || !scoringTeamId) return false;
 
     try {
-      const elapsedMinute = Math.max(0, Math.floor((durationMinutes * 60 - remainingSeconds) / 60));
+      const elapsedMinute = Math.max(0, Math.floor(((match?.ruleLimit ?? durationMinutes) * 60 - remainingSeconds) / 60));
       const result = await addGoal({
         matchId: match.id,
         teamId: scoringTeamId,
         playerKey: scorerKey || null,
+        assistPlayerKey: scorerKey ? assistPlayerKey : null,
         minute: elapsedMinute,
       });
       hydrateUpdatedMatch(result.match);
@@ -307,9 +370,11 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       if (result.match.status === "finished") {
         setMessage("Gol registrado. Partida finalizada pelo limite configurado.");
       }
+      return true;
     } catch (error) {
       console.error("Nao foi possivel registrar o gol", error);
       setMessage("Nao foi possivel registrar o gol.");
+      return false;
     }
   }
 
@@ -421,31 +486,71 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
     .padStart(2, "0")}`;
 
   return (
-    <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-4 space-y-4">
+    <div className="space-y-4">
       <div>
-        <h2 className="font-semibold text-sm flex items-center gap-2">
-          <Trophy size={15} className="text-emerald-400" />
-          Jogo
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">
+          {initialTab === "tournament" ? "Dia de decisão" : "Central da rodada"}
+        </p>
+        <h2 className="mt-1 text-2xl font-black tracking-tight">
+          {initialTab === "tournament" ? "Torneio dos Peladeiros" : "Jogo"}
         </h2>
-        {message && <Alert className="mt-2">{message}</Alert>}
+        <p className="mt-1 text-sm text-zinc-500">
+          {playableTeams.length} times disponíveis
+        </p>
+        {isLoading && <Alert className="mt-3">Carregando partida e histórico...</Alert>}
+        {message && <Alert className="mt-3">{message}</Alert>}
       </div>
 
-      <div className="grid grid-cols-5 gap-1 rounded-lg bg-zinc-950 p-1">
-        {MATCH_TABS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            onClick={() => setTab(id)}
-            className={`flex flex-col items-center justify-center gap-1 rounded-md px-1 py-2 text-[11px] ${
-              tab === id ? "bg-emerald-500 text-zinc-950" : "text-zinc-500"
-            }`}
-          >
-            <Icon size={15} />
-            {label}
-          </button>
-        ))}
-      </div>
+      {initialTab !== "tournament" && (
+        <div className="grid grid-cols-4 gap-1 rounded-xl border border-zinc-800 bg-zinc-950/70 p-1">
+          {MATCH_TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => changeTab(id)}
+              aria-current={tab === id ? "page" : undefined}
+              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold transition-colors ${
+                tab === id ? "bg-emerald-500 text-zinc-950 shadow-sm" : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
+              }`}
+            >
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
-      {tab === "setup" && (
+      {initialTab === "tournament" && tab === "tournament" && (
+        <TournamentScreen
+          key={drawEventId || "no-draw"}
+          drawEventId={drawEventId}
+          teams={playableTeams}
+          matches={matchHistory}
+          currentMatch={match}
+          onStartFixture={handleStartTournamentFixture}
+          onOpenMatch={(selected) => hydrateMatch(selected, "tournament")}
+          liveMatchActions={{
+            homeTeam: playableTeams.find((team) => team.id === match?.homeTeamId),
+            awayTeam: playableTeams.find((team) => team.id === match?.awayTeamId),
+            scoringTeamId,
+            scorerKey,
+            scorerOptions,
+            timeLabel,
+            isTimeUp,
+            totalTeams: playableTeams.length,
+            onScoringTeamChange: setScoringTeamId,
+            onScorerChange: setScorerKey,
+            onGoal: handleGoal,
+            onFinish: handleFinish,
+            onFinishByTime: handleFinishByTime,
+            onDrawBothOut: handleDrawBothOut,
+            onAddExtraTime: handleAddExtraTime,
+            onPenaltyWinner: handlePenaltyWinner,
+            onRemoveGoal: handleRemoveGoal,
+          }}
+        />
+      )}
+
+      {tab === "setup" && initialTab !== "tournament" && (
         <MatchSetupScreen
           drawEventId={drawEventId}
           teams={playableTeams}
@@ -462,6 +567,7 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
           onAllowPenaltiesChange={setAllowPenalties}
           onRandomStart={handleRandomStart}
           onStart={handleCreateAndStart}
+          isLoading={isLoading || isStarting}
         />
       )}
 
@@ -494,35 +600,15 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
         <MatchHistoryScreen matches={matchHistory} teams={playableTeams} selectedMatchId={match?.id} onSelectMatch={(selected) => hydrateMatch(selected, "live")} />
       )}
 
-      {tab === "stats" && <StatsScreen stats={stats} period={statsPeriod} onPeriodChange={setStatsPeriod} onRefresh={refreshStats} />}
-      {tab === "tournament" && (
-        <TournamentScreen
-          key={drawEventId || "no-draw"}
-          drawEventId={drawEventId}
-          teams={playableTeams}
-          matches={matchHistory}
-          currentMatch={match}
-          onStartFixture={handleStartTournamentFixture}
-          onOpenMatch={(selected) => hydrateMatch(selected, "tournament")}
-          liveMatchActions={{
-            homeTeam: playableTeams.find((team) => team.id === match?.homeTeamId),
-            awayTeam: playableTeams.find((team) => team.id === match?.awayTeamId),
-            scoringTeamId,
-            scorerKey,
-            scorerOptions,
-            timeLabel,
-            isTimeUp,
-            totalTeams: playableTeams.length,
-            onScoringTeamChange: setScoringTeamId,
-            onScorerChange: setScorerKey,
-            onGoal: handleGoal,
-            onFinish: handleFinish,
-            onFinishByTime: handleFinishByTime,
-            onDrawBothOut: handleDrawBothOut,
-            onAddExtraTime: handleAddExtraTime,
-            onPenaltyWinner: handlePenaltyWinner,
-            onRemoveGoal: handleRemoveGoal,
-          }}
+      {tab === "stats" && (
+        <StatsScreen
+          stats={stats}
+          startDate={statsStartDate}
+          endDate={statsEndDate}
+          error={statsError}
+          onStartDateChange={setStatsStartDate}
+          onEndDateChange={setStatsEndDate}
+          onRefresh={refreshStats}
         />
       )}
       {confirmDialog}
