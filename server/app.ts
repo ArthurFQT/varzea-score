@@ -6,7 +6,7 @@ import { playerRoutes } from "./features/players/playerRoutes.js";
 import { statsRoutes } from "./features/stats/statsRoutes.js";
 import { errorHandler } from "./http/errorHandler.js";
 
-export function createApp() {
+export function createApp(options: { serveFrontend?: boolean } = {}) {
   const app = express();
 
   app.use(express.json({ limit: "1mb" }));
@@ -20,7 +20,8 @@ export function createApp() {
   app.use("/api/matches", matchRoutes);
   app.use("/api/stats", statsRoutes);
 
-  if (process.env.NODE_ENV === "production") {
+  const serveFrontend = options.serveFrontend ?? process.env.NODE_ENV === "production";
+  if (serveFrontend) {
     const staticDir = path.resolve(process.cwd(), "dist");
     app.use(express.static(staticDir));
     app.use((request, response, next) => {

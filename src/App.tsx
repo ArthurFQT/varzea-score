@@ -1,4 +1,4 @@
-import { Database } from "lucide-react";
+import { Database, Trophy } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
 import { StepIndicator } from "./components/StepIndicator";
@@ -40,7 +40,7 @@ function getTodayRange() {
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
-type Screen = "prepare" | "teams" | "match";
+type Screen = "prepare" | "teams" | "match" | "tournament";
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>("prepare");
@@ -379,7 +379,7 @@ export default function App() {
           </button>
         </header>
 
-        <nav className="mb-5 grid grid-cols-3 gap-2">
+        <nav className="mb-5 grid grid-cols-4 gap-2">
           <button
             onClick={openPrepareScreen}
             className={`rounded-lg border px-3 py-2 text-sm font-medium ${
@@ -406,6 +406,15 @@ export default function App() {
             }`}
           >
             Jogo
+          </button>
+          <button
+            onClick={() => setScreen("tournament")}
+            className={`flex items-center justify-center gap-1 rounded-lg border px-2 py-2 text-sm font-medium ${
+              screen === "tournament" ? "border-emerald-500 bg-emerald-500 text-zinc-950" : "border-zinc-800 bg-zinc-900 text-zinc-300"
+            }`}
+          >
+            <Trophy size={14} />
+            Torneio
           </button>
         </nav>
 
@@ -483,7 +492,9 @@ export default function App() {
           />
         )}
 
-        {screen === "match" && <MatchPanel drawEventId={drawEventId} teams={teams || []} />}
+        {(screen === "match" || screen === "tournament") && (
+          <MatchPanel drawEventId={drawEventId} teams={teams || []} initialTab={screen === "tournament" ? "tournament" : "setup"} />
+        )}
         {confirmDialog}
         {promptDialog}
       </div>

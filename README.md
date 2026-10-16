@@ -21,6 +21,11 @@ App para organizar sorteio de times, acompanhar partidas e gerar estatisticas da
 7. Configurar a partida por tempo limite ou limite de gols.
 8. Registrar gols, placar final e historico.
 9. Consultar estatisticas do dia e do mes.
+10. Organizar torneios de quatro times, com classificacao e final.
+
+## Torneio
+
+A tela **Torneio** exige quatro times com cinco jogadores cada. Ela organiza os seis jogos classificatorios na ordem definida, calcula a tabela por pontos, saldo de gols, gols marcados e confronto direto, e libera a final para os dois primeiros colocados. Antes do primeiro jogo, configure a duracao das partidas classificatorias, a duracao total da final e o limite de gols; cada partida termina quando atingir primeiro o tempo ou o limite de gols. Os placares e gols sao persistidos junto das partidas; as regras, a selecao dos times e a associacao entre jogos e partidas ficam salvas no navegador para retomar o torneio no mesmo dispositivo.
 
 ## Estrutura
 
@@ -70,34 +75,49 @@ npm run dev
 
 O comando sobe a API em `http://localhost:3001` e o Vite no endereco exibido no terminal.
 
-## Deploy
+## Deploy em Vercel
 
-O deploy mais simples roda um unico servico Node:
+O projeto esta configurado para deploy na Vercel. O frontend e publicado como arquivos estaticos do Vite, e a API Express roda em uma Vercel Function que atende `/api/*`.
 
 ```bash
-npm install
+vercel
+```
+
+Use `vercel --prod` para publicar diretamente em producao. Tambem e possivel conectar o repositorio Git ao projeto Vercel para publicar automaticamente cada push.
+
+Na configuracao do projeto Vercel:
+
+- Framework preset: **Vite**.
+- Build command: `npm run build:web` (ja definido em `vercel.json`).
+- Output directory: `dist` (ja definido em `vercel.json`).
+- Root directory: a raiz deste repositorio.
+
+Configure esta variavel em **Settings > Environment Variables** e selecione Production, Preview e/ou Development conforme necessario:
+
+| Variavel | Valor |
+| --- | --- |
+| `DATABASE_URL` | Connection string do Neon, por exemplo `postgresql://usuario:senha@host/banco?sslmode=require` |
+
+Depois de adicionar ou alterar a variavel, faca um novo deploy. Antes do primeiro uso, aplique o schema ao Neon a partir de um ambiente local configurado com a mesma `DATABASE_URL`:
+
+```bash
+npm run db:push
+```
+
+O endpoint `/api/health` pode ser usado para confirmar que a funcao esta respondendo. Localmente, `npm run dev` continua iniciando o Express em `localhost:3001` e o Vite com proxy da API.
+
+### Deploy Node tradicional
+
+O servidor compilado continua disponivel para plataformas que executam processos Node persistentes:
+
+```bash
 npm run build
 npm start
 ```
 
-Nesse modo:
+Nesse modo, o Express serve o frontend de `dist/` e a API em `/api/*`. Configure `DATABASE_URL`, `NODE_ENV=production` e a porta fornecida pelo provedor (`PORT`; localmente tambem e aceito `API_PORT`).
 
-- `npm run build` gera o frontend em `dist/`.
-- `npm run build:api` compila a API TypeScript em `dist-server/`.
-- `npm start` roda `node dist-server/server/index.js`.
-- A API atende `/api/*`.
-- O Express serve o frontend compilado para as demais rotas.
-- O banco continua sendo o Neon via `DATABASE_URL`.
-
-Variaveis necessarias no provedor:
-
-```bash
-DATABASE_URL="postgresql://..."
-NODE_ENV="production"
-PORT="3001"
-```
-
-Localmente, `API_PORT` continua aceito. Em deploy, prefira `PORT`, que e o padrao da maioria das plataformas.
+> **Acesso a API:** as rotas atuais nao exigem autenticacao. Qualquer pessoa que possa acessar a aplicacao pode usar as operacoes da API. Antes de compartilhar publicamente dados de jogadores, partidas ou torneios, adicione um mecanismo de autenticacao/autorizacao apropriado.
 
 ## Verificacao
 
