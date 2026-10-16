@@ -1,0 +1,65 @@
+import type { RatedPlayer, SavedDraw, Team } from "../types/player";
+import { apiRequest } from "./apiClient";
+
+function toPayloadTeam(team: Team, index: number) {
+  const players: (RatedPlayer & { isGoalkeeper: boolean })[] = team.players.map((player) => ({
+    ...player,
+    stars: player.stars ?? 1,
+    isGoalkeeper: false,
+  }));
+
+  if (team.goalkeeper) {
+    players.push({ ...team.goalkeeper, stars: team.goalkeeper.stars ?? 1, isGoalkeeper: true });
+  }
+
+  return {
+    id: team.id,
+    name: team.name || `Time ${index + 1}`,
+    totalStars: team.totalStars,
+    players,
+  };
+}
+
+function fromSavedDraw(saved: SavedDraw, currentTeams: Team[]): SavedDraw {
+  return {
+    drawEventId: saved.drawEventId,
+    teams: saved.teams.map((savedTeam, index) => ({
+      ...currentTeams[index],
+      id: savedTeam.id,
+      name: savedTeam.name,
+    })),
+  };
+}
+
+export async function saveDraw(params: {
+  title: string;
+  playersPerTeam: number;
+  useGoalkeepers: boolean;
+  teams: Team[];
+}): Promise<SavedDraw> {
+  const saved = await apiRequest<SavedDraw>("/draws", {
+    method: "POST",
+    body: JSON.stringify({
+      title: params.title,
+      playersPerTeam: params.playersPerTeam,
+      useGoalkeepers: params.useGoalkeepers,
+      teams: params.teams.map(toPayloadTeam),
+    }),
+  });
+
+  return fromSavedDraw(saved, params.teams);
+}
+
+export async function replaceDrawTeams(drawEventId: string, teams: Team[]): Promise<SavedDraw> {
+  const saved = await apiRequest<SavedDraw>(`/draws/${drawEventId}/teams`, {
+    method: "PUT",
+    body: JSON.stringify({ teams: teams.map(toPayloadTeam) }),
+  });
+
+  return fromSavedDraw(saved, teams);
+}
+
+export function loadCurrentDraw(start: string, end: string): Promise<SavedDraw | null> {
+  const params = new URLSearchParams({ start, end });
+  return apiRequest<SavedDraw | null>(`/draws/current?${params.toString()}`);
+}

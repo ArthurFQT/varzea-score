@@ -1,8 +1,10 @@
 import { Download, Trash2, Upload, Users, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
+import { useConfirmDialog } from "../hooks/useConfirmDialog";
 import type { PlayerDatabase, Stars } from "../types/player";
 import { downloadPlayerDatabase, parseImportedDatabase } from "../utils/playerStorage";
 import { StarPicker } from "./StarPicker";
+import { Alert } from "./ui/Alert";
 
 interface PlayerDatabasePanelProps {
   db: PlayerDatabase;
@@ -15,6 +17,7 @@ interface PlayerDatabasePanelProps {
 export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onClose }: PlayerDatabasePanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState("");
+  const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const list = useMemo(
     () =>
@@ -37,7 +40,7 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
       if (validCount === 0) {
         setImportMessage("Arquivo inválido: nenhum jogador reconhecido.");
       } else {
-        onImport(database);
+        await onImport(database);
         setImportMessage(
           skippedCount > 0
             ? `${validCount} jogador(es) importado(s), ${skippedCount} ignorado(s).`
@@ -49,6 +52,17 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
       setImportMessage("Não foi possível ler esse arquivo. Confira se é o .json exportado pelo app.");
     }
     setTimeout(() => setImportMessage(""), 4000);
+  }
+
+  async function handleRemove(key: string, name: string) {
+    const confirmed = await confirm({
+      title: "Remover jogador",
+      message: `Remover ${name} do banco de jogadores?`,
+      confirmLabel: "Remover",
+      destructive: true,
+    });
+    if (!confirmed) return;
+    onRemove(key);
   }
 
   return (
@@ -78,7 +92,7 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
           <Upload size={13} /> Importar .json
         </button>
         <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileSelected} className="hidden" />
-        {importMessage && <span className="text-xs text-zinc-500">{importMessage}</span>}
+        {importMessage && <Alert className="w-full">{importMessage}</Alert>}
       </div>
       <p className="text-xs text-zinc-600 mb-3">
         Exporte para compartilhar seu ranking com outra pessoa/dispositivo. Ao importar, jogadores novos são
@@ -94,7 +108,7 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
               <span className="text-sm truncate">{player.name}</span>
               <div className="flex items-center gap-2 shrink-0">
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />
-                <button onClick={() => onRemove(player.key)} className="text-zinc-600 hover:text-rose-400 transition-colors">
+                <button onClick={() => handleRemove(player.key, player.name)} className="text-zinc-600 hover:text-rose-400 transition-colors">
                   <Trash2 size={14} />
                 </button>
               </div>
@@ -102,6 +116,7 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
           ))}
         </div>
       )}
+      {confirmDialog}
     </div>
   );
 }

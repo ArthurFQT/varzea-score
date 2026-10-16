@@ -1,36 +1,35 @@
 import type { PlayerDatabase } from "../types/player";
+import { apiRequest } from "./apiClient";
 
-const STORAGE_KEY = "sorteio-pelada:players-db";
-
-/**
- * Persistência simples em localStorage: cada navegador guarda o próprio
- * histórico de notas dos jogadores, sem precisar de backend. Se um dia
- * o app ganhar login/backend, essa é a única camada que precisa mudar.
- */
-export function loadPlayerDatabase(): PlayerDatabase {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as PlayerDatabase) : {};
-  } catch (error) {
-    console.error("Não foi possível ler o banco de jogadores", error);
-    return {};
-  }
+export function loadPlayerDatabase(): Promise<PlayerDatabase> {
+  return apiRequest<PlayerDatabase>("/players");
 }
 
-export function savePlayerDatabase(db: PlayerDatabase): boolean {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-    return true;
-  } catch (error) {
-    console.error("Não foi possível salvar o banco de jogadores", error);
-    return false;
-  }
+export function savePlayers(entries: { key: string; name: string; stars: PlayerDatabase[string]["stars"] }[]): Promise<void> {
+  return apiRequest<void>("/players/bulk", {
+    method: "POST",
+    body: JSON.stringify({ players: entries }),
+  });
 }
 
-/**
- * Dispara o download do banco de jogadores como um arquivo .json, para
- * a pessoa organizadora compartilhar com outra máquina/pessoa.
- */
+export function savePlayerStars(key: string, stars: PlayerDatabase[string]["stars"]): Promise<void> {
+  return apiRequest<void>(`/players/${encodeURIComponent(key)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ stars }),
+  });
+}
+
+export function deletePlayer(key: string): Promise<void> {
+  return apiRequest<void>(`/players/${encodeURIComponent(key)}`, { method: "DELETE" });
+}
+
+export function importPlayerDatabase(db: PlayerDatabase): Promise<PlayerDatabase> {
+  return apiRequest<PlayerDatabase>("/players/import", {
+    method: "POST",
+    body: JSON.stringify({ database: db }),
+  });
+}
+
 export function downloadPlayerDatabase(db: PlayerDatabase): void {
   const date = new Date().toISOString().slice(0, 10);
   const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
@@ -64,11 +63,6 @@ export interface ImportResult {
   skippedCount: number;
 }
 
-/**
- * Valida o conteúdo de um arquivo .json importado. Entradas malformadas
- * são descartadas silenciosamente (e contadas), em vez de derrubar a
- * importação inteira por causa de um registro ruim.
- */
 export function parseImportedDatabase(raw: unknown): ImportResult {
   const database: PlayerDatabase = {};
   let validCount = 0;
@@ -86,13 +80,4 @@ export function parseImportedDatabase(raw: unknown): ImportResult {
   }
 
   return { database, validCount, skippedCount };
-}
-
-/**
- * Combina o banco atual com um banco importado: jogadores novos são
- * adicionados e jogadores já existentes têm a nota atualizada pela do
- * arquivo importado, sem apagar ninguém que só existia localmente.
- */
-export function mergePlayerDatabases(current: PlayerDatabase, incoming: PlayerDatabase): PlayerDatabase {
-  return { ...current, ...incoming };
 }

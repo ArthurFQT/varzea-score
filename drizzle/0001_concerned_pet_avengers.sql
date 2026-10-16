@@ -1,0 +1,1 @@
+ALTER TABLE "matches" ADD COLUMN "goal_limit" integer DEFAULT 2 NOT NULL;

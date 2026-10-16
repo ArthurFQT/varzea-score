@@ -1,0 +1,69 @@
+import { Router } from "express";
+import { bulkPlayersSchema, importPlayersSchema, playerSchema, updateStarsSchema } from "./playerSchemas.js";
+import { listPlayers, removePlayer, updatePlayerStars, upsertPlayers } from "./playerRepository.js";
+
+export const playerRoutes = Router();
+
+playerRoutes.get("/", async (_request, response, next) => {
+  try {
+    response.json(await listPlayers());
+  } catch (error) {
+    next(error);
+  }
+});
+
+playerRoutes.put("/:key", async (request, response, next) => {
+  try {
+    const player = playerSchema.parse({ ...request.body, key: request.params.key });
+    await upsertPlayers([player]);
+    response.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+playerRoutes.post("/bulk", async (request, response, next) => {
+  try {
+    const { players } = bulkPlayersSchema.parse(request.body);
+    await upsertPlayers(players);
+    response.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+playerRoutes.patch("/:key", async (request, response, next) => {
+  try {
+    const { stars } = updateStarsSchema.parse(request.body);
+    const updated = await updatePlayerStars(request.params.key, stars);
+
+    if (!updated) {
+      response.status(404).json({ error: "Player not found" });
+      return;
+    }
+
+    response.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+playerRoutes.delete("/:key", async (request, response, next) => {
+  try {
+    await removePlayer(request.params.key);
+    response.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+playerRoutes.post("/import", async (request, response, next) => {
+  try {
+    const { database } = importPlayersSchema.parse(request.body);
+    const players = Object.entries(database).map(([key, record]) => ({ key, ...record }));
+    await upsertPlayers(players);
+    response.json(await listPlayers());
+  } catch (error) {
+    next(error);
+  }
+});

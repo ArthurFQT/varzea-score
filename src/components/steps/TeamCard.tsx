@@ -1,43 +1,66 @@
 import { Shield } from "lucide-react";
 import type { Team } from "../../types/player";
 import { starString } from "../../utils/shareText";
+import { SelectField } from "../ui/SelectField";
 
 const TEAM_COLORS = [
-  { ring: "ring-emerald-700", text: "text-emerald-400", dot: "🟢" },
-  { ring: "ring-sky-700", text: "text-sky-400", dot: "🔵" },
-  { ring: "ring-amber-700", text: "text-amber-400", dot: "🟡" },
-  { ring: "ring-rose-700", text: "text-rose-400", dot: "🔴" },
-  { ring: "ring-violet-700", text: "text-violet-400", dot: "🟣" },
-  { ring: "ring-orange-700", text: "text-orange-400", dot: "🟠" },
+  { ring: "ring-emerald-700", text: "text-emerald-400", dot: "Verde" },
+  { ring: "ring-sky-700", text: "text-sky-400", dot: "Azul" },
+  { ring: "ring-amber-700", text: "text-amber-400", dot: "Amarelo" },
+  { ring: "ring-rose-700", text: "text-rose-400", dot: "Vermelho" },
+  { ring: "ring-violet-700", text: "text-violet-400", dot: "Roxo" },
+  { ring: "ring-orange-700", text: "text-orange-400", dot: "Laranja" },
 ];
 
 interface TeamCardProps {
   team: Team;
   index: number;
   showGoalkeeper: boolean;
+  teamOptions?: { index: number; name: string }[];
+  onMovePlayer?: (fromTeamIndex: number, playerId: string, toTeamIndex: number) => void;
 }
 
-export function TeamCard({ team, index, showGoalkeeper }: TeamCardProps) {
+export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer }: TeamCardProps) {
   const color = TEAM_COLORS[index % TEAM_COLORS.length];
+  const teamName = team.name || `Time ${index + 1}`;
+  const moveOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
 
   return (
     <div className={`rounded-2xl border border-zinc-800 bg-zinc-900 p-4 ring-1 ${color.ring}`}>
       <div className="flex items-center justify-between mb-2">
         <h3 className={`font-bold text-sm flex items-center gap-1.5 ${color.text}`}>
-          {color.dot} Time {index + 1}
+          {color.dot} - {teamName}
         </h3>
-        <span className="text-xs text-zinc-500">{team.totalStars}⭐ total</span>
+        <span className="text-xs text-zinc-500">{team.totalStars} estrelas</span>
       </div>
-      <ul className="space-y-1">
-        {team.players.map((player, idx) => (
-          <li key={player.id} className="text-sm flex items-center justify-between">
-            <span>
-              {idx + 1}. {player.name}
-            </span>
-            <span className="text-xs text-zinc-600">{starString(player.stars ?? 1)}</span>
-          </li>
-        ))}
-      </ul>
+
+      {team.players.length === 0 ? (
+        <p className="text-sm text-zinc-500">Sem jogadores ainda.</p>
+      ) : (
+        <ul className="space-y-1">
+          {team.players.map((player, idx) => (
+            <li key={player.id} className="text-sm flex items-center justify-between gap-2">
+              <span className="truncate">
+                {idx + 1}. {player.name}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <span className="text-xs text-zinc-600">{starString(player.stars ?? 1)}</span>
+                {onMovePlayer && teamOptions.length > 1 && (
+                  <SelectField
+                    value={index}
+                    options={moveOptions}
+                    onChange={(value) => onMovePlayer(index, player.id, Number(value))}
+                    className="max-w-28"
+                    selectClassName="rounded-md px-2 py-1.5 pr-7 text-xs"
+                    ariaLabel={`Mover ${player.name}`}
+                  />
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
       {showGoalkeeper && team.goalkeeper && (
         <div className="mt-2 pt-2 border-t border-zinc-800 text-sm flex items-center gap-1.5 text-sky-400">
           <Shield size={13} /> {team.goalkeeper.name}

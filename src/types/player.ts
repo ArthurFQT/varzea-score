@@ -29,9 +29,54 @@ export type PlayerDatabase = Record<string, PlayerRecord>;
 
 /** Um time já balanceado, com o total de estrelas somado. */
 export interface Team {
+  id?: string;
+  name?: string;
   players: RatedPlayer[];
   totalStars: number;
   goalkeeper: RatedPlayer | null;
+}
+
+export interface SavedDraw {
+  drawEventId: string;
+  title?: string;
+  playersPerTeam?: number;
+  useGoalkeepers?: boolean;
+  teams: Team[];
+}
+
+export interface MatchRecord {
+  id: string;
+  drawEventId: string;
+  homeTeamId: string;
+  awayTeamId: string;
+  ruleLimit: number;
+  goalLimit: number;
+  allowPenalties: number;
+  homeScore: number;
+  awayScore: number;
+  status: "scheduled" | "running" | "finished";
+  finishReason: "time" | "goals" | "manual" | "penalties" | "draw_both_out" | null;
+  penaltyWinnerTeamId: string | null;
+  startedAt: string | null;
+  finishedAt: string | null;
+  goals?: GoalRecord[];
+}
+
+export interface GoalRecord {
+  id: string;
+  matchId: string;
+  teamId: string;
+  playerKey: string | null;
+  playerName: string | null;
+  minute: number | null;
+  createdAt: string;
+}
+
+export interface StatsSummary {
+  period: "day" | "month";
+  totalMatches: number;
+  finishedMatches: number;
+  scorers: { playerKey: string | null; name: string; goals: number }[];
 }
 
 export const STEPS = ["paste", "review", "ratings", "teams"] as const;
