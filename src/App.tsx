@@ -1,5 +1,5 @@
-import { CircleDot, ClipboardList, Database, Radio, Trophy, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { AppNavigation, type AppScreen } from "./components/AppNavigation";
 import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
@@ -40,10 +40,8 @@ function getTodayRange() {
   return { start: start.toISOString(), end: end.toISOString() };
 }
 
-type Screen = "prepare" | "teams" | "match" | "tournament";
-
 export default function App() {
-  const [screen, setScreen] = useState<Screen>("prepare");
+  const [screen, setScreen] = useState<AppScreen>("prepare");
   const [step, setStep] = useState<Step>("paste");
   const [rawText, setRawText] = useState("");
   const [players, setPlayers] = useState<ParsedEntry[]>([]);
@@ -378,71 +376,16 @@ export default function App() {
         className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]"
       />
       <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
-        <header className="app-card mb-5 flex items-center justify-between gap-3 rounded-2xl p-4 sm:p-5">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-12 shrink-0 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 sm:size-14">
-              <CircleDot size={27} strokeWidth={2.4} />
-            </div>
-            <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400">Futebol de comunidade</p>
-              <h1 className="mt-0.5 truncate text-xl font-black tracking-tight sm:text-2xl">Sorteio da Pelada</h1>
-              <p className="mt-0.5 hidden text-sm text-zinc-500 sm:block">Escalação, rodada e resenha no mesmo lugar.</p>
-            </div>
-          </div>
-          <button
-            onClick={() => setShowDbPanel((s) => !s)}
-            className="flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-zinc-700/70 bg-zinc-800/70 px-3 text-xs font-semibold text-zinc-300 hover:border-zinc-600 hover:bg-zinc-700/80"
-          >
-            <Database size={14} />
-            <span className="hidden sm:inline">Banco de jogadores</span>
-          </button>
-        </header>
-
-        <nav aria-label="Navegação principal" className="mb-5 grid grid-cols-4 gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/80 p-1.5 sm:gap-2 sm:p-2">
-          <button
-            onClick={openPrepareScreen}
-            aria-current={screen === "prepare" ? "page" : undefined}
-            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-sm ${
-              screen === "prepare" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-            }`}
-          >
-            <ClipboardList size={16} />
-            <span>Preparar</span>
-          </button>
-          <button
-            onClick={() => {
-              setStep("teams");
-              setScreen("teams");
-            }}
-            aria-current={screen === "teams" ? "page" : undefined}
-            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-sm ${
-              screen === "teams" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-            }`}
-          >
-            <UsersRound size={16} />
-            <span>Times</span>
-          </button>
-          <button
-            onClick={() => setScreen("match")}
-            aria-current={screen === "match" ? "page" : undefined}
-            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 text-[11px] font-bold sm:gap-2 sm:px-3 sm:text-sm ${
-              screen === "match" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-            }`}
-          >
-            <Radio size={16} />
-            <span>Jogo</span>
-          </button>
-          <button
-            onClick={() => setScreen("tournament")}
-            aria-current={screen === "tournament" ? "page" : undefined}
-            className={`flex min-h-12 items-center justify-center gap-1.5 rounded-xl px-1.5 py-2 font-medium sm:gap-2 sm:px-3 ${
-              screen === "tournament" ? "bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-950/30" : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
-            }`}
-          >
-            <Trophy size={16} />
-            <span className="text-[11px] font-bold sm:text-sm">Torneio</span>
-          </button>
-        </nav>
+        <AppNavigation
+          screen={screen}
+          onNavigate={(nextScreen) => {
+            if (nextScreen === "teams") setStep("teams");
+            setScreen(nextScreen);
+          }}
+          onPrepare={openPrepareScreen}
+          showDbPanel={showDbPanel}
+          onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
+        />
 
         {dayLoadStatus && <Alert className="mb-4">{dayLoadStatus}</Alert>}
 

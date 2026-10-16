@@ -502,13 +502,13 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       </div>
 
       {initialTab !== "tournament" && (
-        <div className="grid grid-cols-4 gap-1 rounded-xl border border-zinc-800 bg-zinc-950/70 p-1">
+        <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-zinc-800 bg-zinc-950/70 p-1.5 sm:grid-cols-4 sm:gap-1 sm:p-1">
           {MATCH_TABS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               onClick={() => changeTab(id)}
               aria-current={tab === id ? "page" : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-[11px] font-semibold transition-colors ${
+              className={`flex min-h-12 items-center justify-center gap-2 rounded-lg px-2 py-2 text-xs font-semibold transition-colors sm:flex-col sm:gap-1 sm:px-1 sm:text-[11px] ${
                 tab === id ? "bg-emerald-500 text-zinc-950 shadow-sm" : "text-zinc-500 hover:bg-zinc-800 hover:text-zinc-200"
               }`}
             >
