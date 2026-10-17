@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm";
-import { check, integer, pgEnum, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import { boolean, check, integer, pgEnum, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
 
 export const players = pgTable(
@@ -8,6 +8,7 @@ export const players = pgTable(
     key: varchar("key", { length: 160 }).primaryKey(),
     name: varchar("name", { length: 160 }).notNull(),
     stars: integer("stars").notNull(),
+    inPlayerDatabase: boolean("in_player_database").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

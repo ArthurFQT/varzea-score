@@ -50,7 +50,11 @@ playerRoutes.patch("/:key", async (request, response, next) => {
 
 playerRoutes.delete("/:key", async (request, response, next) => {
   try {
-    await removePlayer(request.params.key);
+    const removed = await removePlayer(request.params.key);
+    if (!removed) {
+      response.status(404).json({ error: "Player not found" });
+      return;
+    }
     response.status(204).end();
   } catch (error) {
     next(error);

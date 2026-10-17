@@ -9,7 +9,11 @@ export interface PlayerDto {
 }
 
 export async function listPlayers() {
-  const rows = await db.select().from(players).orderBy(asc(players.name));
+  const rows = await db
+    .select()
+    .from(players)
+    .where(eq(players.inPlayerDatabase, true))
+    .orderBy(asc(players.name));
   return Object.fromEntries(rows.map((row) => [row.key, { name: row.name, stars: row.stars }]));
 }
 
@@ -24,6 +28,7 @@ export async function upsertPlayers(records: PlayerDto[]) {
       set: {
         name: sql`excluded.name`,
         stars: sql`excluded.stars`,
+        inPlayerDatabase: true,
         updatedAt: sql`now()`,
       },
     });
@@ -40,5 +45,11 @@ export async function updatePlayerStars(key: string, stars: PlayerDto["stars"]) 
 }
 
 export async function removePlayer(key: string) {
-  await db.delete(players).where(eq(players.key, key));
+  const [hiddenPlayer] = await db
+    .update(players)
+    .set({ inPlayerDatabase: false, updatedAt: sql`now()` })
+    .where(eq(players.key, key))
+    .returning({ key: players.key });
+
+  return Boolean(hiddenPlayer);
 }

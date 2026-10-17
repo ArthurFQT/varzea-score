@@ -29,7 +29,7 @@ A tela **Torneio** exige quatro times com cinco jogadores cada. Ela organiza os 
 
 ## Times, gols e estatisticas
 
-Na tela **Times**, edite o nome de cada equipe e escolha um capitao entre os jogadores daquele time; use **Salvar** para persistir as alteracoes. No placar ao vivo, o registro de gol guia o usuario pela selecao do time, autor do gol e, opcionalmente, assistente. As estatisticas aceitam um intervalo de datas, destacam os tres primeiros da artilharia e do ranking de assistencias e permitem expandir as colocacoes restantes.
+Na tela **Times**, edite o nome de cada equipe e escolha um capitao entre os jogadores daquele time; use **Salvar** para persistir as alteracoes. Remover um jogador do banco apenas o oculta da lista, preservando os vinculos e o historico de partidas; importar ou cadastrar o jogador novamente o reativa. No placar ao vivo, o registro de gol guia o usuario pela selecao do time, autor do gol e, opcionalmente, assistente. As estatisticas aceitam um intervalo de datas, destacam os tres primeiros da artilharia e do ranking de assistencias e permitem expandir as colocacoes restantes.
 
 ## Estrutura
 
@@ -75,6 +75,8 @@ Ao atualizar uma instalacao existente, aplique tambem as novas colunas de capita
 ```bash
 npm run db:push
 ```
+
+A remocao preservando o historico requer a coluna `players.in_player_database`. Aplique as migracoes atualizadas ao banco com `npm run db:push` antes de usar a versao nova da API.
 
 ## Rodando Localmente
 

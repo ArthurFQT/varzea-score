@@ -1,4 +1,4 @@
-import { Download, Trash2, Upload, Users, X } from "lucide-react";
+import { Download, LoaderCircle, Trash2, Upload, Users, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useConfirmDialog } from "../hooks/useConfirmDialog";
 import type { PlayerDatabase, Stars } from "../types/player";
@@ -9,7 +9,7 @@ import { Alert } from "./ui/Alert";
 interface PlayerDatabasePanelProps {
   db: PlayerDatabase;
   onUpdateStars: (key: string, stars: Stars) => void;
-  onRemove: (key: string) => void;
+  onRemove: (key: string) => Promise<void>;
   onImport: (incoming: PlayerDatabase) => void;
   onClose: () => void;
 }
@@ -17,6 +17,8 @@ interface PlayerDatabasePanelProps {
 export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onClose }: PlayerDatabasePanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState("");
+  const [removeMessage, setRemoveMessage] = useState("");
+  const [removingKey, setRemovingKey] = useState<string | null>(null);
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
 
   const list = useMemo(
@@ -57,12 +59,22 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
   async function handleRemove(key: string, name: string) {
     const confirmed = await confirm({
       title: "Remover jogador",
-      message: `Remover ${name} do banco de jogadores?`,
+      message: `Remover ${name} do banco de jogadores? O histórico, os times salvos e as estatísticas serão preservados.`,
       confirmLabel: "Remover",
       destructive: true,
     });
     if (!confirmed) return;
-    onRemove(key);
+    setRemovingKey(key);
+    setRemoveMessage("");
+    try {
+      await onRemove(key);
+      setRemoveMessage(`${name} foi removido do banco. O histórico foi preservado.`);
+    } catch (error) {
+      console.error("Falha ao remover jogador", error);
+      setRemoveMessage(`Não foi possível remover ${name}. Tente novamente.`);
+    } finally {
+      setRemovingKey(null);
+    }
   }
 
   return (
@@ -94,6 +106,11 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
         <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileSelected} className="hidden" />
         {importMessage && <Alert className="w-full">{importMessage}</Alert>}
       </div>
+      {removeMessage && (
+        <Alert tone={removeMessage.startsWith("Não foi") ? "warning" : "success"} className="mb-3">
+          {removeMessage}
+        </Alert>
+      )}
       <p className="text-xs text-zinc-600 mb-3">
         Exporte para compartilhar seu ranking com outra pessoa/dispositivo. Ao importar, jogadores novos são
         adicionados e os que já existem têm a nota atualizada pela do arquivo.
@@ -108,8 +125,14 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
               <span className="text-sm truncate">{player.name}</span>
               <div className="flex items-center gap-2 shrink-0">
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />
-                <button onClick={() => handleRemove(player.key, player.name)} className="text-zinc-600 hover:text-rose-400 transition-colors">
-                  <Trash2 size={14} />
+                <button
+                  type="button"
+                  aria-label={`Remover ${player.name}`}
+                  disabled={removingKey !== null}
+                  onClick={() => void handleRemove(player.key, player.name)}
+                  className="grid min-h-11 min-w-11 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400 disabled:opacity-50"
+                >
+                  {removingKey === player.key ? <LoaderCircle size={16} className="animate-spin" /> : <Trash2 size={16} />}
                 </button>
               </div>
             </div>

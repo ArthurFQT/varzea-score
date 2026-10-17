@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "in_player_database" boolean DEFAULT true NOT NULL;
