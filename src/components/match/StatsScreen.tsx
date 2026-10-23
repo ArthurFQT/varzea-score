@@ -1,9 +1,9 @@
-import { CalendarDays, ChevronDown, ChevronUp, Medal, RefreshCw, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { CalendarDays, Medal, RefreshCw, Sparkles } from "lucide-react";
 import type { StatsSummary } from "../../types/player";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { Podium } from "../ui/Podium";
 import { SectionHeader } from "../ui/SectionHeader";
 
 interface StatsScreenProps {
@@ -17,8 +17,6 @@ interface StatsScreenProps {
 }
 
 export function StatsScreen({ stats, startDate, endDate, error = "", onStartDateChange, onEndDateChange, onRefresh }: StatsScreenProps) {
-  const [showAllScorers, setShowAllScorers] = useState(false);
-  const [showAllAssists, setShowAllAssists] = useState(false);
   const invalidRange = !startDate || !endDate || startDate > endDate;
 
   return (
@@ -53,62 +51,20 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
               <Sparkles size={22} />
             </div>
           </Card>
-          <Ranking title="Artilharia" unit="gols" entries={stats.scorers.map((item) => ({ key: item.playerKey || item.name, name: item.name, value: item.goals }))} showAll={showAllScorers} onToggle={() => setShowAllScorers((shown) => !shown)} />
-          <Ranking title="Assistências" unit="assist." entries={stats.assists.map((item) => ({ key: item.playerKey, name: item.name, value: item.assists }))} showAll={showAllAssists} onToggle={() => setShowAllAssists((shown) => !shown)} />
+          <Podium
+            icon={Medal}
+            title="Artilharia"
+            unit="gols"
+            entries={stats.scorers.map((item) => ({ key: item.playerKey || item.name, name: item.name, value: item.goals }))}
+          />
+          <Podium
+            icon={Medal}
+            title="Assistências"
+            unit="assist."
+            entries={stats.assists.map((item) => ({ key: item.playerKey, name: item.name, value: item.assists }))}
+          />
         </div>
       )}
     </div>
-  );
-}
-
-interface RankingEntry {
-  key: string;
-  name: string;
-  value: number;
-}
-
-function Ranking({ title, unit, entries, showAll, onToggle }: { title: string; unit: string; entries: RankingEntry[]; showAll: boolean; onToggle: () => void }) {
-  const topThree = entries.slice(0, 3);
-  return (
-    <Card>
-      <SectionHeader icon={Medal} tone="amber" title={title} />
-      {entries.length === 0 ? (
-        <p className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-500">Ainda não há registros neste período.</p>
-      ) : (
-        <>
-          <div className="anim-stagger mt-4 grid grid-cols-3 items-end gap-2">
-            {[topThree[1], topThree[0], topThree[2]].map((entry, podiumIndex) => {
-              if (!entry) return <div key={`empty-${podiumIndex}`} />;
-              const place = podiumIndex === 1 ? 1 : podiumIndex === 0 ? 2 : 3;
-              const accent = place === 1 ? "border-amber-400/40 bg-amber-400/10 text-amber-200" : place === 2 ? "border-zinc-500/40 bg-zinc-400/10 text-zinc-200" : "border-orange-700/40 bg-orange-700/10 text-orange-200";
-              return (
-                <div key={entry.key} className={`rounded-xl border p-3 text-center ${place === 1 ? "min-h-32" : "min-h-28"} ${accent}`}>
-                  <span className="mx-auto mb-2 grid size-7 place-items-center rounded-full bg-black/20 text-xs font-black">{place}</span>
-                  <p className="truncate text-xs font-bold">{entry.name}</p>
-                  <strong className="mt-1 block text-2xl font-black tabular-nums">{entry.value}</strong>
-                  <span className="text-[10px] opacity-70">{unit}</span>
-                </div>
-              );
-            })}
-          </div>
-          {entries.length > 3 && (
-            <button type="button" onClick={onToggle} className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-xs font-semibold text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100">
-              {showAll ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-              {showAll ? "Mostrar somente o pódio" : `Exibir restante (${entries.length - 3})`}
-            </button>
-          )}
-          {showAll && entries.length > 3 && (
-            <ol start={4} className="anim-stagger mt-2 divide-y divide-zinc-800/80 rounded-xl border border-zinc-800 bg-zinc-950/50 px-3">
-              {entries.slice(3).map((entry, index) => (
-                <li key={entry.key} className="flex min-h-11 flex-wrap items-center justify-between gap-3 text-sm">
-                  <span className="min-w-24 flex-1 truncate text-zinc-300"><span className="mr-3 font-mono text-xs text-zinc-500">{index + 4}º</span>{entry.name}</span>
-                  <strong className="shrink-0 tabular-nums text-zinc-200">{entry.value} <span className="text-[10px] font-normal text-zinc-500">{unit}</span></strong>
-                </li>
-              ))}
-            </ol>
-          )}
-        </>
-      )}
-    </Card>
   );
 }
