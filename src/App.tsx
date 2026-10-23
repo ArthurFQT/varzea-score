@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { AppNavigation, type AppScreen } from "./components/AppNavigation";
+import { AppShell, type AppScreen } from "./components/layout/AppShell";
 import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
@@ -360,104 +360,97 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
-      <div
-        className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]"
-      />
-      <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
-        <AppNavigation
-          screen={screen}
-          onNavigate={(nextScreen) => {
-            if (nextScreen === "teams") setStep("teams");
-            setScreen(nextScreen);
-          }}
-          onPrepare={openPrepareScreen}
-          showDbPanel={showDbPanel}
-          onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
+    <AppShell
+      screen={screen}
+      onNavigate={(nextScreen) => {
+        if (nextScreen === "teams") setStep("teams");
+        setScreen(nextScreen);
+      }}
+      onPrepare={openPrepareScreen}
+      showDbPanel={showDbPanel}
+      onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
+    >
+      {drawLoadStatus && <Alert className="mb-4">{drawLoadStatus}</Alert>}
+
+      {showDbPanel && (
+        <PlayerDatabasePanel
+          db={db}
+          onUpdateStars={updateStars}
+          onRemove={removePlayer}
+          onImport={importDatabase}
+          onClose={() => setShowDbPanel(false)}
         />
+      )}
 
-        {drawLoadStatus && <Alert className="mb-4">{drawLoadStatus}</Alert>}
+      {dbError && (
+        <Alert tone="warning" className="mb-4">
+          {dbError} Rode a API com npm run dev.
+        </Alert>
+      )}
 
-        {showDbPanel && (
-          <PlayerDatabasePanel
-            db={db}
-            onUpdateStars={updateStars}
-            onRemove={removePlayer}
-            onImport={importDatabase}
-            onClose={() => setShowDbPanel(false)}
-          />
-        )}
+      {screen === "prepare" && <StepIndicator current={step} />}
 
-        {dbError && (
-          <Alert tone="warning" className="mb-4">
-            {dbError} Rode a API com npm run dev.
-          </Alert>
-        )}
+      {screen === "prepare" && step === "paste" && <PasteStep value={rawText} onChange={setRawText} onSubmit={handleParse} />}
 
-        {screen === "prepare" && <StepIndicator current={step} />}
+      {screen === "prepare" && step === "review" && (
+        <ReviewStep
+          players={players}
+          goalkeepers={goalkeepers}
+          onPlayersChange={setPlayers}
+          onGoalkeepersChange={setGoalkeepers}
+          onAddPlayer={addManualPlayer}
+          onAddGoalkeeper={addManualGoalkeeper}
+          onBack={() => setStep("paste")}
+          onNext={() => setStep("ratings")}
+        />
+      )}
 
-        {screen === "prepare" && step === "paste" && <PasteStep value={rawText} onChange={setRawText} onSubmit={handleParse} />}
+      {screen === "prepare" && step === "ratings" && dbLoaded && (
+        <RatingsStep
+          roster={roster}
+          pendingStars={pendingStars}
+          onPendingStarsChange={(key, stars) => setPendingStars((prev) => ({ ...prev, [key]: stars }))}
+          saveStatus={saveStatus}
+          onBack={() => setStep("review")}
+          onConfirm={handleConfirmRatings}
+        />
+      )}
 
-        {screen === "prepare" && step === "review" && (
-          <ReviewStep
-            players={players}
-            goalkeepers={goalkeepers}
-            onPlayersChange={setPlayers}
-            onGoalkeepersChange={setGoalkeepers}
-            onAddPlayer={addManualPlayer}
-            onAddGoalkeeper={addManualGoalkeeper}
-            onBack={() => setStep("paste")}
-            onNext={() => setStep("ratings")}
-          />
-        )}
+      {screen === "teams" && (
+        <TeamsStep
+          playersPerTeam={playersPerTeam}
+          onPlayersPerTeamChange={setPlayersPerTeam}
+          goalkeepers={ratedGoalkeepers}
+          useGoalkeepers={useGoalkeepers}
+          onUseGoalkeepersChange={setUseGoalkeepers}
+          outfieldCount={ratedOutfield.length}
+          teams={teams}
+          playerDatabase={db}
+          drawEventId={drawEventId}
+          goalkeeperLeftover={goalkeeperLeftover}
+          copied={copied}
+          saveStatus={saveStatus}
+          onGenerate={handleGenerateTeams}
+          onCopy={handleCopy}
+          onMovePlayer={handleMovePlayer}
+          onTeamNameChange={handleTeamNameChange}
+          onCaptainChange={handleCaptainChange}
+          onAddPlayerToTeam={handleAddPlayerToTeam}
+          onAddTeam={handleAddTeam}
+          onSaveEdits={handleSaveTeamEdits}
+          onGoToMatch={() => setScreen("match")}
+          onBack={() => {
+            setStep("ratings");
+            setScreen("prepare");
+          }}
+        />
+      )}
 
-        {screen === "prepare" && step === "ratings" && dbLoaded && (
-          <RatingsStep
-            roster={roster}
-            pendingStars={pendingStars}
-            onPendingStarsChange={(key, stars) => setPendingStars((prev) => ({ ...prev, [key]: stars }))}
-            saveStatus={saveStatus}
-            onBack={() => setStep("review")}
-            onConfirm={handleConfirmRatings}
-          />
-        )}
-
-        {screen === "teams" && (
-          <TeamsStep
-            playersPerTeam={playersPerTeam}
-            onPlayersPerTeamChange={setPlayersPerTeam}
-            goalkeepers={ratedGoalkeepers}
-            useGoalkeepers={useGoalkeepers}
-            onUseGoalkeepersChange={setUseGoalkeepers}
-            outfieldCount={ratedOutfield.length}
-            teams={teams}
-            playerDatabase={db}
-            drawEventId={drawEventId}
-            goalkeeperLeftover={goalkeeperLeftover}
-            copied={copied}
-            saveStatus={saveStatus}
-            onGenerate={handleGenerateTeams}
-            onCopy={handleCopy}
-            onMovePlayer={handleMovePlayer}
-            onTeamNameChange={handleTeamNameChange}
-            onCaptainChange={handleCaptainChange}
-            onAddPlayerToTeam={handleAddPlayerToTeam}
-            onAddTeam={handleAddTeam}
-            onSaveEdits={handleSaveTeamEdits}
-            onGoToMatch={() => setScreen("match")}
-            onBack={() => {
-              setStep("ratings");
-              setScreen("prepare");
-            }}
-          />
-        )}
-
-        {(screen === "match" || screen === "tournament") && (
-          <MatchPanel drawEventId={drawEventId} teams={teams || []} initialTab={screen === "tournament" ? "tournament" : "setup"} />
-        )}
-        {confirmDialog}
-        {promptDialog}
-      </div>
-    </div>
+      {(screen === "match" || screen === "tournament") && (
+        <MatchPanel drawEventId={drawEventId} teams={teams || []} initialTab={screen === "tournament" ? "tournament" : "setup"} />
+      )}
+      {confirmDialog}
+      {promptDialog}
+    </AppShell>
   );
 }
