@@ -1,8 +1,16 @@
-import { Trophy } from "lucide-react";
 import type { DayStanding } from "../../utils/dayResults";
 
 interface ChampionHeroProps {
   standings: DayStanding[];
+}
+
+function StatBlock({ value, label }: { value: number; label: string }) {
+  return (
+    <div className="rounded-lg border border-zinc-800 bg-zinc-950/60 py-3 text-center">
+      <strong className="block text-2xl font-black tabular-nums text-zinc-100">{value}</strong>
+      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">{label}</span>
+    </div>
+  );
 }
 
 export function ChampionHero({ standings }: ChampionHeroProps) {
@@ -10,24 +18,32 @@ export function ChampionHero({ standings }: ChampionHeroProps) {
 
   if (!champion) {
     return (
-      <section className="app-card anim-fade-up rounded-2xl bg-linear-to-br from-emerald-950/70 via-zinc-900 to-zinc-950 p-5 text-center sm:p-6">
-        <Trophy className="mx-auto mb-2 text-zinc-600" size={28} />
-        <p className="text-sm text-zinc-400">Nenhuma partida finalizada ainda. O campeão do dia aparece aqui assim que a primeira partida terminar.</p>
+      <section className="app-card anim-fade-up overflow-hidden rounded-2xl">
+        <div className="bg-zinc-800 px-5 py-2.5 [clip-path:polygon(0_0,100%_0,92%_100%,0_100%)]">
+          <p className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-400">Campeão do dia</p>
+        </div>
+        <div className="p-5 sm:p-6">
+          <p className="text-sm text-zinc-500">
+            Nenhuma partida finalizada ainda. O campeão do dia aparece aqui assim que a primeira partida terminar.
+          </p>
+        </div>
       </section>
     );
   }
 
   return (
-    <section className="app-card anim-fade-up relative overflow-hidden rounded-2xl bg-linear-to-br from-emerald-950/70 via-zinc-900 to-zinc-950 p-5 text-center sm:p-6">
-      <div className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full bg-emerald-500/10 blur-3xl" />
-      <div className="relative">
-        <Trophy className="mx-auto mb-2 text-amber-300" size={32} />
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">Campeão do dia</p>
-        <h2 className="mt-1 text-3xl font-black tracking-tight text-zinc-100">{champion.team.name}</h2>
-        <p className="mt-2 text-sm text-zinc-400">
-          {champion.wins} vitória{champion.wins === 1 ? "" : "s"} · {champion.draws} empate{champion.draws === 1 ? "" : "s"} ·{" "}
-          {champion.losses} derrota{champion.losses === 1 ? "" : "s"}
-        </p>
+    <section className="app-card anim-fade-up overflow-hidden rounded-2xl">
+      <div className="bg-emerald-500 px-5 py-2.5 [clip-path:polygon(0_0,100%_0,92%_100%,0_100%)]">
+        <p className="text-[11px] font-black uppercase tracking-[0.2em] text-zinc-950">Campeão do dia</p>
+      </div>
+      <div className="p-5 sm:p-6">
+        <h2 className="text-3xl font-black tracking-tight text-zinc-100 sm:text-4xl">{champion.team.name}</h2>
+        <div className="mt-2 h-1 w-16 rounded-full bg-emerald-500" />
+        <div className="mt-5 grid grid-cols-3 gap-2">
+          <StatBlock value={champion.wins} label="Vitórias" />
+          <StatBlock value={champion.draws} label="Empates" />
+          <StatBlock value={champion.losses} label="Derrotas" />
+        </div>
       </div>
     </section>
   );
