@@ -5,6 +5,7 @@ import { Podium } from "../ui/Podium";
 import { ChampionHero } from "./ChampionHero";
 import { DayStandingsTable } from "./DayStandingsTable";
 import { MatchResultsList } from "./MatchResultsList";
+import { ShareWidgets } from "./ShareWidgets";
 
 interface ResultsScreenProps {
   draw: SavedDraw;
@@ -29,6 +30,7 @@ export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
       </div>
 
       <ChampionHero standings={standings} />
+      <ShareWidgets drawTitle={draw.title || "Pelada"} champion={standings[0]} topScorer={scorers[0]} />
       <DayStandingsTable standings={standings} />
       <Podium icon={Medal} title="Artilharia do dia" unit="gols" entries={scorers} emptyMessage="Ainda não há gols registrados." />
       <Podium icon={Medal} title="Assistências do dia" unit="assist." entries={assists} emptyMessage="Ainda não há assistências registradas." />
