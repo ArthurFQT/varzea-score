@@ -17,7 +17,7 @@ interface AlertProps {
 
 export function Alert({ children, tone = "info", className = "" }: AlertProps) {
   return (
-    <div className={`rounded-lg border px-3 py-2 text-sm ${TONE_CLASSES[tone]} ${className}`}>
+    <div className={`anim-fade-up rounded-lg border px-3 py-2 text-sm ${TONE_CLASSES[tone]} ${className}`}>
       {children}
     </div>
   );

@@ -1,4 +1,5 @@
 import { AlertTriangle } from "lucide-react";
+import { Button } from "./Button";
 import { Modal } from "./Modal";
 
 interface ConfirmDialogProps {
@@ -30,18 +31,12 @@ export function ConfirmDialog({
           <p className="text-sm leading-5 text-zinc-300">{message}</p>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 text-sm font-semibold text-zinc-300">
+          <Button variant="secondary" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`rounded-lg px-3 py-3 text-sm font-semibold ${
-              destructive ? "bg-rose-500 text-white hover:bg-rose-400" : "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"
-            }`}
-          >
+          </Button>
+          <Button variant={destructive ? "danger" : "primary"} onClick={onConfirm}>
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </Modal>
