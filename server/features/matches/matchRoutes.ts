@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { uuidParams } from "../../http/paramSchemas.js";
 import { addExtraTime, addGoal, createMatch, finishMatch, getCurrentMatch, listMatchesForDraw, removeGoal, startMatch } from "./matchRepository.js";
 import { addGoalSchema, createMatchSchema, currentMatchSchema, extraTimeSchema, finishMatchSchema } from "./matchSchemas.js";
 
@@ -32,7 +33,8 @@ matchRoutes.post("/", async (request, response, next) => {
 
 matchRoutes.post("/:matchId/start", async (request, response, next) => {
   try {
-    response.json(await startMatch(request.params.matchId));
+    const { matchId } = uuidParams("matchId").parse(request.params);
+    response.json(await startMatch(matchId));
   } catch (error) {
     next(error);
   }
@@ -40,7 +42,8 @@ matchRoutes.post("/:matchId/start", async (request, response, next) => {
 
 matchRoutes.post("/:matchId/finish", async (request, response, next) => {
   try {
-    response.json(await finishMatch(request.params.matchId, finishMatchSchema.parse(request.body ?? {})));
+    const { matchId } = uuidParams("matchId").parse(request.params);
+    response.json(await finishMatch(matchId, finishMatchSchema.parse(request.body ?? {})));
   } catch (error) {
     next(error);
   }
@@ -48,8 +51,9 @@ matchRoutes.post("/:matchId/finish", async (request, response, next) => {
 
 matchRoutes.post("/:matchId/extra-time", async (request, response, next) => {
   try {
+    const { matchId } = uuidParams("matchId").parse(request.params);
     const { minutes } = extraTimeSchema.parse(request.body);
-    response.json(await addExtraTime(request.params.matchId, minutes));
+    response.json(await addExtraTime(matchId, minutes));
   } catch (error) {
     next(error);
   }
@@ -57,7 +61,8 @@ matchRoutes.post("/:matchId/extra-time", async (request, response, next) => {
 
 matchRoutes.post("/:matchId/goals", async (request, response, next) => {
   try {
-    response.status(201).json(await addGoal(request.params.matchId, addGoalSchema.parse(request.body)));
+    const { matchId } = uuidParams("matchId").parse(request.params);
+    response.status(201).json(await addGoal(matchId, addGoalSchema.parse(request.body)));
   } catch (error) {
     next(error);
   }
@@ -65,7 +70,8 @@ matchRoutes.post("/:matchId/goals", async (request, response, next) => {
 
 matchRoutes.delete("/:matchId/goals/:goalId", async (request, response, next) => {
   try {
-    response.json(await removeGoal(request.params.matchId, request.params.goalId));
+    const { matchId, goalId } = uuidParams("matchId", "goalId").parse(request.params);
+    response.json(await removeGoal(matchId, goalId));
   } catch (error) {
     next(error);
   }

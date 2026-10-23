@@ -31,8 +31,3 @@ export const saveDrawSchema = z.object({
 export const replaceDrawTeamsSchema = z.object({
   teams: z.array(drawTeamSchema).min(1).max(20),
 });
-
-export const drawLookupSchema = z.object({
-  start: z.string().datetime(),
-  end: z.string().datetime(),
-});

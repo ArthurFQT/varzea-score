@@ -235,7 +235,7 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       setRemainingSeconds(Math.max(0, Math.ceil((endTime - Date.now()) / 1000)));
     };
     updateTime();
-    const id = window.setInterval(updateTime, 250);
+    const id = window.setInterval(updateTime, 1000);
     return () => window.clearInterval(id);
   }, [match]);
 

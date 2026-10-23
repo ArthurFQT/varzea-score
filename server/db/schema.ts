@@ -1,4 +1,4 @@
-import { relations, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { boolean, check, integer, pgEnum, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
 
@@ -87,18 +87,3 @@ export const goals = pgTable("goals", {
   minute: integer("minute"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
-
-export const drawEventsRelations = relations(drawEvents, ({ many }) => ({
-  teams: many(teams),
-  matches: many(matches),
-}));
-
-export const teamsRelations = relations(teams, ({ many }) => ({
-  players: many(teamPlayers),
-  goals: many(goals),
-}));
-
-export const playersRelations = relations(players, ({ many }) => ({
-  teams: many(teamPlayers),
-  goals: many(goals),
-}));
