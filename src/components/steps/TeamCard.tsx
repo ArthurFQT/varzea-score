@@ -1,16 +1,8 @@
 import { Captions, Shield } from "lucide-react";
 import type { Team } from "../../types/player";
 import { starString } from "../../utils/shareText";
+import { teamColorForIndex } from "../../utils/teamColors";
 import { SelectField } from "../ui/SelectField";
-
-const TEAM_COLORS = [
-  { ring: "ring-emerald-700", text: "text-emerald-400", dot: "Verde" },
-  { ring: "ring-sky-700", text: "text-sky-400", dot: "Azul" },
-  { ring: "ring-amber-700", text: "text-amber-400", dot: "Amarelo" },
-  { ring: "ring-rose-700", text: "text-rose-400", dot: "Vermelho" },
-  { ring: "ring-violet-700", text: "text-violet-400", dot: "Roxo" },
-  { ring: "ring-orange-700", text: "text-orange-400", dot: "Laranja" },
-];
 
 interface TeamCardProps {
   team: Team;
@@ -23,7 +15,7 @@ interface TeamCardProps {
 }
 
 export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange }: TeamCardProps) {
-  const color = TEAM_COLORS[index % TEAM_COLORS.length];
+  const color = teamColorForIndex(index);
   const teamName = team.name || `Time ${index + 1}`;
   const moveOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
   const roster = [...team.players, ...(team.goalkeeper ? [team.goalkeeper] : [])];
