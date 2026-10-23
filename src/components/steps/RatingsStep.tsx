@@ -1,8 +1,11 @@
-import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
+import { ChevronLeft, ChevronRight, Sparkles, Trophy } from "lucide-react";
 import { useMemo } from "react";
 import type { RatedPlayer, Stars } from "../../types/player";
 import { starString } from "../../utils/shareText";
 import { StarPicker } from "../StarPicker";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
+import { SectionHeader } from "../ui/SectionHeader";
 
 interface RatingsStepProps {
   roster: RatedPlayer[];
@@ -27,39 +30,36 @@ export function RatingsStep({ roster, pendingStars, onPendingStarsChange, saveSt
   }, [roster, pendingStars]);
 
   return (
-    <div className="mt-4 space-y-5">
+    <div className="anim-fade-up mt-4 space-y-5">
       {unrated.length > 0 && (
-        <div className="rounded-2xl border border-amber-700 bg-zinc-900 p-5">
-          <h2 className="font-semibold text-sm mb-1 flex items-center gap-2 text-amber-400">
-            <Sparkles size={15} />
-            {unrated.length} jogador(es) sem nota ainda
-          </h2>
-          <p className="text-xs text-zinc-500 mb-3">
+        <Card>
+          <SectionHeader icon={Sparkles} tone="amber" title={`${unrated.length} jogador(es) sem nota ainda`} />
+          <p className="mb-3 mt-2 text-xs text-zinc-500">
             Dê uma nota de 1 a 5 estrelas para cada um. Isso fica salvo para as próximas peladas.
           </p>
-          <div className="space-y-2">
+          <div className="anim-stagger space-y-2">
             {unrated.map((p) => (
-              <div key={p.id} className="flex items-center justify-between gap-3 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2.5">
+              <div key={p.id} className="flex items-center justify-between gap-3 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2.5">
                 <span className="text-sm">{p.name}</span>
                 <StarPicker value={pendingStars[p.key]} onChange={(n) => onPendingStarsChange(p.key, n)} />
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       )}
 
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-        <h2 className="font-semibold text-sm mb-3">Ranking atual</h2>
-        <div className="space-y-3">
+      <Card>
+        <SectionHeader icon={Trophy} title="Ranking atual" />
+        <div className="mt-3 space-y-3">
           {([5, 4, 3, 2, 1] as Stars[]).map((n) => (
             <div key={n}>
-              <div className="text-xs font-bold text-amber-400 mb-1">{starString(n)}</div>
+              <div className="mb-1 text-xs font-bold text-amber-400">{starString(n)}</div>
               <div className="flex flex-wrap gap-1.5">
                 {starGroups[n].length === 0 ? (
                   <span className="text-xs text-zinc-700">—</span>
                 ) : (
                   starGroups[n].map((p) => (
-                    <span key={p.id} className="text-xs bg-zinc-800 text-zinc-300 rounded-full px-2.5 py-1">
+                    <span key={p.id} className="rounded-full bg-zinc-800 px-2.5 py-1 text-xs text-zinc-300">
                       {p.name}
                     </span>
                   ))
@@ -68,21 +68,17 @@ export function RatingsStep({ roster, pendingStars, onPendingStarsChange, saveSt
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
-      <div className="flex justify-between items-center">
-        <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-zinc-400 hover:text-zinc-200 px-4 py-2.5">
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" onClick={onBack}>
           <ChevronLeft size={16} /> voltar
-        </button>
+        </Button>
         <div className="flex items-center gap-3">
           {saveStatus && <span className="text-xs text-zinc-500">{saveStatus}</span>}
-          <button
-            onClick={onConfirm}
-            disabled={!allRated}
-            className="flex items-center gap-1.5 bg-emerald-500 disabled:bg-zinc-800 disabled:text-zinc-600 text-zinc-950 font-semibold text-sm px-4 py-2.5 rounded-lg hover:bg-emerald-400 transition-colors"
-          >
+          <Button onClick={onConfirm} disabled={!allRated}>
             Confirmar notas <ChevronRight size={16} />
-          </button>
+          </Button>
         </div>
       </div>
     </div>

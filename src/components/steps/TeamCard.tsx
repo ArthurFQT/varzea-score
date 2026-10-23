@@ -30,7 +30,9 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
   const captainOptions = roster.map((player) => ({ label: player.name, value: player.key }));
 
   return (
-    <div className={`rounded-2xl border border-zinc-800 bg-zinc-900 p-4 ring-1 ${color.ring}`}>
+    <div
+      className={`anim-fade-up rounded-2xl border border-zinc-800 bg-zinc-900 p-4 ring-1 transition-transform duration-200 sm:hover:-translate-y-0.5 ${color.ring}`}
+    >
       <div className="flex items-center justify-between mb-2">
         <label className="min-w-0 flex-1">
           <span className={`mb-1 block text-[10px] font-bold uppercase tracking-wider ${color.text}`}>{color.dot} · Nome do time</span>

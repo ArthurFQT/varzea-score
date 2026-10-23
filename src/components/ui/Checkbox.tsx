@@ -5,13 +5,17 @@ interface CheckboxProps {
   onChange: (checked: boolean) => void;
   label: ReactNode;
   description?: string;
+  /** Drop the bordered row background, for inline placement next to other fields. */
+  bare?: boolean;
   className?: string;
 }
 
-export function Checkbox({ checked, onChange, label, description, className = "" }: CheckboxProps) {
+export function Checkbox({ checked, onChange, label, description, bare = false, className = "" }: CheckboxProps) {
   return (
     <label
-      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-sm text-zinc-300 ${className}`}
+      className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-lg text-sm text-zinc-300 ${
+        bare ? "py-2" : "border border-zinc-800 bg-zinc-950 px-3 py-3"
+      } ${className}`}
     >
       <input
         type="checkbox"

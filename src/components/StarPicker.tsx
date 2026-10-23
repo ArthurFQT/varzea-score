@@ -17,7 +17,11 @@ export function StarPicker({ value, onChange }: StarPickerProps) {
           className="p-0.5 transition-transform hover:scale-110 active:scale-95"
           aria-label={`${n} estrela${n > 1 ? "s" : ""}`}
         >
-          <Star size={22} className={value && n <= value ? "fill-amber-400 text-amber-400" : "text-zinc-600"} />
+          <Star
+            size={22}
+            key={`${n}-${value && n <= value}`}
+            className={value && n <= value ? "anim-pop fill-amber-400 text-amber-400" : "text-zinc-600"}
+          />
         </button>
       ))}
     </div>
