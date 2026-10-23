@@ -44,6 +44,7 @@ export async function updatePlayerStars(key: string, stars: PlayerDto["stars"]) 
   return Boolean(updated);
 }
 
+// Soft-delete: players stay referenced by past teams/goals, so they're hidden rather than removed.
 export async function removePlayer(key: string) {
   const [hiddenPlayer] = await db
     .update(players)

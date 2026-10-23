@@ -10,9 +10,10 @@ type AddGoalInput = z.infer<typeof addGoalSchema>;
 type FinishMatchInput = z.infer<typeof finishMatchSchema>;
 const assistPlayers = alias(players, "assist_players");
 
-async function getMatchDetails(matchId: string) {
-  const [match] = await db.select().from(matches).where(eq(matches.id, matchId));
-  if (!match) return null;
+async function getMatchesDetails(matchIds: string[]) {
+  if (matchIds.length === 0) return [];
+
+  const matchRows = await db.select().from(matches).where(inArray(matches.id, matchIds));
 
   const goalRows = await db
     .select({
@@ -29,17 +30,34 @@ async function getMatchDetails(matchId: string) {
     .from(goals)
     .leftJoin(players, eq(players.key, goals.playerKey))
     .leftJoin(assistPlayers, eq(assistPlayers.key, goals.assistPlayerKey))
-    .where(eq(goals.matchId, matchId))
+    .where(inArray(goals.matchId, matchIds))
     .orderBy(asc(goals.createdAt));
 
-  const homeScore = goalRows.filter((goal) => goal.teamId === match.homeTeamId).length;
-  const awayScore = goalRows.filter((goal) => goal.teamId === match.awayTeamId).length;
-
-  if (match.homeScore !== homeScore || match.awayScore !== awayScore) {
-    await db.update(matches).set({ homeScore, awayScore }).where(eq(matches.id, matchId));
+  const goalsByMatch = new Map<string, typeof goalRows>();
+  for (const goal of goalRows) {
+    const matchGoals = goalsByMatch.get(goal.matchId);
+    if (matchGoals) matchGoals.push(goal);
+    else goalsByMatch.set(goal.matchId, [goal]);
   }
 
-  return { ...match, homeScore, awayScore, goals: goalRows };
+  return Promise.all(
+    matchRows.map(async (match) => {
+      const matchGoals = goalsByMatch.get(match.id) ?? [];
+      const homeScore = matchGoals.filter((goal) => goal.teamId === match.homeTeamId).length;
+      const awayScore = matchGoals.filter((goal) => goal.teamId === match.awayTeamId).length;
+
+      if (match.homeScore !== homeScore || match.awayScore !== awayScore) {
+        await db.update(matches).set({ homeScore, awayScore }).where(eq(matches.id, match.id));
+      }
+
+      return { ...match, homeScore, awayScore, goals: matchGoals };
+    })
+  );
+}
+
+async function getMatchDetails(matchId: string) {
+  const [match] = await getMatchesDetails([matchId]);
+  return match ?? null;
 }
 
 export async function createMatch(input: CreateMatchInput) {
@@ -93,8 +111,8 @@ export async function listMatchesForDraw(drawEventId: string) {
     .where(eq(matches.drawEventId, drawEventId))
     .orderBy(desc(matches.createdAt));
 
-  const detailed = await Promise.all(rows.map((row) => getMatchDetails(row.id)));
-  return detailed.filter(Boolean);
+  const detailsById = new Map((await getMatchesDetails(rows.map((row) => row.id))).map((match) => [match.id, match]));
+  return rows.map((row) => detailsById.get(row.id)).filter(Boolean);
 }
 
 export async function startMatch(matchId: string) {
