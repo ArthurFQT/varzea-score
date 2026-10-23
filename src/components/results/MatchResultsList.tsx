@@ -1,4 +1,4 @@
-import { Goal } from "lucide-react";
+import { Goal, Share2 } from "lucide-react";
 import type { MatchRecord, Team } from "../../types/player";
 import { Badge } from "../ui/Badge";
 import { Card } from "../ui/Card";
@@ -7,9 +7,10 @@ import { SectionHeader } from "../ui/SectionHeader";
 interface MatchResultsListProps {
   matches: MatchRecord[];
   teams: Team[];
+  onShare: (match: MatchRecord) => void;
 }
 
-export function MatchResultsList({ matches, teams }: MatchResultsListProps) {
+export function MatchResultsList({ matches, teams, onShare }: MatchResultsListProps) {
   if (matches.length === 0) return null;
 
   return (
@@ -20,15 +21,27 @@ export function MatchResultsList({ matches, teams }: MatchResultsListProps) {
           const home = teams.find((team) => team.id === match.homeTeamId);
           const away = teams.find((team) => team.id === match.awayTeamId);
           return (
-            <div key={match.id} className="rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="font-medium">
-                  #{matches.length - index} {home?.name || "Time"} {match.homeScore} x {match.awayScore} {away?.name || "Time"}
-                </span>
-                <Badge tone={match.status === "running" ? "live" : match.status === "finished" ? "finished" : "scheduled"}>
-                  {match.status === "finished" ? "encerrada" : match.status === "running" ? "ao vivo" : "agendada"}
-                </Badge>
+            <div key={match.id} className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-sm">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-medium">
+                    #{matches.length - index} {home?.name || "Time"} {match.homeScore} x {match.awayScore} {away?.name || "Time"}
+                  </span>
+                  <Badge tone={match.status === "running" ? "live" : match.status === "finished" ? "finished" : "scheduled"}>
+                    {match.status === "finished" ? "encerrada" : match.status === "running" ? "ao vivo" : "agendada"}
+                  </Badge>
+                </div>
               </div>
+              {match.status !== "scheduled" && (
+                <button
+                  type="button"
+                  onClick={() => onShare(match)}
+                  aria-label="Compartilhar placar desta partida"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
+                >
+                  <Share2 size={16} />
+                </button>
+              )}
             </div>
           );
         })}

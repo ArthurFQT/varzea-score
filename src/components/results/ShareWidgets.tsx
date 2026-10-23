@@ -1,18 +1,23 @@
 import { Share2 } from "lucide-react";
+import type { Team } from "../../types/player";
 import type { DayLeaderboardEntry, DayStanding } from "../../utils/dayResults";
-import { drawChampionCard, drawTopScorerCard } from "../../utils/storyCard";
+import { teamAccentHexForIndex } from "../../utils/teamColors";
+import { drawChampionCard, drawStandingsCard, drawTopAssistCard, drawTopScorerCard } from "../../utils/storyCard";
 import { Card } from "../ui/Card";
 import { SectionHeader } from "../ui/SectionHeader";
 import { ShareCard } from "./ShareCard";
 
 interface ShareWidgetsProps {
   drawTitle: string;
-  champion?: DayStanding;
+  teams: Team[];
+  standings: DayStanding[];
   topScorer?: DayLeaderboardEntry;
+  topAssist?: DayLeaderboardEntry;
 }
 
-export function ShareWidgets({ drawTitle, champion, topScorer }: ShareWidgetsProps) {
-  if (!champion && !topScorer) return null;
+export function ShareWidgets({ drawTitle, teams, standings, topScorer, topAssist }: ShareWidgetsProps) {
+  const champion = standings[0];
+  if (!champion && !topScorer && !topAssist) return null;
 
   return (
     <Card className="anim-fade-up">
@@ -46,6 +51,33 @@ export function ShareWidgets({ drawTitle, champion, topScorer }: ShareWidgetsPro
             shareTitle="Artilheiro do dia"
             shareText={`${topScorer.name} é o artilheiro do dia na ${drawTitle} com ${topScorer.value} gol(s)!`}
             draw={(canvas) => drawTopScorerCard(canvas, { playerName: topScorer.name || "Jogador", goals: topScorer.value, drawTitle })}
+          />
+        )}
+        {topAssist && (
+          <ShareCard
+            label="Assistências do dia"
+            filename={`assistencias-${drawTitle}.png`}
+            shareTitle="Assistências do dia"
+            shareText={`${topAssist.name} lidera as assistências na ${drawTitle} com ${topAssist.value}!`}
+            draw={(canvas) => drawTopAssistCard(canvas, { playerName: topAssist.name || "Jogador", assists: topAssist.value, drawTitle })}
+          />
+        )}
+        {standings.length > 1 && (
+          <ShareCard
+            label="Classificação do dia"
+            filename={`classificacao-${drawTitle}.png`}
+            shareTitle="Classificação do dia"
+            shareText={`Confira a classificação da ${drawTitle}!`}
+            draw={(canvas) =>
+              drawStandingsCard(canvas, {
+                drawTitle,
+                rows: standings.map((standing) => ({
+                  name: standing.team.name || "Time",
+                  wins: standing.wins,
+                  colorHex: teamAccentHexForIndex(teams.findIndex((team) => team.id === standing.team.id)),
+                })),
+              })
+            }
           />
         )}
       </div>
