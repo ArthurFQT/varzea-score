@@ -16,7 +16,11 @@ export function ShareWidgets({ drawTitle, champion, topScorer }: ShareWidgetsPro
 
   return (
     <Card className="anim-fade-up">
-      <SectionHeader icon={Share2} title="Compartilhar nos stories" subtitle="Baixe ou envie direto para o story do Instagram/WhatsApp" />
+      <SectionHeader
+        icon={Share2}
+        title="Figurinhas para o story"
+        subtitle="Fundo transparente — baixe e cole por cima da foto do time no Instagram/WhatsApp"
+      />
       <div className="mt-4 flex flex-wrap justify-center gap-4">
         {champion && (
           <ShareCard
