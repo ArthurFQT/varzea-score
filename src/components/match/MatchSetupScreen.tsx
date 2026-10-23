@@ -1,6 +1,9 @@
 import { Play, Shuffle } from "lucide-react";
 import type { Team } from "../../types/player";
 import { Alert } from "../ui/Alert";
+import { Button } from "../ui/Button";
+import { Checkbox } from "../ui/Checkbox";
+import { NumberField } from "../ui/NumberField";
 import { SelectField } from "../ui/SelectField";
 
 interface MatchSetupScreenProps {
@@ -46,7 +49,7 @@ export function MatchSetupScreen({
   }));
 
   return (
-    <div className="space-y-4">
+    <div className="anim-fade-up space-y-4">
       {!drawEventId && <Alert tone="warning">Sorteie e salve os times antes de iniciar uma partida.</Alert>}
 
       <div className="space-y-3">
@@ -55,47 +58,19 @@ export function MatchSetupScreen({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <label className="text-xs text-zinc-500">
-          Minutos
-          <input
-            type="number"
-            min={1}
-            max={120}
-            value={durationMinutes}
-            onChange={(e) => onDurationMinutesChange(Number(e.target.value) || 1)}
-            className="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-3 text-base text-zinc-100"
-          />
-        </label>
-        <label className="text-xs text-zinc-500">
-          Gols
-          <input
-            type="number"
-            min={1}
-            max={30}
-            value={goalLimit}
-            onChange={(e) => onGoalLimitChange(Number(e.target.value) || 1)}
-            className="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-3 text-base text-zinc-100"
-          />
-        </label>
+        <NumberField label="Minutos" min={1} max={120} value={durationMinutes} onChange={(value) => onDurationMinutesChange(value || 1)} />
+        <NumberField label="Gols" min={1} max={30} value={goalLimit} onChange={(value) => onGoalLimitChange(value || 1)} />
       </div>
 
-      <label className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-sm text-zinc-300">
-        <input
-          type="checkbox"
-          checked={allowPenalties}
-          onChange={(event) => onAllowPenaltiesChange(event.target.checked)}
-          className="h-5 w-5 accent-emerald-500"
-        />
-        Decidir nos penaltis se empatar
-      </label>
+      <Checkbox checked={allowPenalties} onChange={onAllowPenaltiesChange} label="Decidir nos penaltis se empatar" />
 
-      <button onClick={onRandomStart} className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 px-4 py-3 rounded-lg text-sm font-semibold">
+      <Button variant="secondary" fullWidth onClick={onRandomStart}>
         <Shuffle size={16} /> Sortear quem comeca
-      </button>
+      </Button>
 
-      <button disabled={!drawEventId || homeTeamId === awayTeamId || isLoading} onClick={onStart} className="w-full flex items-center justify-center gap-2 bg-emerald-500 disabled:opacity-40 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400">
+      <Button fullWidth disabled={!drawEventId || homeTeamId === awayTeamId || isLoading} onClick={onStart}>
         <Play size={16} /> {isLoading ? "Carregando partida..." : currentMatchStatus === "running" ? "Abrir partida em andamento" : currentMatchStatus === "finished" ? "Começar nova partida" : "Começar jogo"}
-      </button>
+      </Button>
     </div>
   );
 }

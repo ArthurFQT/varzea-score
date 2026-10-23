@@ -2,6 +2,9 @@ import { CalendarDays, ChevronDown, ChevronUp, Medal, RefreshCw, Sparkles } from
 import { useState } from "react";
 import type { StatsSummary } from "../../types/player";
 import { Alert } from "../ui/Alert";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
+import { SectionHeader } from "../ui/SectionHeader";
 
 interface StatsScreenProps {
   stats: StatsSummary | null;
@@ -19,13 +22,10 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
   const invalidRange = !startDate || !endDate || startDate > endDate;
 
   return (
-    <div className="space-y-4">
-      <section className="app-card rounded-2xl p-4 sm:p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <CalendarDays size={17} className="text-emerald-400" />
-          <h3 className="text-sm font-bold">Período das estatísticas</h3>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
+    <div className="anim-fade-up space-y-4">
+      <Card>
+        <SectionHeader icon={CalendarDays} title="Período das estatísticas" />
+        <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="text-xs text-zinc-500">
             De
             <input type="date" value={startDate} max={endDate || undefined} onChange={(event) => onStartDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-sm text-zinc-100" />
@@ -35,16 +35,16 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
             <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => onEndDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-sm text-zinc-100" />
           </label>
         </div>
-        <button disabled={invalidRange} onClick={onRefresh} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-zinc-700 bg-zinc-800/70 px-3 text-sm font-semibold text-zinc-200 hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-40">
+        <Button variant="secondary" fullWidth disabled={invalidRange} onClick={onRefresh} className="mt-3">
           <RefreshCw size={15} /> Aplicar período
-        </button>
+        </Button>
         {invalidRange && <p role="alert" className="mt-2 text-xs text-rose-300">A data inicial deve ser igual ou anterior à data final.</p>}
-      </section>
+      </Card>
 
       {error && <Alert tone="warning">{error}</Alert>}
       {stats && (
-        <div className="space-y-4">
-          <section className="app-card flex items-center justify-between rounded-2xl p-5">
+        <div className="anim-fade-up space-y-4">
+          <Card className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Jogos no período</p>
               <strong className="mt-1 block text-4xl font-black tabular-nums text-zinc-100">{stats.totalMatches}</strong>
@@ -52,7 +52,7 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
             <div className="grid size-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-300">
               <Sparkles size={22} />
             </div>
-          </section>
+          </Card>
           <Ranking title="Artilharia" unit="gols" entries={stats.scorers.map((item) => ({ key: item.playerKey || item.name, name: item.name, value: item.goals }))} showAll={showAllScorers} onToggle={() => setShowAllScorers((shown) => !shown)} />
           <Ranking title="Assistências" unit="assist." entries={stats.assists.map((item) => ({ key: item.playerKey, name: item.name, value: item.assists }))} showAll={showAllAssists} onToggle={() => setShowAllAssists((shown) => !shown)} />
         </div>
@@ -70,16 +70,13 @@ interface RankingEntry {
 function Ranking({ title, unit, entries, showAll, onToggle }: { title: string; unit: string; entries: RankingEntry[]; showAll: boolean; onToggle: () => void }) {
   const topThree = entries.slice(0, 3);
   return (
-    <section className="app-card rounded-2xl p-4 sm:p-5">
-      <div className="mb-4 flex items-center gap-2">
-        <Medal size={17} className="text-amber-300" />
-        <h3 className="text-sm font-bold">{title}</h3>
-      </div>
+    <Card>
+      <SectionHeader icon={Medal} tone="amber" title={title} />
       {entries.length === 0 ? (
-        <p className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-500">Ainda não há registros neste período.</p>
+        <p className="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 text-sm text-zinc-500">Ainda não há registros neste período.</p>
       ) : (
         <>
-          <div className="grid grid-cols-3 items-end gap-2">
+          <div className="anim-stagger mt-4 grid grid-cols-3 items-end gap-2">
             {[topThree[1], topThree[0], topThree[2]].map((entry, podiumIndex) => {
               if (!entry) return <div key={`empty-${podiumIndex}`} />;
               const place = podiumIndex === 1 ? 1 : podiumIndex === 0 ? 2 : 3;
@@ -95,13 +92,13 @@ function Ranking({ title, unit, entries, showAll, onToggle }: { title: string; u
             })}
           </div>
           {entries.length > 3 && (
-            <button onClick={onToggle} className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-xs font-semibold text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100">
+            <button type="button" onClick={onToggle} className="mt-3 flex min-h-10 w-full items-center justify-center gap-2 rounded-lg text-xs font-semibold text-zinc-400 hover:bg-zinc-800/70 hover:text-zinc-100">
               {showAll ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
               {showAll ? "Mostrar somente o pódio" : `Exibir restante (${entries.length - 3})`}
             </button>
           )}
           {showAll && entries.length > 3 && (
-            <ol start={4} className="mt-2 divide-y divide-zinc-800/80 rounded-xl border border-zinc-800 bg-zinc-950/50 px-3">
+            <ol start={4} className="anim-stagger mt-2 divide-y divide-zinc-800/80 rounded-xl border border-zinc-800 bg-zinc-950/50 px-3">
               {entries.slice(3).map((entry, index) => (
                 <li key={entry.key} className="flex min-h-11 items-center justify-between gap-3 text-sm">
                   <span className="truncate text-zinc-300"><span className="mr-3 font-mono text-xs text-zinc-500">{index + 4}º</span>{entry.name}</span>
@@ -112,6 +109,6 @@ function Ranking({ title, unit, entries, showAll, onToggle }: { title: string; u
           )}
         </>
       )}
-    </section>
+    </Card>
   );
 }
