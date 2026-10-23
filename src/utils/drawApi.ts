@@ -1,4 +1,4 @@
-import type { RatedPlayer, SavedDraw, Team } from "../types/player";
+import type { DrawSummary, RatedPlayer, SavedDraw, Team } from "../types/player";
 import { apiRequest } from "./apiClient";
 
 function toPayloadTeam(team: Team, index: number) {
@@ -67,4 +67,8 @@ export function loadCurrentDraw(): Promise<SavedDraw | null> {
 
 export function loadDraw(drawEventId: string): Promise<SavedDraw | null> {
   return apiRequest<SavedDraw | null>(`/draws/${drawEventId}`);
+}
+
+export function listDraws(): Promise<DrawSummary[]> {
+  return apiRequest<DrawSummary[]>("/draws");
 }

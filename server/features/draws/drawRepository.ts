@@ -54,6 +54,21 @@ export async function replaceDrawTeams(drawEventId: string, inputTeams: DrawTeam
   return updateTeamsForDraw(drawEventId, inputTeams);
 }
 
+export async function listDraws(limit = 60) {
+  const rows = await db.execute<{ id: string; title: string; created_at: string }>(sql`
+    select id, title, created_at
+    from draw_events
+    order by created_at desc
+    limit ${limit}
+  `);
+
+  return rows.rows.map((row) => ({
+    drawEventId: row.id,
+    title: row.title,
+    createdAt: row.created_at,
+  }));
+}
+
 export async function getLatestDraw() {
   const drawRows = await db.execute<{ id: string }>(sql`
     select id

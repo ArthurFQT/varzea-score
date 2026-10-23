@@ -46,6 +46,12 @@ export interface SavedDraw {
   teams: Team[];
 }
 
+export interface DrawSummary {
+  drawEventId: string;
+  title: string;
+  createdAt: string;
+}
+
 export interface MatchRecord {
   id: string;
   drawEventId: string;
