@@ -42,6 +42,7 @@ export interface SavedDraw {
   title?: string;
   playersPerTeam?: number;
   useGoalkeepers?: boolean;
+  createdAt?: string;
   teams: Team[];
 }
 
