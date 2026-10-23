@@ -1,3 +1,4 @@
+import { ChevronLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { PublicShell } from "./components/layout/PublicShell";
 import { ResultsScreen } from "./components/results/ResultsScreen";
@@ -41,6 +42,9 @@ export default function ResultsApp({ drawEventId }: ResultsAppProps) {
 
   return (
     <PublicShell>
+      <a href="/resultados" className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-zinc-200">
+        <ChevronLeft size={16} /> Todas as peladas
+      </a>
       {status === "loading" && <Alert>Carregando resultados...</Alert>}
       {status === "not-found" && <Alert tone="warning">Sorteio nao encontrado. Confira o link com o organizador.</Alert>}
       {status === "error" && <Alert tone="warning">Nao foi possivel carregar os resultados agora. Tente novamente.</Alert>}

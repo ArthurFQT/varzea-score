@@ -3,5 +3,8 @@
   "framework": "vite",
   "buildCommand": "npm run build:web",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/resultados/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/resultados", "destination": "/index.html" },
+    { "source": "/resultados/(.*)", "destination": "/index.html" }
+  ]
 }
