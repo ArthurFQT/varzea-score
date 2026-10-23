@@ -1,5 +1,10 @@
+import { CalendarClock } from "lucide-react";
 import type { MatchRecord, Team } from "../../types/player";
 import type { TournamentFixture, TournamentStanding } from "../../utils/tournament";
+import { Badge } from "../ui/Badge";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
+import { SectionHeader } from "../ui/SectionHeader";
 
 interface TournamentFixtureListProps {
   fixtures: TournamentFixture[];
@@ -39,14 +44,14 @@ export function TournamentFixtureList({
     : null;
 
   return (
-    <section className="app-card rounded-2xl p-4 sm:p-5">
-      <h3 className="mb-3 text-sm font-semibold">Tabela de jogos</h3>
+    <Card className="anim-fade-up">
+      <SectionHeader icon={CalendarClock} title="Tabela de jogos" />
       {finalMatch?.status === "finished" && (
-        <p className="mb-3 rounded-lg bg-amber-950/40 p-3 text-sm font-semibold text-amber-200">
+        <p className="mb-3 mt-3 rounded-lg bg-amber-950/40 p-3 text-sm font-semibold text-amber-200">
           {finalWinner ? `Campeao: ${finalWinner}` : "Grande final encerrada empatada."}
         </p>
       )}
-      <div className="space-y-2">
+      <div className="anim-stagger mt-3 space-y-2">
         {fixtures.map((fixture) => {
           const savedMatch = matchesByFixture[fixture.id];
           const homeTeam = fixture.isFinal ? finalParticipants[0]?.team : selectedTeams.find((team) => team.id === fixture.homeTeamId);
@@ -69,15 +74,15 @@ export function TournamentFixtureList({
                   </div>
                 </div>
                 {savedMatch ? (
-                  <button onClick={() => onOpenMatch(savedMatch)} className="shrink-0 rounded-md bg-zinc-800 px-3 py-2 text-xs">
+                  <Button variant="secondary" size="sm" onClick={() => onOpenMatch(savedMatch)} className="shrink-0">
                     {savedMatch.status === "running" ? "Abrir placar" : `${savedMatch.homeScore} × ${savedMatch.awayScore}`}
-                  </button>
+                  </Button>
                 ) : canStart ? (
-                  <button onClick={() => onStart(fixture)} className="shrink-0 rounded-md bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950">
+                  <Button size="sm" onClick={() => onStart(fixture)} className="shrink-0">
                     Iniciar
-                  </button>
+                  </Button>
                 ) : (
-                  <span className="shrink-0 text-xs text-zinc-600">Aguardando</span>
+                  <Badge tone="scheduled" className="shrink-0">Aguardando</Badge>
                 )}
               </div>
               {savedMatch?.status === "finished" && <div className="mt-1 text-[10px] text-zinc-500">Partida concluida</div>}
@@ -85,6 +90,6 @@ export function TournamentFixtureList({
           );
         })}
       </div>
-    </section>
+    </Card>
   );
 }

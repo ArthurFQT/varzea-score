@@ -1,9 +1,12 @@
-import { UsersRound } from "lucide-react";
+import { ScrollText, Settings2, UsersRound } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useTournamentState } from "../../hooks/useTournamentState";
 import type { MatchRecord, Team } from "../../types/player";
 import type { TournamentFixture } from "../../utils/tournament";
 import { Alert } from "../ui/Alert";
+import { Card } from "../ui/Card";
+import { NumberField } from "../ui/NumberField";
+import { SectionHeader } from "../ui/SectionHeader";
 import { LiveMatchScreen } from "./LiveMatchScreen";
 import { TournamentFixtureList } from "./TournamentFixtureList";
 import { TournamentHeader } from "./TournamentHeader";
@@ -48,46 +51,47 @@ export function TournamentScreen({
       {t.storageError && <Alert tone="warning">{t.storageError}</Alert>}
       {t.actionError && <Alert tone="warning">{t.actionError}</Alert>}
 
-      <section className="app-card rounded-2xl p-4 sm:p-5">
-        <h3 className="mb-3 text-sm font-semibold">Configuracao das partidas</h3>
-        <div className="grid grid-cols-2 gap-3">
-          <NumberSetting
+      <Card className="anim-fade-up">
+        <SectionHeader icon={Settings2} title="Configuracao das partidas" />
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <NumberField
             label="Classificatorias (min)"
             value={t.tournament.durationMinutes}
             min={1}
             max={120}
             disabled={t.hasStarted}
-            onChange={(value) => t.updateRule("durationMinutes", value)}
+            onChange={(value) => t.updateRule("durationMinutes", Math.min(120, Math.max(1, value || 1)))}
           />
-          <NumberSetting
+          <NumberField
             label="Final (minutos totais)"
             value={t.tournament.finalDurationMinutes}
             min={1}
             max={120}
             disabled={t.hasStarted}
-            onChange={(value) => t.updateRule("finalDurationMinutes", value)}
+            onChange={(value) => t.updateRule("finalDurationMinutes", Math.min(120, Math.max(1, value || 1)))}
           />
-          <NumberSetting
+          <NumberField
             label="Limite de gols"
             value={t.tournament.goalLimit}
             min={1}
             max={30}
             disabled={t.hasStarted}
-            onChange={(value) => t.updateRule("goalLimit", value)}
+            onChange={(value) => t.updateRule("goalLimit", Math.min(30, Math.max(1, value || 1)))}
           />
         </div>
         <p className="mt-2 text-xs text-zinc-500">
           A partida termina quando atingir o tempo ou o limite de gols. Padrao: 10 min, final de 20 min e 30 gols.
         </p>
         {t.hasStarted && <p className="mt-1 text-xs text-amber-300">As regras ficam bloqueadas depois de iniciar o torneio.</p>}
-      </section>
+      </Card>
 
-      <section className="app-card rounded-2xl p-4 sm:p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <h3 className="flex items-center gap-2 text-sm font-semibold"><UsersRound size={16} /> Times do torneio</h3>
-          <span className="text-xs text-zinc-500">{t.selectedTeams.length}/4 selecionados</span>
-        </div>
-        <div className="space-y-2">
+      <Card className="anim-fade-up">
+        <SectionHeader
+          icon={UsersRound}
+          title="Times do torneio"
+          action={<span className="text-xs text-zinc-500">{t.selectedTeams.length}/4 selecionados</span>}
+        />
+        <div className="mt-3 space-y-2">
           {t.validTeams.map((team) => {
             const selected = t.tournament.teamIds.includes(team.id || "");
             const slot = t.tournament.teamIds.indexOf(team.id || "");
@@ -107,7 +111,7 @@ export function TournamentScreen({
           })}
         </div>
         {t.hasStarted && <p className="mt-2 text-xs text-zinc-500">A selecao fica bloqueada depois do inicio do torneio.</p>}
-      </section>
+      </Card>
 
       {t.activeTournamentMatch?.status === "running" && t.runningTournamentFixture && (
         <section className="space-y-2">
@@ -134,42 +138,11 @@ export function TournamentScreen({
         </>
       )}
 
-      <section className="app-card rounded-2xl p-4 text-xs text-zinc-400 sm:p-5">
-        <h3 className="mb-2 font-semibold text-zinc-200">Regulamento e cronograma</h3>
-        <p>Vitoria: 3 pontos · empate: 1 ponto para cada · derrota: 0 pontos. Cronometro corrido, sem pausa. A duracao da final e configuravel.</p>
+      <Card className="anim-fade-up text-xs text-zinc-400">
+        <SectionHeader icon={ScrollText} title="Regulamento e cronograma" />
+        <p className="mt-3">Vitoria: 3 pontos · empate: 1 ponto para cada · derrota: 0 pontos. Cronometro corrido, sem pausa. A duracao da final e configuravel.</p>
         <p className="mt-2">00–60 min: classificatoria · 60–75 min: descanso e classificacao · 75–95 min: final · 95–120 min: premiacao e margem.</p>
-      </section>
+      </Card>
     </div>
-  );
-}
-
-function NumberSetting({
-  label,
-  value,
-  min,
-  max,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  disabled: boolean;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <label className="text-xs text-zinc-500">
-      {label}
-      <input
-        type="number"
-        min={min}
-        max={max}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(Math.min(max, Math.max(min, Number(event.target.value) || min)))}
-        className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 text-base text-zinc-100 disabled:opacity-60"
-      />
-    </label>
   );
 }

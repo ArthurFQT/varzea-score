@@ -5,6 +5,7 @@ interface NumberFieldProps {
   min?: number;
   max?: number;
   step?: number;
+  disabled?: boolean;
   className?: string;
   inputClassName?: string;
   ariaLabel?: string;
@@ -17,6 +18,7 @@ export function NumberField({
   min,
   max,
   step,
+  disabled = false,
   className = "",
   inputClassName = "",
   ariaLabel,
@@ -29,8 +31,9 @@ export function NumberField({
       min={min}
       max={max}
       step={step}
+      disabled={disabled}
       onChange={(event) => onChange(Number(event.target.value) || 0)}
-      className={`w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-base text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 ${inputClassName}`}
+      className={`w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-base text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 disabled:opacity-60 ${inputClassName}`}
     />
   );
 

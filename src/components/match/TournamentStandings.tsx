@@ -1,10 +1,13 @@
+import { ListOrdered } from "lucide-react";
 import type { TournamentStanding } from "../../utils/tournament";
+import { Card } from "../ui/Card";
+import { SectionHeader } from "../ui/SectionHeader";
 
 export function TournamentStandings({ standings }: { standings: TournamentStanding[] }) {
   return (
-    <section className="app-card rounded-2xl p-4 sm:p-5">
-      <h3 className="mb-3 text-sm font-semibold">Classificacao</h3>
-      <div className="overflow-x-auto">
+    <Card className="anim-fade-up">
+      <SectionHeader icon={ListOrdered} title="Classificacao" />
+      <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[460px] text-left text-xs">
           <thead className="text-zinc-500">
             <tr>
@@ -13,9 +16,12 @@ export function TournamentStandings({ standings }: { standings: TournamentStandi
               <th className="pb-2 text-center">GP</th><th className="pb-2 text-center">SG</th><th className="pb-2 text-center">Pts</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="anim-stagger">
             {standings.map((standing) => (
-              <tr key={standing.team.id} className="border-t border-zinc-800">
+              <tr
+                key={standing.team.id}
+                className={`border-t border-zinc-800 ${standing.position <= 2 ? "bg-emerald-500/5" : ""}`}
+              >
                 <td className="py-2 font-bold text-emerald-400">{standing.position}º</td>
                 <td className="max-w-28 truncate py-2 font-medium">{standing.team.name}</td>
                 <td className="py-2 text-center">{standing.played}</td><td className="py-2 text-center">{standing.wins}</td>
@@ -27,7 +33,9 @@ export function TournamentStandings({ standings }: { standings: TournamentStandi
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[10px] text-zinc-500">Desempate: saldo de gols, gols marcados e confronto direto.</p>
-    </section>
+      <p className="mt-2 text-[10px] text-zinc-500">
+        <span className="text-emerald-400">●</span> classificado para a final · Desempate: saldo de gols, gols marcados e confronto direto.
+      </p>
+    </Card>
   );
 }
