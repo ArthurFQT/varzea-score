@@ -67,8 +67,8 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
       ) : (
         <ul className="space-y-1">
           {team.players.map((player, idx) => (
-            <li key={player.id} className="text-sm flex items-center justify-between gap-2">
-              <span className="truncate">
+            <li key={player.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span className="min-w-24 flex-1 truncate">
                 {idx + 1}. {player.name}{team.captainPlayerKey === player.key ? " · Capitão" : ""}
               </span>
               <div className="flex items-center gap-2 shrink-0">

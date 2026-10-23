@@ -100,8 +100,8 @@ function Ranking({ title, unit, entries, showAll, onToggle }: { title: string; u
           {showAll && entries.length > 3 && (
             <ol start={4} className="anim-stagger mt-2 divide-y divide-zinc-800/80 rounded-xl border border-zinc-800 bg-zinc-950/50 px-3">
               {entries.slice(3).map((entry, index) => (
-                <li key={entry.key} className="flex min-h-11 items-center justify-between gap-3 text-sm">
-                  <span className="truncate text-zinc-300"><span className="mr-3 font-mono text-xs text-zinc-500">{index + 4}º</span>{entry.name}</span>
+                <li key={entry.key} className="flex min-h-11 flex-wrap items-center justify-between gap-3 text-sm">
+                  <span className="min-w-24 flex-1 truncate text-zinc-300"><span className="mr-3 font-mono text-xs text-zinc-500">{index + 4}º</span>{entry.name}</span>
                   <strong className="shrink-0 tabular-nums text-zinc-200">{entry.value} <span className="text-[10px] font-normal text-zinc-500">{unit}</span></strong>
                 </li>
               ))}

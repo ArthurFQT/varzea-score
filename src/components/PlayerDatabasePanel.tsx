@@ -117,8 +117,8 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
       ) : (
         <div className="anim-stagger max-h-72 space-y-1.5 overflow-y-auto pr-1">
           {list.map((player) => (
-            <div key={player.key} className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
-              <span className="truncate text-sm">{player.name}</span>
+            <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+              <span className="min-w-28 flex-1 truncate text-sm">{player.name}</span>
               <div className="flex shrink-0 items-center gap-2">
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />
                 <button
