@@ -64,3 +64,7 @@ export async function replaceDrawTeams(drawEventId: string, teams: Team[]): Prom
 export function loadCurrentDraw(): Promise<SavedDraw | null> {
   return apiRequest<SavedDraw | null>("/draws/current");
 }
+
+export function loadDraw(drawEventId: string): Promise<SavedDraw | null> {
+  return apiRequest<SavedDraw | null>(`/draws/${drawEventId}`);
+}
