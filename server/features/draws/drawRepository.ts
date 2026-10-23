@@ -53,16 +53,11 @@ export async function replaceDrawTeams(drawEventId: string, inputTeams: DrawTeam
   return updateTeamsForDraw(drawEventId, inputTeams);
 }
 
-export async function removeDraw(drawEventId: string) {
-  await db.delete(drawEvents).where(eq(drawEvents.id, drawEventId));
-}
-
-export async function getLatestDrawBetween(start: string, end: string) {
+export async function getLatestDraw() {
   const drawRows = await db.execute<{ id: string }>(sql`
     select id
     from draw_events
-    where created_at >= ${start}::timestamptz
-      and created_at < ${end}::timestamptz
+    where created_at >= now() - interval '48 hours'
     order by created_at desc
     limit 1
   `);
@@ -151,39 +146,45 @@ export async function getLatestDrawBetween(start: string, end: string) {
 async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]) {
   await upsertDrawPlayers(inputTeams);
 
-  const savedTeams = [];
-
-  for (const [teamIndex, team] of inputTeams.entries()) {
-    const [savedTeam] = await db
-      .insert(teams)
-      .values({
+  const insertedTeams = await db
+    .insert(teams)
+    .values(
+      inputTeams.map((team, teamIndex) => ({
         drawEventId,
         name: team.name,
         captainPlayerKey: team.captainPlayerKey || null,
         totalStars: team.totalStars,
         sortOrder: teamIndex,
-      })
-      .returning();
+      }))
+    )
+    .returning();
 
-    const rows = team.players.map((player, playerIndex) => ({
+  const teamBySortOrder = new Map(insertedTeams.map((team) => [team.sortOrder, team]));
+
+  const playerRows = inputTeams.flatMap((team, teamIndex) => {
+    const savedTeam = teamBySortOrder.get(teamIndex)!;
+    return team.players.map((player, playerIndex) => ({
       teamId: savedTeam.id,
       playerKey: player.key,
       sortOrder: playerIndex,
       isGoalkeeper: player.isGoalkeeper ? 1 : 0,
     }));
+  });
 
-    if (rows.length > 0) {
-      await db.insert(teamPlayers).values(rows);
-    }
+  if (playerRows.length > 0) {
+    await db.insert(teamPlayers).values(playerRows);
+  }
 
-    savedTeams.push({
+  const savedTeams = inputTeams.map((team, teamIndex) => {
+    const savedTeam = teamBySortOrder.get(teamIndex)!;
+    return {
       id: savedTeam.id,
       name: savedTeam.name,
       captainPlayerKey: savedTeam.captainPlayerKey,
       totalStars: savedTeam.totalStars,
       players: team.players,
-    });
-  }
+    };
+  });
 
   return { drawEventId, teams: savedTeams };
 }
@@ -225,57 +226,58 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
 
   const teamById = new Map(existingTeams.map((team) => [team.id, team]));
   const teamByOrder = new Map(existingTeams.map((team) => [team.sortOrder, team]));
-  const savedTeams = [];
 
-  for (const [teamIndex, team] of inputTeams.entries()) {
-    const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
-    const savedTeam = existingTeam
-      ? (
-          await db
-            .update(teams)
-            .set({
-              name: team.name,
-              captainPlayerKey: team.captainPlayerKey || null,
-              totalStars: team.totalStars,
-              sortOrder: teamIndex,
-            })
-            .where(eq(teams.id, existingTeam.id))
-            .returning()
-        )[0]
-      : (
-          await db
-            .insert(teams)
-            .values({
-              drawEventId,
-              name: team.name,
-              captainPlayerKey: team.captainPlayerKey || null,
-              totalStars: team.totalStars,
-              sortOrder: teamIndex,
-            })
-            .returning()
-        )[0];
+  const savedTeams = await Promise.all(
+    inputTeams.map(async (team, teamIndex) => {
+      const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
+      const savedTeam = existingTeam
+        ? (
+            await db
+              .update(teams)
+              .set({
+                name: team.name,
+                captainPlayerKey: team.captainPlayerKey || null,
+                totalStars: team.totalStars,
+                sortOrder: teamIndex,
+              })
+              .where(eq(teams.id, existingTeam.id))
+              .returning()
+          )[0]
+        : (
+            await db
+              .insert(teams)
+              .values({
+                drawEventId,
+                name: team.name,
+                captainPlayerKey: team.captainPlayerKey || null,
+                totalStars: team.totalStars,
+                sortOrder: teamIndex,
+              })
+              .returning()
+          )[0];
 
-    await db.delete(teamPlayers).where(eq(teamPlayers.teamId, savedTeam.id));
+      await db.delete(teamPlayers).where(eq(teamPlayers.teamId, savedTeam.id));
 
-    const rows = team.players.map((player, playerIndex) => ({
-      teamId: savedTeam.id,
-      playerKey: player.key,
-      sortOrder: playerIndex,
-      isGoalkeeper: player.isGoalkeeper ? 1 : 0,
-    }));
+      const rows = team.players.map((player, playerIndex) => ({
+        teamId: savedTeam.id,
+        playerKey: player.key,
+        sortOrder: playerIndex,
+        isGoalkeeper: player.isGoalkeeper ? 1 : 0,
+      }));
 
-    if (rows.length > 0) {
-      await db.insert(teamPlayers).values(rows);
-    }
+      if (rows.length > 0) {
+        await db.insert(teamPlayers).values(rows);
+      }
 
-    savedTeams.push({
-      id: savedTeam.id,
-      name: savedTeam.name,
-      captainPlayerKey: savedTeam.captainPlayerKey,
-      totalStars: savedTeam.totalStars,
-      players: team.players,
-    });
-  }
+      return {
+        id: savedTeam.id,
+        name: savedTeam.name,
+        captainPlayerKey: savedTeam.captainPlayerKey,
+        totalStars: savedTeam.totalStars,
+        players: team.players,
+      };
+    })
+  );
 
   return { drawEventId, teams: savedTeams };
 }

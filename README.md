@@ -23,6 +23,8 @@ App para organizar sorteio de times, acompanhar partidas e gerar estatisticas da
 9. Consultar estatisticas em qualquer intervalo de datas, com artilharia e assistencias.
 10. Organizar torneios de quatro times, com classificacao e final.
 
+O app retoma automaticamente o sorteio mais recente salvo no Neon, desde que tenha sido criado nas ultimas 48 horas. Gerar outro sorteio cria um novo registro e passa a ser o atual; os anteriores continuam preservados.
+
 ## Torneio
 
 A tela **Torneio** exige quatro times com cinco jogadores cada. Ela organiza os seis jogos classificatorios na ordem definida, calcula a tabela por pontos, saldo de gols, gols marcados e confronto direto, e libera a final para os dois primeiros colocados. Antes do primeiro jogo, configure a duracao das partidas classificatorias, a duracao total da final e o limite de gols; cada partida termina quando atingir primeiro o tempo ou o limite de gols. Os placares e gols sao persistidos junto das partidas; as regras, a selecao dos times e a associacao entre jogos e partidas ficam salvas no navegador para retomar o torneio no mesmo dispositivo.

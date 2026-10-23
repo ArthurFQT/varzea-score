@@ -30,16 +30,6 @@ function nameTeams(teams: Team[]): Team[] {
   return teams.map((team, index) => ({ ...team, name: team.name || `Time ${index + 1}` }));
 }
 
-function getTodayRange() {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-
-  const end = new Date(start);
-  end.setDate(end.getDate() + 1);
-
-  return { start: start.toISOString(), end: end.toISOString() };
-}
-
 export default function App() {
   const [screen, setScreen] = useState<AppScreen>("prepare");
   const [step, setStep] = useState<Step>("paste");
@@ -55,7 +45,7 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [showDbPanel, setShowDbPanel] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
-  const [dayLoadStatus, setDayLoadStatus] = useState("Buscando times do dia...");
+  const [drawLoadStatus, setDrawLoadStatus] = useState("Buscando ultimo sorteio salvo...");
 
   const { db, loaded: dbLoaded, error: dbError, rateMany, updateStars, removePlayer, importDatabase } = usePlayerDatabase();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
@@ -63,11 +53,10 @@ export default function App() {
 
   useEffect(() => {
     let active = true;
-    const { start, end } = getTodayRange();
 
-    async function loadDayState() {
+    async function loadSavedDraw() {
       try {
-        const saved = await loadCurrentDraw(start, end);
+        const saved = await loadCurrentDraw();
         if (!active) return;
         if (saved) {
           setTeams(saved.teams);
@@ -76,24 +65,24 @@ export default function App() {
           setUseGoalkeepers(Boolean(saved.useGoalkeepers));
           setStep("teams");
           setScreen("teams");
-          setDayLoadStatus("Times do dia carregados do Neon.");
+          setDrawLoadStatus("Sorteio salvo carregado do Neon.");
 
           const currentMatch = await loadCurrentMatch(saved.drawEventId);
           if (!active) return;
           if (currentMatch?.status === "running") {
             setScreen("match");
-            setDayLoadStatus("Partida em andamento carregada do Neon.");
+            setDrawLoadStatus("Partida em andamento carregada do Neon.");
           }
         } else {
-          setDayLoadStatus("Nenhum sorteio salvo para hoje.");
+          setDrawLoadStatus("Nenhum sorteio salvo.");
         }
       } catch (error) {
-        console.error("Nao foi possivel buscar os times do dia", error);
-        if (active) setDayLoadStatus("Nao foi possivel buscar os times do dia.");
+        console.error("Nao foi possivel carregar o sorteio salvo", error);
+        if (active) setDrawLoadStatus("Nao foi possivel carregar o sorteio salvo.");
       }
     }
 
-    void loadDayState();
+    void loadSavedDraw();
 
     return () => {
       active = false;
@@ -201,7 +190,7 @@ export default function App() {
       });
       setTeams(saved.teams);
       setDrawEventId(saved.drawEventId);
-      setDayLoadStatus("Times do dia carregados do Neon.");
+      setDrawLoadStatus("Sorteio salvo no Neon.");
       flashStatus("Sorteio e times salvos no Neon.");
     } catch (error) {
       console.error("Nao foi possivel salvar o sorteio", error);
@@ -387,7 +376,7 @@ export default function App() {
           onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
         />
 
-        {dayLoadStatus && <Alert className="mb-4">{dayLoadStatus}</Alert>}
+        {drawLoadStatus && <Alert className="mb-4">{drawLoadStatus}</Alert>}
 
         {showDbPanel && (
           <PlayerDatabasePanel
