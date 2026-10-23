@@ -1,9 +1,16 @@
 import { ListOrdered } from "lucide-react";
+import type { Team } from "../../types/player";
 import type { DayStanding } from "../../utils/dayResults";
+import { teamColorForIndex } from "../../utils/teamColors";
 import { Card } from "../ui/Card";
 import { SectionHeader } from "../ui/SectionHeader";
 
-export function DayStandingsTable({ standings }: { standings: DayStanding[] }) {
+interface DayStandingsTableProps {
+  standings: DayStanding[];
+  teams: Team[];
+}
+
+export function DayStandingsTable({ standings, teams }: DayStandingsTableProps) {
   if (standings.length === 0) return null;
 
   return (
@@ -19,22 +26,29 @@ export function DayStandingsTable({ standings }: { standings: DayStanding[] }) {
             </tr>
           </thead>
           <tbody className="anim-stagger">
-            {standings.map((standing, index) => (
-              <tr key={standing.team.id} className={`border-t border-zinc-800 ${index === 0 ? "bg-emerald-500/5" : ""}`}>
-                <td className="py-2 font-bold text-emerald-400">{index + 1}º</td>
-                <td className="max-w-28 truncate py-2 font-medium">{standing.team.name}</td>
-                <td className="py-2 text-center">{standing.matchesPlayed}</td><td className="py-2 text-center">{standing.wins}</td>
-                <td className="py-2 text-center">{standing.draws}</td><td className="py-2 text-center">{standing.losses}</td>
-                <td className="py-2 text-center">{standing.goalsFor}</td><td className="py-2 text-center">{standing.goalsAgainst}</td>
-                <td className="py-2 text-center font-bold">{standing.goalDifference}</td>
-              </tr>
-            ))}
+            {standings.map((standing, index) => {
+              const teamIndex = teams.findIndex((team) => team.id === standing.team.id);
+              const color = teamColorForIndex(teamIndex < 0 ? index : teamIndex);
+              return (
+                <tr key={standing.team.id} className={`border-t border-zinc-800 ${index === 0 ? "bg-emerald-500/5" : ""}`}>
+                  <td className="py-2">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`size-1.5 rounded-full bg-current ${color.text}`} aria-hidden="true" />
+                      <span className="font-bold text-zinc-300">{index + 1}º</span>
+                    </span>
+                  </td>
+                  <td className={`max-w-28 truncate py-2 font-bold ${color.text}`}>{standing.team.name}</td>
+                  <td className="py-2 text-center">{standing.matchesPlayed}</td><td className="py-2 text-center">{standing.wins}</td>
+                  <td className="py-2 text-center">{standing.draws}</td><td className="py-2 text-center">{standing.losses}</td>
+                  <td className="py-2 text-center">{standing.goalsFor}</td><td className="py-2 text-center">{standing.goalsAgainst}</td>
+                  <td className="py-2 text-center font-bold text-zinc-200">{standing.goalDifference}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[10px] text-zinc-500">
-        <span className="text-emerald-400">●</span> campeão do dia · Desempate: saldo de gols, depois gols marcados.
-      </p>
+      <p className="mt-2 text-[10px] text-zinc-500">1º lugar é o campeão do dia · Desempate: saldo de gols, depois gols marcados.</p>
     </Card>
   );
 }
