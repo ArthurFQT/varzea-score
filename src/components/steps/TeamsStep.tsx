@@ -4,7 +4,13 @@ import type { PlayerDatabase, RatedPlayer, Stars, Team } from "../../types/playe
 import { normalize } from "../../utils/normalize";
 import { StarPicker } from "../StarPicker";
 import { Alert } from "../ui/Alert";
+import { Button } from "../ui/Button";
+import { Card } from "../ui/Card";
+import { Checkbox } from "../ui/Checkbox";
+import { NumberField } from "../ui/NumberField";
+import { SectionHeader } from "../ui/SectionHeader";
 import { SelectField } from "../ui/SelectField";
+import { TextField } from "../ui/TextField";
 import { TeamCard } from "./TeamCard";
 
 interface TeamsStepProps {
@@ -93,81 +99,73 @@ export function TeamsStep({
   }
 
   return (
-    <div className="mt-4 space-y-5">
-      <div className="rounded-2xl border border-zinc-800 bg-zinc-900 p-5">
-        <h2 className="font-semibold text-sm mb-4">Configurar sorteio</h2>
+    <div className="anim-fade-up mt-4 space-y-5">
+      <Card>
+        <h2 className="mb-4 text-sm font-semibold">Configurar sorteio</h2>
         <div className="flex flex-wrap items-end gap-4">
-          <div>
-            <label className="block text-xs text-zinc-500 mb-1.5">Jogadores por time</label>
-            <input
-              type="number"
-              min={2}
-              max={11}
-              value={playersPerTeam}
-              onChange={(e) => onPlayersPerTeamChange(Number(e.target.value) || 1)}
-              className="w-24 bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"
-            />
-          </div>
+          <NumberField
+            label="Jogadores por time"
+            value={playersPerTeam}
+            onChange={onPlayersPerTeamChange}
+            min={2}
+            max={11}
+            className="w-28"
+          />
           {goalkeepers.length > 0 && (
-            <label className="flex items-center gap-2 text-sm text-zinc-300 pb-2 cursor-pointer">
-              <input type="checkbox" checked={useGoalkeepers} onChange={(e) => onUseGoalkeepersChange(e.target.checked)} className="accent-emerald-500 h-4 w-4" />
-              Distribuir goleiros ({goalkeepers.length})
-            </label>
+            <Checkbox
+              checked={useGoalkeepers}
+              onChange={onUseGoalkeepersChange}
+              label={`Distribuir goleiros (${goalkeepers.length})`}
+              bare
+            />
           )}
-          <div className="text-xs text-zinc-500 pb-2">
-            {outfieldCount} jogadores de linha - {predictedTeams} times previstos
+          <div className="pb-2 text-xs text-zinc-500">
+            {outfieldCount} jogadores de linha · {predictedTeams} times previstos
           </div>
         </div>
-        <button onClick={onGenerate} className="mt-4 w-full flex items-center justify-center gap-2 bg-emerald-500 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400 transition-colors">
+        <Button onClick={onGenerate} fullWidth className="mt-4">
           <Sparkles size={16} />
           {teams ? "Sortear de novo e salvar" : "Sortear times equilibrados"}
-        </button>
+        </Button>
         {saveStatus && <Alert className="mt-3">{saveStatus}</Alert>}
-      </div>
+      </Card>
 
       {teams && (
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-sm">Times sorteados</h2>
+            <h2 className="text-sm font-semibold">Times sorteados</h2>
             <div className="flex items-center gap-2">
-              <button onClick={() => setShowNewTeamForm((value) => !value)} className="flex items-center gap-1.5 text-xs font-medium px-3 py-2 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800">
+              <Button variant="secondary" size="sm" onClick={() => setShowNewTeamForm((value) => !value)}>
                 <Plus size={14} /> Time
-              </button>
-              <button onClick={onSaveEdits} className="flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800">
+              </Button>
+              <Button variant="secondary" size="sm" onClick={onSaveEdits}>
                 <Save size={14} /> Salvar
-              </button>
+              </Button>
             </div>
           </div>
 
           {showNewTeamForm && (
-            <form onSubmit={handleAddTeam} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-3">
-              <label className="text-xs text-zinc-500">
-                Nome do novo time
-                <input
-                  value={newTeamName}
-                  onChange={(event) => setNewTeamName(event.target.value)}
-                  placeholder={`Time ${teamOptions.length + 1}`}
-                  className="mt-1 w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-3 text-base text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-                />
-              </label>
-              <button className="w-full flex items-center justify-center gap-2 bg-emerald-500 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400 transition-colors">
+            <Card as="form" className="anim-sheet-in space-y-3" onSubmit={handleAddTeam}>
+              <TextField
+                label="Nome do novo time"
+                value={newTeamName}
+                onChange={(event) => setNewTeamName(event.target.value)}
+                placeholder={`Time ${teamOptions.length + 1}`}
+              />
+              <Button type="submit" fullWidth>
                 <Plus size={16} />
                 Criar time
-              </button>
-            </form>
+              </Button>
+            </Card>
           )}
 
-          <form onSubmit={handleAddPlayer} className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 space-y-3">
-            <h3 className="text-sm font-semibold flex items-center gap-2">
-              <UserPlus size={15} className="text-emerald-400" />
-              Adicionar jogador
-            </h3>
-            <input
+          <Card as="form" className="space-y-3" onSubmit={handleAddPlayer}>
+            <SectionHeader icon={UserPlus} title="Adicionar jogador" />
+            <TextField
               value={newPlayerName}
               onChange={handleNewPlayerNameChange}
               list="known-players"
               placeholder="Nome do jogador"
-              className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-3 text-base focus:outline-none focus:ring-2 focus:ring-emerald-600"
             />
             <datalist id="known-players">
               {playerOptions.map((player) => (
@@ -177,17 +175,17 @@ export function TeamsStep({
             <div className="grid grid-cols-1 gap-3">
               <SelectField label="Time" value={newPlayerTeamIndex} options={teamSelectOptions} onChange={(value) => setNewPlayerTeamIndex(Number(value))} />
               <div>
-                <span className="block text-xs text-zinc-500 mb-1">Estrelas</span>
+                <span className="mb-1 block text-xs text-zinc-500">Estrelas</span>
                 <StarPicker value={newPlayerStars} onChange={setNewPlayerStars} />
               </div>
             </div>
-            <button className="w-full flex items-center justify-center gap-2 bg-emerald-500 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400 transition-colors">
+            <Button type="submit" fullWidth>
               <UserPlus size={16} />
               Adicionar e salvar
-            </button>
-          </form>
+            </Button>
+          </Card>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="anim-stagger grid gap-3 sm:grid-cols-2">
             {teams.map((team, i) => (
               <TeamCard
                 key={team.id || i}
@@ -203,26 +201,26 @@ export function TeamsStep({
           </div>
 
           {goalkeeperLeftover.length > 0 && (
-            <div className="text-xs text-zinc-500 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2">
+            <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-500">
               Goleiro(s) sem time fixo: {goalkeeperLeftover.map((g) => g.name).join(", ")}
             </div>
           )}
 
-          <button onClick={onCopy} className="w-full flex items-center justify-center gap-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-100 font-semibold text-sm px-4 py-3 rounded-lg transition-colors">
+          <Button variant="secondary" fullWidth onClick={onCopy}>
             <Copy size={16} />
             {copied ? "Copiado! Cole no WhatsApp" : "Copiar lista dos times"}
-          </button>
+          </Button>
 
-          <button disabled={!drawEventId || teams.length < 2} onClick={onGoToMatch} className="w-full flex items-center justify-center gap-2 bg-emerald-500 disabled:opacity-40 text-zinc-950 font-semibold text-sm px-4 py-3 rounded-lg hover:bg-emerald-400 transition-colors">
+          <Button fullWidth disabled={!drawEventId || teams.length < 2} onClick={onGoToMatch}>
             <Play size={16} />
             Ir para o jogo
-          </button>
+          </Button>
         </div>
       )}
 
-      <button onClick={onBack} className="flex items-center gap-1.5 text-sm text-zinc-400 hover:text-zinc-200 px-4 py-2.5">
+      <Button variant="ghost" onClick={onBack}>
         <ChevronLeft size={16} /> voltar
-      </button>
+      </Button>
     </div>
   );
 }

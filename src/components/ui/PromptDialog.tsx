@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from "react";
+import { Button } from "./Button";
 import { Modal } from "./Modal";
+import { TextField } from "./TextField";
 
 interface PromptDialogProps {
   title: string;
@@ -32,23 +34,18 @@ export function PromptDialog({
   return (
     <Modal title={title} onClose={onCancel}>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <label className="block text-xs text-zinc-500">
-          {label}
-          <input
-            autoFocus
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            placeholder={placeholder}
-            className="mt-1 w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 text-base text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-600"
-          />
-        </label>
+        <TextField
+          label={label}
+          autoFocus
+          value={value}
+          onChange={(event) => setValue(event.target.value)}
+          placeholder={placeholder}
+        />
         <div className="grid grid-cols-2 gap-2">
-          <button type="button" onClick={onCancel} className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-3 text-sm font-semibold text-zinc-300">
+          <Button type="button" variant="secondary" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button type="submit" className="rounded-lg bg-emerald-500 px-3 py-3 text-sm font-semibold text-zinc-950 hover:bg-emerald-400">
-            {confirmLabel}
-          </button>
+          </Button>
+          <Button type="submit">{confirmLabel}</Button>
         </div>
       </form>
     </Modal>

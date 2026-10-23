@@ -1,4 +1,5 @@
 import type { MatchRecord, Team } from "../../types/player";
+import { Badge } from "../ui/Badge";
 
 interface MatchHistoryScreenProps {
   matches: MatchRecord[];
@@ -13,7 +14,7 @@ export function MatchHistoryScreen({ matches, teams, selectedMatchId, onSelectMa
   }
 
   return (
-    <div className="space-y-2">
+    <div className="anim-stagger space-y-2">
       {matches.map((match, index) => {
         const home = teams.find((team) => team.id === match.homeTeamId);
         const away = teams.find((team) => team.id === match.awayTeamId);
@@ -22,8 +23,9 @@ export function MatchHistoryScreen({ matches, teams, selectedMatchId, onSelectMa
         return (
           <button
             key={match.id}
+            type="button"
             onClick={() => onSelectMatch(match)}
-            className={`w-full text-left rounded-lg border px-3 py-3 text-sm ${
+            className={`w-full rounded-lg border px-3 py-3 text-left text-sm transition-colors ${
               match.id === selectedMatchId ? "border-emerald-600 bg-emerald-500/10" : "border-zinc-800 bg-zinc-950 hover:bg-zinc-800"
             }`}
           >
@@ -31,7 +33,7 @@ export function MatchHistoryScreen({ matches, teams, selectedMatchId, onSelectMa
               <span className="font-medium">
                 #{matches.length - index} {home?.name || "Time"} {match.homeScore} x {match.awayScore} {away?.name || "Time"}
               </span>
-              <span className="text-xs text-zinc-500">{finishLabel}</span>
+              <Badge tone={match.status === "running" ? "live" : "neutral"}>{finishLabel}</Badge>
             </div>
             <span className="text-xs text-zinc-600">
               {match.ruleLimit} min ou {match.goalLimit} gols

@@ -5,6 +5,9 @@ import type { PlayerDatabase, Stars } from "../types/player";
 import { downloadPlayerDatabase, parseImportedDatabase } from "../utils/playerStorage";
 import { StarPicker } from "./StarPicker";
 import { Alert } from "./ui/Alert";
+import { Button } from "./ui/Button";
+import { Card } from "./ui/Card";
+import { SectionHeader } from "./ui/SectionHeader";
 
 interface PlayerDatabasePanelProps {
   db: PlayerDatabase;
@@ -78,31 +81,24 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
   }
 
   return (
-    <div className="mb-6 rounded-xl border border-zinc-800 bg-zinc-900 p-4">
-      <div className="flex items-center justify-between mb-3">
-        <h2 className="font-semibold text-sm flex items-center gap-2">
-          <Users size={15} className="text-emerald-400" />
-          Banco de jogadores ({list.length})
-        </h2>
-        <button onClick={onClose} className="text-zinc-500 hover:text-zinc-300">
-          <X size={16} />
-        </button>
-      </div>
+    <Card className="anim-sheet-in mb-6">
+      <SectionHeader
+        icon={Users}
+        title={`Banco de jogadores (${list.length})`}
+        action={
+          <button type="button" onClick={onClose} className="text-zinc-500 hover:text-zinc-300" aria-label="Fechar">
+            <X size={16} />
+          </button>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <button
-          onClick={() => downloadPlayerDatabase(db)}
-          disabled={list.length === 0}
-          className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-950 hover:bg-zinc-800 disabled:opacity-40 disabled:hover:bg-zinc-950 transition-colors"
-        >
+      <div className="mb-3 mt-4 flex flex-wrap items-center gap-2">
+        <Button variant="secondary" size="sm" onClick={() => downloadPlayerDatabase(db)} disabled={list.length === 0}>
           <Download size={13} /> Exportar .json
-        </button>
-        <button
-          onClick={() => fileInputRef.current?.click()}
-          className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-zinc-800 bg-zinc-950 hover:bg-zinc-800 transition-colors"
-        >
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => fileInputRef.current?.click()}>
           <Upload size={13} /> Importar .json
-        </button>
+        </Button>
         <input ref={fileInputRef} type="file" accept="application/json,.json" onChange={handleFileSelected} className="hidden" />
         {importMessage && <Alert className="w-full">{importMessage}</Alert>}
       </div>
@@ -111,19 +107,19 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
           {removeMessage}
         </Alert>
       )}
-      <p className="text-xs text-zinc-600 mb-3">
+      <p className="mb-3 text-xs text-zinc-600">
         Exporte para compartilhar seu ranking com outra pessoa/dispositivo. Ao importar, jogadores novos são
         adicionados e os que já existem têm a nota atualizada pela do arquivo.
       </p>
 
       {list.length === 0 ? (
-        <p className="text-zinc-500 text-sm">Nenhum jogador cadastrado ainda.</p>
+        <p className="text-sm text-zinc-500">Nenhum jogador cadastrado ainda.</p>
       ) : (
-        <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
+        <div className="anim-stagger max-h-72 space-y-1.5 overflow-y-auto pr-1">
           {list.map((player) => (
-            <div key={player.key} className="flex items-center justify-between gap-2 bg-zinc-900 border border-zinc-800 rounded-lg px-3 py-2">
-              <span className="text-sm truncate">{player.name}</span>
-              <div className="flex items-center gap-2 shrink-0">
+            <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+              <span className="min-w-28 flex-1 truncate text-sm">{player.name}</span>
+              <div className="flex shrink-0 items-center gap-2">
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />
                 <button
                   type="button"
@@ -140,6 +136,6 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
         </div>
       )}
       {confirmDialog}
-    </div>
+    </Card>
   );
 }
