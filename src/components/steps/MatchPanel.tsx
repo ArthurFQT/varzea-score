@@ -8,6 +8,7 @@ import { MatchSetupScreen } from "../match/MatchSetupScreen";
 import { NextMatchSuggestion } from "../match/NextMatchSuggestion";
 import { StatsScreen } from "../match/StatsScreen";
 import { TournamentScreen } from "../match/TournamentScreen";
+import { PublicResultsLink } from "../results/PublicResultsLink";
 import { Alert } from "../ui/Alert";
 import type { TabItem } from "../ui/Tabs";
 
@@ -30,17 +31,20 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
 
   return (
     <div className="anim-fade-up space-y-4">
-      <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">
-          {initialTab === "tournament" ? "Dia de decisão" : "Central da rodada"}
-        </p>
-        <h2 className="mt-1 text-2xl font-black tracking-tight">
-          {initialTab === "tournament" ? "Torneio dos Peladeiros" : "Jogo"}
-        </h2>
-        <p className="mt-1 text-sm text-zinc-500">{m.playableTeams.length} times disponíveis</p>
-        {m.isLoading && <Alert className="mt-3">Carregando partida e histórico...</Alert>}
-        {m.message && <Alert className="mt-3">{m.message}</Alert>}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">
+            {initialTab === "tournament" ? "Dia de decisão" : "Central da rodada"}
+          </p>
+          <h2 className="mt-1 text-2xl font-black tracking-tight">
+            {initialTab === "tournament" ? "Torneio dos Peladeiros" : "Jogo"}
+          </h2>
+          <p className="mt-1 text-sm text-zinc-500">{m.playableTeams.length} times disponíveis</p>
+        </div>
+        {drawEventId && <PublicResultsLink drawEventId={drawEventId} />}
       </div>
+      {m.isLoading && <Alert>Carregando partida e histórico...</Alert>}
+      {m.message && <Alert>{m.message}</Alert>}
 
       {initialTab !== "tournament" && (
         <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/80 p-1.5 sm:grid-cols-4">

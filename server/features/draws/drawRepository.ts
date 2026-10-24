@@ -11,6 +11,7 @@ interface SavedTeamPlayerRow extends Record<string, unknown> {
   draw_title: string;
   players_per_team: number;
   use_goalkeepers: number;
+  created_at: string;
   team_id: string;
   team_name: string;
   captain_player_key: string | null;
@@ -53,6 +54,21 @@ export async function replaceDrawTeams(drawEventId: string, inputTeams: DrawTeam
   return updateTeamsForDraw(drawEventId, inputTeams);
 }
 
+export async function listDraws(limit = 60) {
+  const rows = await db.execute<{ id: string; title: string; created_at: string }>(sql`
+    select id, title, created_at
+    from draw_events
+    order by created_at desc
+    limit ${limit}
+  `);
+
+  return rows.rows.map((row) => ({
+    drawEventId: row.id,
+    title: row.title,
+    createdAt: row.created_at,
+  }));
+}
+
 export async function getLatestDraw() {
   const drawRows = await db.execute<{ id: string }>(sql`
     select id
@@ -64,11 +80,20 @@ export async function getLatestDraw() {
   const drawEventId = drawRows.rows[0]?.id;
   if (!drawEventId) return null;
 
+  return getDrawDetailById(drawEventId);
+}
+
+export async function getDrawById(drawEventId: string) {
+  return getDrawDetailById(drawEventId);
+}
+
+async function getDrawDetailById(drawEventId: string) {
   const rows = await db.execute<SavedTeamPlayerRow>(sql`
     select
       d.title as draw_title,
       d.players_per_team,
       d.use_goalkeepers,
+      d.created_at,
       t.id as team_id,
       t.name as team_name,
       t.captain_player_key,
@@ -86,6 +111,8 @@ export async function getLatestDraw() {
     where t.draw_event_id = ${drawEventId}
     order by t.sort_order asc, tp.is_goalkeeper asc, tp.sort_order asc
   `);
+
+  if (rows.rows.length === 0) return null;
 
   const teamMap = new Map<string, {
     id: string;
@@ -137,6 +164,7 @@ export async function getLatestDraw() {
     title: rows.rows[0]?.draw_title || "",
     playersPerTeam: rows.rows[0]?.players_per_team || 5,
     useGoalkeepers: Boolean(rows.rows[0]?.use_goalkeepers),
+    createdAt: rows.rows[0]?.created_at,
     teams: [...teamMap.values()]
       .sort((a, b) => a.order - b.order)
       .map(({ order: _order, ...team }) => team),

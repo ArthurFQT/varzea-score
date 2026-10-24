@@ -17,7 +17,7 @@ export function AppHeader({ showDbPanel, onToggleDatabase }: AppHeaderProps) {
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400 sm:tracking-[0.22em]">
             Futebol de comunidade
           </p>
-          <h1 className="mt-0.5 truncate text-lg font-black tracking-tight sm:text-2xl">Sorteio da Pelada</h1>
+          <h1 className="mt-0.5 truncate text-lg font-black tracking-tight sm:text-2xl">VárzeaScore</h1>
           <p className="mt-0.5 hidden text-sm text-zinc-500 sm:block">Escalação, rodada e resenha no mesmo lugar.</p>
         </div>
       </div>

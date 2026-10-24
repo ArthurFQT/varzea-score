@@ -42,7 +42,14 @@ export interface SavedDraw {
   title?: string;
   playersPerTeam?: number;
   useGoalkeepers?: boolean;
+  createdAt?: string;
   teams: Team[];
+}
+
+export interface DrawSummary {
+  drawEventId: string;
+  title: string;
+  createdAt: string;
 }
 
 export interface MatchRecord {
