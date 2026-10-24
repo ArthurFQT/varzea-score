@@ -126,7 +126,7 @@ function drawFooter(ctx: CanvasRenderingContext2D, footerLabel: string) {
   ctx.textAlign = "right";
   ctx.font = `700 15px ${FONT}`;
   ctx.fillStyle = "#8caf48";
-  ctx.fillText("SORTEIO DA PELADA", CONTENT_RIGHT, CARD_Y + CARD_H - 44);
+  ctx.fillText("VARZEASCORE", CONTENT_RIGHT, CARD_Y + CARD_H - 44);
   ctx.font = `13px ${FONT}`;
   ctx.fillStyle = "rgba(141, 162, 149, 0.75)";
   ctx.fillText(footerLabel, CONTENT_RIGHT, CARD_Y + CARD_H - 24);

@@ -1,4 +1,4 @@
-# Sorteio da Pelada
+# VárzeaScore
 
 App para organizar sorteio de times, acompanhar partidas e gerar estatisticas da pelada.
 
