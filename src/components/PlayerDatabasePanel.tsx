@@ -115,9 +115,9 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
       {list.length === 0 ? (
         <p className="text-sm text-[var(--ink-soft)]">Nenhum jogador cadastrado ainda.</p>
       ) : (
-        <div className="anim-stagger max-h-72 space-y-1.5 overflow-y-auto pr-1">
+        <div className="anim-stagger max-h-72 divide-y divide-dashed divide-[var(--border)] overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] pr-1">
           {list.map((player) => (
-            <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
+            <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
               <span className="min-w-28 flex-1 truncate text-sm">{player.name}</span>
               <div className="flex shrink-0 items-center gap-2">
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />

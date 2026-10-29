@@ -75,12 +75,9 @@ export function AdminUsersPanel({ onClose }: AdminUsersPanelProps) {
       {!loading && users.length === 0 && <p className="text-sm text-[var(--ink-soft)]">Nenhum usuário cadastrado ainda.</p>}
 
       {!loading && users.length > 0 && (
-        <div className="anim-stagger max-h-72 space-y-1.5 overflow-y-auto pr-1">
+        <div className="anim-stagger max-h-72 divide-y divide-dashed divide-[var(--border)] overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] pr-1">
           {users.map((targetUser) => (
-            <div
-              key={targetUser.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
-            >
+            <div key={targetUser.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
               <div className="min-w-28 flex-1">
                 <p className="truncate text-sm">
                   {targetUser.name} {targetUser.id === me?.id && <span className="text-[var(--ink-soft)]">(você)</span>}
