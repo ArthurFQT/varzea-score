@@ -20,7 +20,7 @@ export function Tabs<T extends string>({ items, value, onChange, className = "" 
     <div
       role="tablist"
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-      className={`relative grid gap-1 rounded-2xl border border-zinc-800/90 bg-zinc-900/80 p-1.5 ${className}`}
+      className={`relative grid gap-1 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 ${className}`}
     >
       <div
         aria-hidden="true"
@@ -28,7 +28,7 @@ export function Tabs<T extends string>({ items, value, onChange, className = "" 
           width: `calc(${100 / items.length}% - 0.3rem)`,
           transform: `translateX(${activeIndex * 100}%)`,
         }}
-        className="absolute inset-y-1.5 left-1.5 rounded-xl bg-emerald-500 shadow-md shadow-emerald-950/30 transition-transform duration-300 ease-out"
+        className="absolute inset-y-1.5 left-1.5 rounded-xl bg-[var(--brand)] shadow-md shadow-black/20 transition-transform duration-300 ease-out"
       />
       {items.map(({ key, label, icon: Icon }) => (
         <button
@@ -38,7 +38,7 @@ export function Tabs<T extends string>({ items, value, onChange, className = "" 
           aria-selected={value === key}
           onClick={() => onChange(key)}
           className={`relative z-10 flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold transition-colors sm:text-sm ${
-            value === key ? "text-zinc-950" : "text-zinc-400 hover:text-zinc-100"
+            value === key ? "text-[var(--brand-ink)]" : "text-[var(--ink-soft)] hover:text-[var(--ink)]"
           }`}
         >
           {Icon && <Icon size={16} aria-hidden="true" />}
