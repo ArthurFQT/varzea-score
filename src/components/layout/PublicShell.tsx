@@ -11,7 +11,10 @@ export function PublicShell({ children }: PublicShellProps) {
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
         <header className="app-card mb-4 flex items-center gap-3 rounded-2xl p-3 sm:mb-5 sm:p-5">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14">
+          <div
+            className="shape-pennant grid size-11 shrink-0 place-items-center border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14"
+            style={{ ["--pennant-notch" as string]: "10px" }}
+          >
             <Logo size={27} strokeWidth={2.4} />
           </div>
           <div className="min-w-0">
