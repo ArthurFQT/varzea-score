@@ -76,16 +76,16 @@ export default function PlayerApp() {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <div className="relative mx-auto max-w-sm px-4 py-10">
         <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
+            <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]">
               <Logo size={23} strokeWidth={2.4} />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">VárzeaScore</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand)]">VárzeaScore</p>
               <p className="truncate text-sm font-semibold">{user?.name}</p>
             </div>
           </div>
@@ -94,23 +94,26 @@ export default function PlayerApp() {
           </Button>
         </header>
 
-        {loading && <Card className="text-center text-sm text-zinc-500">Carregando...</Card>}
+        {loading && <Card className="text-center text-sm text-[var(--ink-soft)]">Carregando...</Card>}
 
         {!loading && !signupWindow && (
-          <Card className="text-center text-sm text-zinc-400">
+          <Card className="text-center text-sm text-[var(--ink-soft)]">
             Nenhuma lista aberta no momento. Volte quando o organizador abrir a próxima pelada.
           </Card>
         )}
 
         {!loading && signupWindow && (
-          <Card className="flex flex-col gap-4">
+          <div
+            className="flex flex-col gap-4 border border-[var(--border)] bg-[var(--surface)] p-5"
+            style={{ clipPath: "polygon(0 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%)" }}
+          >
             <div>
-              <p className="text-xs uppercase tracking-wide text-zinc-500">Pelada</p>
-              <p className="text-lg font-bold">{signupWindow.title}</p>
+              <p className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">Pelada</p>
+              <p className="font-[var(--font-display)] text-2xl font-semibold">{signupWindow.title}</p>
             </div>
 
             {confirmed && (
-              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+              <div className="flex items-center gap-2 rounded-lg border border-[var(--brand)]/30 bg-[var(--brand)]/10 px-3 py-2 text-sm text-[var(--brand)]">
                 <CheckCircle2 size={18} aria-hidden="true" />
                 Presença confirmada
               </div>
@@ -136,7 +139,7 @@ export default function PlayerApp() {
                 {saving ? "Aguarde..." : "Confirmar presença"}
               </Button>
             )}
-          </Card>
+          </div>
         )}
       </div>
     </div>
