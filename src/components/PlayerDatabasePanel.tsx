@@ -86,7 +86,7 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
         icon={Users}
         title={`Banco de jogadores (${list.length})`}
         action={
-          <button type="button" onClick={onClose} className="text-zinc-500 hover:text-zinc-300" aria-label="Fechar">
+          <button type="button" onClick={onClose} className="text-[var(--ink-soft)] hover:text-[var(--ink)]" aria-label="Fechar">
             <X size={16} />
           </button>
         }
@@ -107,17 +107,17 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
           {removeMessage}
         </Alert>
       )}
-      <p className="mb-3 text-xs text-zinc-600">
+      <p className="mb-3 text-xs text-[var(--ink-soft)]">
         Exporte para compartilhar seu ranking com outra pessoa/dispositivo. Ao importar, jogadores novos são
         adicionados e os que já existem têm a nota atualizada pela do arquivo.
       </p>
 
       {list.length === 0 ? (
-        <p className="text-sm text-zinc-500">Nenhum jogador cadastrado ainda.</p>
+        <p className="text-sm text-[var(--ink-soft)]">Nenhum jogador cadastrado ainda.</p>
       ) : (
         <div className="anim-stagger max-h-72 space-y-1.5 overflow-y-auto pr-1">
           {list.map((player) => (
-            <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2">
+            <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2">
               <span className="min-w-28 flex-1 truncate text-sm">{player.name}</span>
               <div className="flex shrink-0 items-center gap-2">
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />
@@ -126,7 +126,7 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
                   aria-label={`Remover ${player.name}`}
                   disabled={removingKey !== null}
                   onClick={() => void handleRemove(player.key, player.name)}
-                  className="grid min-h-11 min-w-11 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-rose-500/10 hover:text-rose-400 disabled:opacity-50"
+                  className="grid min-h-11 min-w-11 place-items-center rounded-lg text-[var(--ink-soft)] transition-colors hover:bg-[var(--danger)]/10 hover:text-[var(--danger)] disabled:opacity-50"
                 >
                   {removingKey === player.key ? <LoaderCircle size={16} className="animate-spin" /> : <Trash2 size={16} />}
                 </button>

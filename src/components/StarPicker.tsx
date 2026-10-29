@@ -20,7 +20,7 @@ export function StarPicker({ value, onChange }: StarPickerProps) {
           <Star
             size={22}
             key={`${n}-${value && n <= value}`}
-            className={value && n <= value ? "anim-pop fill-amber-400 text-amber-400" : "text-zinc-600"}
+            className={value && n <= value ? "anim-pop fill-[var(--accent)] text-[var(--accent)]" : "text-[var(--ink-soft)]/60"}
           />
         </button>
       ))}

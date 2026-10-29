@@ -54,13 +54,13 @@ export function AdminUsersPanel({ onClose }: AdminUsersPanelProps) {
         icon={Users}
         title={`Usuários (${users.length})`}
         action={
-          <button type="button" onClick={onClose} className="text-zinc-500 hover:text-zinc-300" aria-label="Fechar">
+          <button type="button" onClick={onClose} className="text-[var(--ink-soft)] hover:text-[var(--ink)]" aria-label="Fechar">
             <X size={16} />
           </button>
         }
       />
 
-      <p className="mb-3 mt-3 text-xs text-zinc-600">
+      <p className="mb-3 mt-3 text-xs text-[var(--ink-soft)]">
         Admins enxergam as notas de todos os jogadores e gerenciam a pelada. Jogadores só confirmam presença.
       </p>
 
@@ -70,22 +70,22 @@ export function AdminUsersPanel({ onClose }: AdminUsersPanelProps) {
         </Alert>
       )}
 
-      {loading && <p className="text-sm text-zinc-500">Carregando...</p>}
+      {loading && <p className="text-sm text-[var(--ink-soft)]">Carregando...</p>}
 
-      {!loading && users.length === 0 && <p className="text-sm text-zinc-500">Nenhum usuário cadastrado ainda.</p>}
+      {!loading && users.length === 0 && <p className="text-sm text-[var(--ink-soft)]">Nenhum usuário cadastrado ainda.</p>}
 
       {!loading && users.length > 0 && (
         <div className="anim-stagger max-h-72 space-y-1.5 overflow-y-auto pr-1">
           {users.map((targetUser) => (
             <div
               key={targetUser.id}
-              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2"
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2"
             >
               <div className="min-w-28 flex-1">
                 <p className="truncate text-sm">
-                  {targetUser.name} {targetUser.id === me?.id && <span className="text-zinc-500">(você)</span>}
+                  {targetUser.name} {targetUser.id === me?.id && <span className="text-[var(--ink-soft)]">(você)</span>}
                 </p>
-                <p className="truncate text-xs text-zinc-500">{targetUser.email}</p>
+                <p className="truncate text-xs text-[var(--ink-soft)]">{targetUser.email}</p>
               </div>
               <button
                 type="button"
@@ -93,8 +93,8 @@ export function AdminUsersPanel({ onClose }: AdminUsersPanelProps) {
                 onClick={() => void handleToggleRole(targetUser)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50 ${
                   targetUser.role === "admin"
-                    ? "border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
-                    : "border border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700"
+                    ? "border border-[var(--brand)]/30 bg-[var(--brand)]/10 text-[var(--brand)] hover:bg-[var(--brand)]/20"
+                    : "border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-soft)] hover:border-[var(--ink-soft)]"
                 }`}
               >
                 <ShieldCheck size={14} aria-hidden="true" />

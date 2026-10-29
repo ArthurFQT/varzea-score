@@ -119,7 +119,7 @@ export function TeamsStep({
               bare
             />
           )}
-          <div className="pb-2 text-xs text-zinc-500">
+          <div className="pb-2 text-xs text-[var(--ink-soft)]">
             {outfieldCount} jogadores de linha · {predictedTeams} times previstos
           </div>
         </div>
@@ -175,7 +175,7 @@ export function TeamsStep({
             <div className="grid grid-cols-1 gap-3">
               <SelectField label="Time" value={newPlayerTeamIndex} options={teamSelectOptions} onChange={(value) => setNewPlayerTeamIndex(Number(value))} />
               <div>
-                <span className="mb-1 block text-xs text-zinc-500">Estrelas</span>
+                <span className="mb-1 block text-xs text-[var(--ink-soft)]">Estrelas</span>
                 <StarPicker value={newPlayerStars} onChange={setNewPlayerStars} />
               </div>
             </div>
@@ -201,7 +201,7 @@ export function TeamsStep({
           </div>
 
           {goalkeeperLeftover.length > 0 && (
-            <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-500">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink-soft)]">
               Goleiro(s) sem time fixo: {goalkeeperLeftover.map((g) => g.name).join(", ")}
             </div>
           )}
