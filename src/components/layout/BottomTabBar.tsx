@@ -12,7 +12,7 @@ export function BottomTabBar<T extends string>({ items, value, onChange }: Botto
   return (
     <nav
       aria-label="Navegação principal"
-      className="bottom-nav-safe-area fixed inset-x-0 bottom-0 z-40 border-t border-zinc-800/90 bg-zinc-950/95 backdrop-blur sm:hidden"
+      className="bottom-nav-safe-area fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur sm:hidden"
     >
       <div className="mx-auto max-w-5xl px-2 pt-1.5">
         <div
@@ -26,7 +26,7 @@ export function BottomTabBar<T extends string>({ items, value, onChange }: Botto
               width: `calc(${100 / items.length}% - 0.3rem)`,
               transform: `translateX(${activeIndex * 100}%)`,
             }}
-            className="absolute inset-y-1.5 left-1.5 rounded-xl bg-emerald-500/10 transition-transform duration-300 ease-out"
+            className="absolute inset-y-1.5 left-1.5 rounded-xl bg-[var(--brand)]/10 transition-transform duration-300 ease-out"
           />
           {items.map(({ key, label, icon: Icon }) => (
             <button
@@ -36,7 +36,7 @@ export function BottomTabBar<T extends string>({ items, value, onChange }: Botto
               aria-selected={value === key}
               onClick={() => onChange(key)}
               className={`relative z-10 flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[11px] font-bold transition-colors ${
-                value === key ? "text-emerald-400" : "text-zinc-500"
+                value === key ? "text-[var(--brand)]" : "text-[var(--ink-soft)]"
               }`}
             >
               {Icon && <Icon size={20} aria-hidden="true" />}

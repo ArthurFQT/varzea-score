@@ -7,18 +7,20 @@ interface PublicShellProps {
 
 export function PublicShell({ children }: PublicShellProps) {
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
         <header className="app-card mb-4 flex items-center gap-3 rounded-2xl p-3 sm:mb-5 sm:p-5">
-          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 sm:size-14">
+          <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14">
             <Logo size={27} strokeWidth={2.4} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400 sm:tracking-[0.22em]">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand)] sm:tracking-[0.22em]">
               Futebol de comunidade
             </p>
-            <h1 className="mt-0.5 truncate text-lg font-black tracking-tight sm:text-2xl">Resultados da Pelada</h1>
+            <h1 className="mt-0.5 truncate font-[var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
+              Resultados da Pelada
+            </h1>
           </div>
         </header>
 
