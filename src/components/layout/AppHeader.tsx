@@ -16,7 +16,10 @@ export function AppHeader({ showDbPanel, onToggleDatabase, showUsersPanel, onTog
   return (
     <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-3 sm:mb-5 sm:p-5">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14">
+        <div
+          className="shape-pennant grid size-11 shrink-0 place-items-center border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14"
+          style={{ ["--pennant-notch" as string]: "10px" }}
+        >
           <Logo size={27} strokeWidth={2.4} />
         </div>
         <div className="min-w-0">
