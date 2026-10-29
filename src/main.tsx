@@ -46,7 +46,7 @@ async function bootstrap() {
     </StrictMode>,
   )
 
-  const initialUser = await getMe()
+  const initialUser = await getMe().catch(() => null)
 
   root.render(
     <StrictMode>
