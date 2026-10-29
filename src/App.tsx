@@ -9,6 +9,7 @@ import { ReviewStep } from "./components/steps/ReviewStep";
 import { TeamsStep } from "./components/steps/TeamsStep";
 import { MatchPanel } from "./components/steps/MatchPanel";
 import { Alert } from "./components/ui/Alert";
+import { ScreenHeadline } from "./components/ui/ScreenHeadline";
 import { useConfirmDialog } from "./hooks/useConfirmDialog";
 import { useCopyToClipboard } from "./hooks/useCopyToClipboard";
 import { useDrawFlow } from "./hooks/useDrawFlow";
@@ -61,7 +62,12 @@ export default function App() {
         </Alert>
       )}
 
-      {screen === "prepare" && <StepIndicator current={drawFlow.step} />}
+      {screen === "prepare" && (
+        <>
+          <ScreenHeadline eyebrow="Antes da bola rolar" title="Preparar" className="mb-5" />
+          <StepIndicator current={drawFlow.step} />
+        </>
+      )}
 
       {screen === "prepare" && drawFlow.step === "paste" && (
         <PasteStep
@@ -104,6 +110,8 @@ export default function App() {
       )}
 
       {screen === "teams" && (
+        <>
+        <ScreenHeadline eyebrow="Sorteio pronto" title="Times" className="mb-5" />
         <TeamsStep
           playersPerTeam={drawFlow.playersPerTeam}
           onPlayersPerTeamChange={drawFlow.setPlayersPerTeam}
@@ -131,6 +139,7 @@ export default function App() {
             setScreen("prepare");
           }}
         />
+        </>
       )}
 
       {(screen === "match" || screen === "tournament") && (
