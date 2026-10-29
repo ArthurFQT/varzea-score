@@ -58,7 +58,7 @@ export async function updateUserRole(id: string, role: UserRole): Promise<Public
   }
 
   if (target.role === "admin" && role !== "admin" && (await countUsers({ role: "admin" })) <= 1) {
-    throw Object.assign(new Error("Cannot demote the last remaining admin"), { statusCode: 409 });
+    throw Object.assign(new Error("Nao e possivel rebaixar o ultimo admin restante."), { statusCode: 409 });
   }
 
   const [row] = await db.update(users).set({ role, updatedAt: new Date() }).where(eq(users.id, id)).returning();
