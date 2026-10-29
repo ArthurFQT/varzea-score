@@ -19,10 +19,21 @@ interface AppShellProps {
   onPrepare: () => void;
   showDbPanel: boolean;
   onToggleDatabase: () => void;
+  showUsersPanel: boolean;
+  onToggleUsers: () => void;
   children: ReactNode;
 }
 
-export function AppShell({ screen, onNavigate, onPrepare, showDbPanel, onToggleDatabase, children }: AppShellProps) {
+export function AppShell({
+  screen,
+  onNavigate,
+  onPrepare,
+  showDbPanel,
+  onToggleDatabase,
+  showUsersPanel,
+  onToggleUsers,
+  children,
+}: AppShellProps) {
   function handleTabChange(next: AppScreen) {
     if (next === "prepare") {
       onPrepare();
@@ -35,7 +46,12 @@ export function AppShell({ screen, onNavigate, onPrepare, showDbPanel, onToggleD
     <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
-        <AppHeader showDbPanel={showDbPanel} onToggleDatabase={onToggleDatabase} />
+        <AppHeader
+          showDbPanel={showDbPanel}
+          onToggleDatabase={onToggleDatabase}
+          showUsersPanel={showUsersPanel}
+          onToggleUsers={onToggleUsers}
+        />
 
         <div className="mb-4 hidden sm:mb-5 sm:block">
           <Tabs items={NAV_ITEMS} value={screen} onChange={handleTabChange} />

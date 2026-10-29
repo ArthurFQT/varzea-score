@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { AppShell, type AppScreen } from "./components/layout/AppShell";
+import { AdminUsersPanel } from "./components/admin/AdminUsersPanel";
 import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
@@ -18,6 +19,7 @@ import { buildShareText } from "./utils/shareText";
 export default function App() {
   const [screen, setScreen] = useState<AppScreen>("prepare");
   const [showDbPanel, setShowDbPanel] = useState(false);
+  const [showUsersPanel, setShowUsersPanel] = useState(false);
 
   const { db, loaded: dbLoaded, error: dbError, rateMany, updateStars, removePlayer, importDatabase } = usePlayerDatabase();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
@@ -36,6 +38,8 @@ export default function App() {
       onPrepare={drawFlow.openPrepareScreen}
       showDbPanel={showDbPanel}
       onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
+      showUsersPanel={showUsersPanel}
+      onToggleUsers={() => setShowUsersPanel((visible) => !visible)}
     >
       {drawFlow.drawLoadStatus && <Alert className="mb-4">{drawFlow.drawLoadStatus}</Alert>}
 
@@ -48,6 +52,8 @@ export default function App() {
           onClose={() => setShowDbPanel(false)}
         />
       )}
+
+      {showUsersPanel && <AdminUsersPanel onClose={() => setShowUsersPanel(false)} />}
 
       {dbError && (
         <Alert tone="warning" className="mb-4">
