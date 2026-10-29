@@ -58,7 +58,17 @@ export default function App() {
       {screen === "prepare" && <StepIndicator current={drawFlow.step} />}
 
       {screen === "prepare" && drawFlow.step === "paste" && (
-        <PasteStep value={drawFlow.rawText} onChange={drawFlow.setRawText} onSubmit={drawFlow.handleParse} />
+        <PasteStep
+          value={drawFlow.rawText}
+          onChange={drawFlow.setRawText}
+          onSubmit={drawFlow.handleParse}
+          signupWindow={drawFlow.signupWindow}
+          signupStatus={drawFlow.signupStatus}
+          confirmedCount={drawFlow.players.filter((p) => p.signupId).length + drawFlow.goalkeepers.filter((g) => g.signupId).length}
+          onOpenSignupWindow={drawFlow.handleOpenSignupWindow}
+          onCloseSignupWindow={drawFlow.handleCloseSignupWindow}
+          onRefreshSignups={drawFlow.refreshSignups}
+        />
       )}
 
       {screen === "prepare" && drawFlow.step === "review" && (
@@ -71,6 +81,8 @@ export default function App() {
           onAddGoalkeeper={drawFlow.addManualGoalkeeper}
           onBack={() => drawFlow.setStep("paste")}
           onNext={() => drawFlow.setStep("ratings")}
+          playerDatabase={db}
+          onLinkPlayer={drawFlow.handleLinkSignupToPlayer}
         />
       )}
 
