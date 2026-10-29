@@ -18,11 +18,15 @@ interface BadgeProps {
 }
 
 export function Badge({ tone = "neutral", children, className = "" }: BadgeProps) {
+  const isStamp = tone === "live";
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${TONE_CLASSES[tone]} ${className}`}
+      className={`items-center gap-1.5 border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${
+        isStamp ? "stamp rounded-md" : "inline-flex rounded-full"
+      } ${TONE_CLASSES[tone]} ${className}`}
     >
-      {tone === "live" && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-[var(--danger)]" />}
+      {isStamp && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-[var(--danger)]" />}
       {children}
     </span>
   );
