@@ -43,7 +43,7 @@ export function AppShell({
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
+    <div className="relative min-h-screen w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <div className="relative mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-8">
         <AppHeader

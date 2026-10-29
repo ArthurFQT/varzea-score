@@ -16,15 +16,17 @@ export function AppHeader({ showDbPanel, onToggleDatabase, showUsersPanel, onTog
   return (
     <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-3 sm:mb-5 sm:p-5">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 sm:size-14">
+        <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14">
           <Logo size={27} strokeWidth={2.4} />
         </div>
         <div className="min-w-0">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400 sm:tracking-[0.22em]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand)] sm:tracking-[0.22em]">
             Futebol de comunidade
           </p>
-          <h1 className="mt-0.5 truncate text-lg font-black tracking-tight sm:text-2xl">VárzeaScore</h1>
-          <p className="mt-0.5 hidden text-sm text-zinc-500 sm:block">Escalação, rodada e resenha no mesmo lugar.</p>
+          <h1 className="mt-0.5 truncate font-[var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
+            VárzeaScore
+          </h1>
+          <p className="mt-0.5 hidden text-sm text-[var(--ink-soft)] sm:block">Escalação, rodada e resenha no mesmo lugar.</p>
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-2">
