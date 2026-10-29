@@ -1,8 +1,9 @@
-import { StrictMode } from 'react'
+import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Analytics } from '@vercel/analytics/react'
 import './index.css'
 import App from './App.tsx'
+import Landing from './Landing.tsx'
 import PlayerApp from './PlayerApp.tsx'
 import ResultsApp from './ResultsApp.tsx'
 import ResultsLandingApp from './ResultsLandingApp.tsx'
@@ -18,8 +19,15 @@ const isResultsRoute = Boolean(resultsDetailMatch) || isResultsIndex
 
 function OrganizerArea() {
   const { user } = useAuth()
+  const [view, setView] = useState<'landing' | 'auth'>('landing')
 
-  if (!user) return <LoginScreen />
+  if (!user) {
+    return view === 'landing' ? (
+      <Landing onEnter={() => setView('auth')} />
+    ) : (
+      <LoginScreen onBack={() => setView('landing')} />
+    )
+  }
   if (user.role === 'admin') return <App />
   return <PlayerApp />
 }
