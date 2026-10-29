@@ -8,15 +8,15 @@ export function TournamentHeader({
   finalDurationMinutes: number;
 }) {
   return (
-    <section className="app-card anim-fade-up rounded-2xl bg-linear-to-br from-[var(--brand)]/15 via-[var(--surface)] to-[var(--bg)] p-4 sm:p-5">
+    <section className="app-card shape-pennant anim-fade-up p-4 sm:p-5">
       <div className="flex items-start gap-3">
         <Trophy className="mt-0.5 shrink-0 text-[var(--brand)]" size={21} />
         <div>
-          <h2 className="font-[var(--font-display)] text-xl font-semibold">1º Torneio dos Peladeiros de Cristo 2026</h2>
+          <h2 className="font-[var(--font-display)] text-2xl font-bold uppercase tracking-tight">1º Torneio dos Peladeiros de Cristo 2026</h2>
           <p className="mt-1 text-xs text-[var(--ink-soft)]">4 times · 5 jogadores · todos contra todos · os 2 melhores fazem a final</p>
         </div>
       </div>
-      <div className="anim-stagger mt-4 grid grid-cols-3 gap-2 text-center">
+      <div className="chalk-divider anim-stagger mt-4 grid grid-cols-3 gap-2 pt-4 text-center">
         <div className="rounded-lg bg-[var(--bg)]/80 p-2">
           <Clock3 className="mx-auto mb-1 text-[var(--brand)]" size={16} />
           <strong className="block text-sm">{durationMinutes} min</strong>
