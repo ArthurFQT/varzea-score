@@ -9,6 +9,10 @@ export interface ParsedEntry {
   hasCheck: boolean;
   include: boolean;
   raw: string;
+  /** Presente quando a entrada veio de uma auto-confirmação (não do paste do WhatsApp). */
+  signupId?: string;
+  /** Chave do jogador do banco ao qual esse signup foi vinculado, se houver. */
+  linkedPlayerKey?: string | null;
 }
 
 /** Jogador já cruzado com o banco de notas, pronto para o sorteio. */
@@ -92,3 +96,18 @@ export interface StatsSummary {
 
 export const STEPS = ["paste", "review", "ratings", "teams"] as const;
 export type Step = (typeof STEPS)[number];
+
+export interface SignupWindow {
+  id: string;
+  title: string;
+}
+
+export interface SignupRow {
+  signupId: string;
+  userId: string;
+  userName: string;
+  wantsGoalkeeper: boolean;
+  confirmedAt: string;
+  linkedPlayerKey: string | null;
+  linkedPlayerName: string | null;
+}
