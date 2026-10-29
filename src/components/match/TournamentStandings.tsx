@@ -22,12 +22,12 @@ export function TournamentStandings({ standings }: { standings: TournamentStandi
                 key={standing.team.id}
                 className={`border-t border-[var(--border)] ${standing.position <= 2 ? "bg-[var(--brand)]/5" : ""}`}
               >
-                <td className="py-2 font-bold text-[var(--brand)]">{standing.position}º</td>
+                <td className="py-2 font-[var(--font-mono)] font-bold text-[var(--brand)]">{standing.position}º</td>
                 <td className="max-w-28 truncate py-2 font-medium">{standing.team.name}</td>
-                <td className="py-2 text-center">{standing.played}</td><td className="py-2 text-center">{standing.wins}</td>
-                <td className="py-2 text-center">{standing.draws}</td><td className="py-2 text-center">{standing.losses}</td>
-                <td className="py-2 text-center">{standing.goalsFor}</td><td className="py-2 text-center">{standing.goalDifference}</td>
-                <td className="py-2 text-center font-bold">{standing.points}</td>
+                <td className="py-2 text-center font-[var(--font-mono)]">{standing.played}</td><td className="py-2 text-center font-[var(--font-mono)]">{standing.wins}</td>
+                <td className="py-2 text-center font-[var(--font-mono)]">{standing.draws}</td><td className="py-2 text-center font-[var(--font-mono)]">{standing.losses}</td>
+                <td className="py-2 text-center font-[var(--font-mono)]">{standing.goalsFor}</td><td className="py-2 text-center font-[var(--font-mono)]">{standing.goalDifference}</td>
+                <td className="py-2 text-center font-[var(--font-mono)] font-bold">{standing.points}</td>
               </tr>
             ))}
           </tbody>

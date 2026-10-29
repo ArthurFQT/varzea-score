@@ -31,7 +31,8 @@ export function MatchHistoryScreen({ matches, teams, selectedMatchId, onSelectMa
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-medium">
-                #{matches.length - index} {home?.name || "Time"} {match.homeScore} x {match.awayScore} {away?.name || "Time"}
+                <span className="font-[var(--font-mono)] text-[var(--ink-soft)]">#{matches.length - index}</span> {home?.name || "Time"}{" "}
+                <span className="font-[var(--font-mono)]">{match.homeScore} x {match.awayScore}</span> {away?.name || "Time"}
               </span>
               <Badge tone={match.status === "running" ? "live" : "neutral"}>{finishLabel}</Badge>
             </div>

@@ -1,6 +1,8 @@
 import { Square } from "lucide-react";
 import type { MatchRecord, Team } from "../../types/player";
+import { teamBandBackground, teamBandBorder } from "../../utils/teamColors";
 import { Alert } from "../ui/Alert";
+import { Badge } from "../ui/Badge";
 import { GoalEntryWizard } from "./GoalEntryWizard";
 import { GoalList } from "./GoalList";
 import { TimeUpActions } from "./TimeUpActions";
@@ -56,22 +58,22 @@ export function LiveMatchScreen({
 
   return (
     <div className="anim-fade-up space-y-4">
-      <section className="app-card relative overflow-hidden rounded-2xl p-4 sm:p-6">
+      <section className="app-card shape-pennant relative overflow-hidden p-4 sm:p-6">
         <div className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full bg-[var(--brand)]/5 blur-3xl" />
         <div className="relative">
           <div className="mb-5 flex items-center justify-between gap-3">
-            <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] ${
-              match.status === "running" ? "bg-[var(--danger)]/10 text-[var(--danger)]" : match.status === "finished" ? "bg-[var(--surface)] text-[var(--ink-soft)]" : "bg-[var(--accent)]/10 text-[var(--accent)]"
-            }`}>
-              <span className={`size-1.5 rounded-full ${match.status === "running" ? "animate-pulse bg-[var(--danger)]" : match.status === "finished" ? "bg-[var(--ink-soft)]" : "bg-[var(--accent)]"}`} />
+            <Badge tone={match.status === "running" ? "live" : match.status === "finished" ? "finished" : "warning"}>
               {match.status === "running" ? "Ao vivo" : match.status === "finished" ? "Encerrada" : "Preparada"}
-            </span>
+            </Badge>
             {isTournamentMatch && <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)]">Torneio</span>}
           </div>
 
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-5">
             <div className="min-w-0 text-center">
-              <div className="mx-auto mb-2 grid size-10 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-black text-[var(--ink)] sm:size-12">
+              <div
+                className="shape-pennant mx-auto mb-2 grid size-10 place-items-center border text-xs font-black text-[var(--ink)] sm:size-12"
+                style={{ background: teamBandBackground("--brand"), borderColor: teamBandBorder("--brand"), ["--pennant-notch" as string]: "6px" }}
+              >
                 {(homeTeam?.name || "T1").slice(0, 2).toUpperCase()}
               </div>
               <p className="truncate text-xs font-bold text-[var(--ink)] sm:text-base">{homeTeam?.name || "Time 1"}</p>
@@ -86,7 +88,10 @@ export function LiveMatchScreen({
               </strong>
             </div>
             <div className="min-w-0 text-center">
-              <div className="mx-auto mb-2 grid size-10 place-items-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-xs font-black text-[var(--ink)] sm:size-12">
+              <div
+                className="shape-pennant mx-auto mb-2 grid size-10 place-items-center border text-xs font-black text-[var(--ink)] sm:size-12"
+                style={{ background: teamBandBackground("--info"), borderColor: teamBandBorder("--info"), ["--pennant-notch" as string]: "6px" }}
+              >
                 {(awayTeam?.name || "T2").slice(0, 2).toUpperCase()}
               </div>
               <p className="truncate text-xs font-bold text-[var(--ink)] sm:text-base">{awayTeam?.name || "Time 2"}</p>

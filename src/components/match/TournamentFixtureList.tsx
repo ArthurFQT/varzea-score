@@ -75,7 +75,11 @@ export function TournamentFixtureList({
                 </div>
                 {savedMatch ? (
                   <Button variant="secondary" size="sm" onClick={() => onOpenMatch(savedMatch)} className="shrink-0">
-                    {savedMatch.status === "running" ? "Abrir placar" : `${savedMatch.homeScore} × ${savedMatch.awayScore}`}
+                    {savedMatch.status === "running" ? (
+                      "Abrir placar"
+                    ) : (
+                      <span className="font-[var(--font-mono)]">{`${savedMatch.homeScore} × ${savedMatch.awayScore}`}</span>
+                    )}
                   </Button>
                 ) : canStart ? (
                   <Button size="sm" onClick={() => onStart(fixture)} className="shrink-0">
