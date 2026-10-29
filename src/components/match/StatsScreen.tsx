@@ -33,16 +33,18 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
             <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => onEndDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-3 text-sm text-[var(--ink)]" />
           </label>
         </div>
-        <Button variant="secondary" fullWidth disabled={invalidRange} onClick={onRefresh} className="mt-3">
-          <RefreshCw size={15} /> Aplicar período
-        </Button>
-        {invalidRange && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">A data inicial deve ser igual ou anterior à data final.</p>}
+        <div className="chalk-divider mt-3 pt-3">
+          <Button variant="secondary" fullWidth disabled={invalidRange} onClick={onRefresh}>
+            <RefreshCw size={15} /> Aplicar período
+          </Button>
+          {invalidRange && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">A data inicial deve ser igual ou anterior à data final.</p>}
+        </div>
       </Card>
 
       {error && <Alert tone="warning">{error}</Alert>}
       {stats && (
         <div className="anim-fade-up space-y-4">
-          <Card className="flex items-center justify-between">
+          <Card variant="pennant" className="flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">Jogos no período</p>
               <strong className="mt-1 block font-[var(--font-display)] text-5xl font-bold tabular-nums text-[var(--ink)]">{stats.totalMatches}</strong>
