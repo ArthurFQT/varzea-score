@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 type SectionHeaderTone = "emerald" | "sky" | "amber";
 
 const TONE_CLASSES: Record<SectionHeaderTone, string> = {
-  emerald: "border-emerald-500/20 bg-emerald-500/10 text-emerald-400",
-  sky: "border-sky-500/20 bg-sky-500/10 text-sky-400",
-  amber: "border-amber-500/20 bg-amber-500/10 text-amber-400",
+  emerald: "border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]",
+  sky: "border-[var(--info)]/20 bg-[var(--info)]/10 text-[var(--info)]",
+  amber: "border-[var(--accent)]/20 bg-[var(--accent)]/10 text-[var(--accent)]",
 };
 
 interface SectionHeaderProps {
@@ -26,8 +26,8 @@ export function SectionHeader({ icon: Icon, title, subtitle, action, tone = "eme
           <Icon size={16} aria-hidden="true" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-bold text-zinc-100">{title}</h2>
-          {subtitle && <p className="truncate text-xs text-zinc-500">{subtitle}</p>}
+          <h2 className="text-sm font-bold text-[var(--ink)]">{title}</h2>
+          {subtitle && <p className="truncate text-xs text-[var(--ink-soft)]">{subtitle}</p>}
         </div>
       </div>
       {action && <div className="shrink-0">{action}</div>}

@@ -4,10 +4,10 @@ type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "md" | "sm";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: "bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/30 hover:bg-emerald-400",
-  secondary: "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-800",
-  ghost: "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
-  danger: "bg-rose-500 text-white hover:bg-rose-400",
+  primary: "bg-[var(--brand)] text-[var(--brand-ink)] shadow-sm shadow-black/20 hover:brightness-110",
+  secondary: "border border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:brightness-110",
+  ghost: "text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-[var(--ink)]",
+  danger: "bg-[var(--danger)] text-[var(--danger-ink)] hover:brightness-110",
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

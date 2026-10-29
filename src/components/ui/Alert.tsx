@@ -3,10 +3,10 @@ import type { ReactNode } from "react";
 type AlertTone = "info" | "warning" | "error" | "success";
 
 const TONE_CLASSES: Record<AlertTone, string> = {
-  info: "border-zinc-800 bg-zinc-900 text-zinc-400",
-  warning: "border-amber-500/40 bg-amber-500/10 text-amber-200",
-  error: "border-rose-500/40 bg-rose-500/10 text-rose-200",
-  success: "border-emerald-500/40 bg-emerald-500/10 text-emerald-200",
+  info: "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)]",
+  warning: "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]",
+  error: "border-[var(--danger)]/40 bg-[var(--danger)]/10 text-[var(--danger)]",
+  success: "border-[var(--brand)]/40 bg-[var(--brand)]/10 text-[var(--brand)]",
 };
 
 interface AlertProps {

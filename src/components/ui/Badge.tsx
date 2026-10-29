@@ -3,12 +3,12 @@ import type { ReactNode } from "react";
 type BadgeTone = "live" | "finished" | "scheduled" | "neutral" | "success" | "warning";
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  live: "border-emerald-500/30 bg-emerald-500/15 text-emerald-300",
-  finished: "border-zinc-700 bg-zinc-800/80 text-zinc-300",
-  scheduled: "border-zinc-800 bg-zinc-900 text-zinc-500",
-  neutral: "border-zinc-800 bg-zinc-900 text-zinc-400",
-  success: "border-emerald-500/40 bg-emerald-500/10 text-emerald-300",
-  warning: "border-amber-500/40 bg-amber-500/10 text-amber-200",
+  live: "border-[var(--danger)]/30 bg-[var(--danger)]/15 text-[var(--danger)]",
+  finished: "border-[var(--border)] bg-[var(--surface)] text-[var(--ink)]",
+  scheduled: "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)]",
+  neutral: "border-[var(--border)] bg-[var(--surface)] text-[var(--ink-soft)]",
+  success: "border-[var(--brand)]/40 bg-[var(--brand)]/10 text-[var(--brand)]",
+  warning: "border-[var(--accent)]/40 bg-[var(--accent)]/10 text-[var(--accent)]",
 };
 
 interface BadgeProps {
@@ -22,7 +22,7 @@ export function Badge({ tone = "neutral", children, className = "" }: BadgeProps
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide ${TONE_CLASSES[tone]} ${className}`}
     >
-      {tone === "live" && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400" />}
+      {tone === "live" && <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-[var(--danger)]" />}
       {children}
     </span>
   );

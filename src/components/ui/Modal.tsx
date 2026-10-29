@@ -14,11 +14,11 @@ export function Modal({ title, children, onClose }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="anim-sheet-in w-full max-w-sm rounded-xl border border-zinc-800 bg-zinc-950 p-4 shadow-2xl"
+        className="anim-sheet-in w-full max-w-sm rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4 shadow-2xl"
       >
         <div className="mb-3 flex items-center justify-between gap-3">
-          <h2 className="text-sm font-semibold text-zinc-100">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 text-zinc-500 hover:bg-zinc-900 hover:text-zinc-200" aria-label="Fechar">
+          <h2 className="text-sm font-semibold text-[var(--ink)]">{title}</h2>
+          <button type="button" onClick={onClose} className="rounded-lg p-2 text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-[var(--ink)]" aria-label="Fechar">
             <X size={16} />
           </button>
         </div>
