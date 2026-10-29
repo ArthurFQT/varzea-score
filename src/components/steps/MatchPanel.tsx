@@ -10,6 +10,7 @@ import { StatsScreen } from "../match/StatsScreen";
 import { TournamentScreen } from "../match/TournamentScreen";
 import { PublicResultsLink } from "../results/PublicResultsLink";
 import { Alert } from "../ui/Alert";
+import { ScreenHeadline } from "../ui/ScreenHeadline";
 import { Tabs, type TabItem } from "../ui/Tabs";
 
 interface MatchPanelProps {
@@ -31,18 +32,12 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
 
   return (
     <div className="anim-fade-up space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand)]">
-            {initialTab === "tournament" ? "Dia de decisão" : "Central da rodada"}
-          </p>
-          <h2 className="mt-1 font-[var(--font-display)] text-3xl font-semibold tracking-tight">
-            {initialTab === "tournament" ? "Torneio dos Peladeiros" : "Jogo"}
-          </h2>
-          <p className="mt-1 text-sm text-[var(--ink-soft)]">{m.playableTeams.length} times disponíveis</p>
-        </div>
-        {drawEventId && <PublicResultsLink drawEventId={drawEventId} />}
-      </div>
+      <ScreenHeadline
+        eyebrow={initialTab === "tournament" ? "Dia de decisão" : "Central da rodada"}
+        title={initialTab === "tournament" ? "Torneio" : "Jogo"}
+        action={drawEventId && <PublicResultsLink drawEventId={drawEventId} />}
+      />
+      <p className="-mt-2 text-sm text-[var(--ink-soft)]">{m.playableTeams.length} times disponíveis</p>
       {m.isLoading && <Alert>Carregando partida e histórico...</Alert>}
       {m.message && <Alert>{m.message}</Alert>}
 
