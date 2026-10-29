@@ -50,7 +50,7 @@ export function PasteStep({
           placeholder="Cole a lista completa aqui..."
           className="h-56 w-full resize-none rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 font-[var(--font-mono)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
         />
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="chalk-divider flex flex-wrap items-center justify-between gap-2 pt-3">
           <button
             type="button"
             onClick={() => onChange(EXAMPLE_LIST)}
