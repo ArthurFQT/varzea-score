@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import type { AppScreen } from "../components/layout/AppShell";
-import type { ParsedEntry, PlayerDatabase, RatedPlayer, Stars, Step, Team } from "../types/player";
+import type { ParsedEntry, PlayerDatabase, RatedPlayer, SignupRow, SignupWindow, Stars, Step, Team } from "../types/player";
 import { assignGoalkeepers, balanceOutfieldPlayers } from "../utils/balanceTeams";
 import { loadCurrentDraw, saveDraw as persistDraw, replaceDrawTeams } from "../utils/drawApi";
 import { loadCurrentMatch } from "../utils/matchApi";
 import { normalize } from "../utils/normalize";
 import { makeManualEntry, parseWhatsappList } from "../utils/parseWhatsappList";
+import * as signupApi from "../utils/signupApi";
 
 type ConfirmFn = (options: { title: string; message: string; confirmLabel?: string }) => Promise<boolean>;
 type PromptFn = (options: { title: string; label: string; placeholder?: string }) => Promise<string | null>;
@@ -29,6 +30,31 @@ function nameTeams(teams: Team[]): Team[] {
   return teams.map((team, index) => ({ ...team, name: team.name || `Time ${index + 1}` }));
 }
 
+function signupRowToEntry(row: SignupRow): ParsedEntry {
+  return {
+    id: row.signupId,
+    name: row.linkedPlayerName || row.userName,
+    isPago: false,
+    hasCheck: true,
+    include: true,
+    raw: "",
+    signupId: row.signupId,
+    linkedPlayerKey: row.linkedPlayerKey,
+  };
+}
+
+/** Troca as entradas vindas de signup por uma lista nova, preservando o que veio do paste/manual. */
+function mergeSignupEntries(current: ParsedEntry[], signupEntries: ParsedEntry[]): ParsedEntry[] {
+  return [...current.filter((entry) => !entry.signupId), ...signupEntries];
+}
+
+/** Evita duplicar quem já está na lista (por nome normalizado) ao colar um texto novo por cima. */
+function appendWithoutDuplicates(current: ParsedEntry[], incoming: ParsedEntry[]): ParsedEntry[] {
+  const existingNames = new Set(current.map((entry) => normalize(entry.name)));
+  const newOnes = incoming.filter((entry) => !existingNames.has(normalize(entry.name)));
+  return [...current, ...newOnes];
+}
+
 export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDrawFlowOptions) {
   const [step, setStep] = useState<Step>("paste");
   const [rawText, setRawText] = useState("");
@@ -42,6 +68,8 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
   const [goalkeeperLeftover, setGoalkeeperLeftover] = useState<RatedPlayer[]>([]);
   const [saveStatus, setSaveStatus] = useState("");
   const [drawLoadStatus, setDrawLoadStatus] = useState("Buscando ultimo sorteio salvo...");
+  const [signupWindow, setSignupWindow] = useState<SignupWindow | null>(null);
+  const [signupStatus, setSignupStatus] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -81,6 +109,74 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  async function refreshSignups() {
+    try {
+      const window = await signupApi.getOpenWindow();
+      setSignupWindow(window);
+
+      if (!window) {
+        setPlayers((prev) => mergeSignupEntries(prev, []));
+        setGoalkeepers((prev) => mergeSignupEntries(prev, []));
+        return;
+      }
+
+      const rows = await signupApi.listSignups(window.id);
+      const entries = rows.map(signupRowToEntry);
+      const goalkeeperRowIds = new Set(rows.filter((row) => row.wantsGoalkeeper).map((row) => row.signupId));
+
+      setPlayers((prev) => mergeSignupEntries(prev, entries.filter((entry) => !goalkeeperRowIds.has(entry.signupId!))));
+      setGoalkeepers((prev) => mergeSignupEntries(prev, entries.filter((entry) => goalkeeperRowIds.has(entry.signupId!))));
+    } catch (error) {
+      console.error("Nao foi possivel carregar as auto-confirmacoes", error);
+      setSignupStatus("Nao foi possivel carregar as auto-confirmacoes.");
+    }
+  }
+
+  useEffect(() => {
+    void refreshSignups();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function handleOpenSignupWindow(title: string) {
+    try {
+      await signupApi.openWindow(title);
+      await refreshSignups();
+      setSignupStatus("Lista aberta para auto-confirmacao.");
+    } catch (error) {
+      console.error("Nao foi possivel abrir a lista", error);
+      setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel abrir a lista.");
+    }
+  }
+
+  async function handleCloseSignupWindow() {
+    try {
+      await signupApi.closeWindow();
+      setSignupWindow(null);
+      setSignupStatus("Lista fechada.");
+    } catch (error) {
+      console.error("Nao foi possivel fechar a lista", error);
+      setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel fechar a lista.");
+    }
+  }
+
+  async function handleLinkSignupToPlayer(signupId: string, playerKey: string | null) {
+    const applyLink = (list: ParsedEntry[]) =>
+      list.map((entry) =>
+        entry.signupId === signupId
+          ? { ...entry, linkedPlayerKey: playerKey, name: playerKey ? db[playerKey]?.name || entry.name : entry.name }
+          : entry
+      );
+
+    try {
+      await signupApi.linkSignupToPlayer(signupId, playerKey);
+      setPlayers(applyLink);
+      setGoalkeepers(applyLink);
+    } catch (error) {
+      console.error("Nao foi possivel vincular o jogador", error);
+      setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel vincular o jogador.");
+    }
+  }
 
   function toRatedPlayer(entry: ParsedEntry): RatedPlayer {
     const key = normalize(entry.name);
@@ -122,8 +218,9 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
 
   function handleParse() {
     const { players: parsedPlayers, goalkeepers: parsedGoalkeepers } = parseWhatsappList(rawText);
-    setPlayers(parsedPlayers);
-    setGoalkeepers(parsedGoalkeepers);
+    setPlayers((prev) => appendWithoutDuplicates(prev, parsedPlayers));
+    setGoalkeepers((prev) => appendWithoutDuplicates(prev, parsedGoalkeepers));
+    setRawText("");
     setStep("review");
   }
 
@@ -358,11 +455,17 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     goalkeeperLeftover,
     saveStatus,
     drawLoadStatus,
+    signupWindow,
+    signupStatus,
     ratedOutfield,
     ratedGoalkeepers,
     roster,
     openPrepareScreen,
     handleParse,
+    handleOpenSignupWindow,
+    handleCloseSignupWindow,
+    handleLinkSignupToPlayer,
+    refreshSignups,
     handleConfirmRatings,
     handleGenerateTeams,
     handleMovePlayer,
