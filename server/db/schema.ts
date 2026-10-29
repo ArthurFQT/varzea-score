@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/pg-core";
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
 export const userRole = pgEnum("user_role", ["admin", "player"]);
+export const signupWindowStatus = pgEnum("signup_window_status", ["open", "closed"]);
 
 export const users = pgTable(
   "users",
@@ -117,3 +118,33 @@ export const goals = pgTable("goals", {
   minute: integer("minute"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const signupWindows = pgTable("signup_windows", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title", { length: 160 }).notNull(),
+  status: signupWindowStatus("status").notNull().default("open"),
+  drawEventId: uuid("draw_event_id").references(() => drawEvents.id, { onDelete: "set null" }),
+  createdByUserId: uuid("created_by_user_id")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  closedAt: timestamp("closed_at", { withTimezone: true }),
+});
+
+export const signups = pgTable(
+  "signups",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    signupWindowId: uuid("signup_window_id")
+      .notNull()
+      .references(() => signupWindows.id, { onDelete: "cascade" }),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    playerKey: varchar("player_key", { length: 160 }).references(() => players.key, { onDelete: "set null" }),
+    wantsGoalkeeper: boolean("wants_goalkeeper").notNull().default(false),
+    confirmedAt: timestamp("confirmed_at", { withTimezone: true }).defaultNow().notNull(),
+    withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
+  },
+  (table) => [uniqueIndex("signups_window_user_unique").on(table.signupWindowId, table.userId)]
+);
