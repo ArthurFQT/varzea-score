@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAdmin } from "../auth/authMiddleware.js";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { addExtraTime, addGoal, createMatch, finishMatch, getCurrentMatch, listMatchesForDraw, removeGoal, startMatch } from "./matchRepository.js";
 import { addGoalSchema, createMatchSchema, currentMatchSchema, extraTimeSchema, finishMatchSchema } from "./matchSchemas.js";
@@ -23,7 +24,7 @@ matchRoutes.get("/", async (request, response, next) => {
   }
 });
 
-matchRoutes.post("/", async (request, response, next) => {
+matchRoutes.post("/", requireAdmin, async (request, response, next) => {
   try {
     response.status(201).json(await createMatch(createMatchSchema.parse(request.body)));
   } catch (error) {
@@ -31,7 +32,7 @@ matchRoutes.post("/", async (request, response, next) => {
   }
 });
 
-matchRoutes.post("/:matchId/start", async (request, response, next) => {
+matchRoutes.post("/:matchId/start", requireAdmin, async (request, response, next) => {
   try {
     const { matchId } = uuidParams("matchId").parse(request.params);
     response.json(await startMatch(matchId));
@@ -40,7 +41,7 @@ matchRoutes.post("/:matchId/start", async (request, response, next) => {
   }
 });
 
-matchRoutes.post("/:matchId/finish", async (request, response, next) => {
+matchRoutes.post("/:matchId/finish", requireAdmin, async (request, response, next) => {
   try {
     const { matchId } = uuidParams("matchId").parse(request.params);
     response.json(await finishMatch(matchId, finishMatchSchema.parse(request.body ?? {})));
@@ -49,7 +50,7 @@ matchRoutes.post("/:matchId/finish", async (request, response, next) => {
   }
 });
 
-matchRoutes.post("/:matchId/extra-time", async (request, response, next) => {
+matchRoutes.post("/:matchId/extra-time", requireAdmin, async (request, response, next) => {
   try {
     const { matchId } = uuidParams("matchId").parse(request.params);
     const { minutes } = extraTimeSchema.parse(request.body);
@@ -59,7 +60,7 @@ matchRoutes.post("/:matchId/extra-time", async (request, response, next) => {
   }
 });
 
-matchRoutes.post("/:matchId/goals", async (request, response, next) => {
+matchRoutes.post("/:matchId/goals", requireAdmin, async (request, response, next) => {
   try {
     const { matchId } = uuidParams("matchId").parse(request.params);
     response.status(201).json(await addGoal(matchId, addGoalSchema.parse(request.body)));
@@ -68,7 +69,7 @@ matchRoutes.post("/:matchId/goals", async (request, response, next) => {
   }
 });
 
-matchRoutes.delete("/:matchId/goals/:goalId", async (request, response, next) => {
+matchRoutes.delete("/:matchId/goals/:goalId", requireAdmin, async (request, response, next) => {
   try {
     const { matchId, goalId } = uuidParams("matchId", "goalId").parse(request.params);
     response.json(await removeGoal(matchId, goalId));

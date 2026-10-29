@@ -1,6 +1,7 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import path from "node:path";
+import { requireAdmin } from "./features/auth/authMiddleware.js";
 import { authRoutes } from "./features/auth/authRoutes.js";
 import { drawRoutes } from "./features/draws/drawRoutes.js";
 import { matchRoutes } from "./features/matches/matchRoutes.js";
@@ -19,10 +20,10 @@ export function createApp(options: { serveFrontend?: boolean } = {}) {
   });
 
   app.use("/api/auth", authRoutes);
-  app.use("/api/players", playerRoutes);
+  app.use("/api/players", requireAdmin, playerRoutes);
   app.use("/api/draws", drawRoutes);
   app.use("/api/matches", matchRoutes);
-  app.use("/api/stats", statsRoutes);
+  app.use("/api/stats", requireAdmin, statsRoutes);
 
   const serveFrontend = options.serveFrontend ?? process.env.NODE_ENV === "production";
   if (serveFrontend) {

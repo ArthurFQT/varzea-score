@@ -1,4 +1,5 @@
-import { CircleDot, Database } from "lucide-react";
+import { CircleDot, Database, LogOut } from "lucide-react";
+import { useAuth } from "../../hooks/useAuth";
 import { Button } from "../ui/Button";
 
 interface AppHeaderProps {
@@ -7,6 +8,8 @@ interface AppHeaderProps {
 }
 
 export function AppHeader({ showDbPanel, onToggleDatabase }: AppHeaderProps) {
+  const { user, logout } = useAuth();
+
   return (
     <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-3 sm:mb-5 sm:p-5">
       <div className="flex min-w-0 items-center gap-3">
@@ -21,17 +24,26 @@ export function AppHeader({ showDbPanel, onToggleDatabase }: AppHeaderProps) {
           <p className="mt-0.5 hidden text-sm text-zinc-500 sm:block">Escalação, rodada e resenha no mesmo lugar.</p>
         </div>
       </div>
-      <Button
-        variant="secondary"
-        size="sm"
-        icon={<Database size={16} aria-hidden="true" />}
-        onClick={onToggleDatabase}
-        aria-label={showDbPanel ? "Fechar banco de jogadores" : "Abrir banco de jogadores"}
-        title="Banco de jogadores"
-        className="shrink-0"
-      >
-        <span className="hidden sm:inline">Banco de jogadores</span>
-      </Button>
+      <div className="flex shrink-0 items-center gap-2">
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Database size={16} aria-hidden="true" />}
+          onClick={onToggleDatabase}
+          aria-label={showDbPanel ? "Fechar banco de jogadores" : "Abrir banco de jogadores"}
+          title="Banco de jogadores"
+        >
+          <span className="hidden sm:inline">Banco de jogadores</span>
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          icon={<LogOut size={16} aria-hidden="true" />}
+          onClick={() => logout()}
+          aria-label="Sair"
+          title={user ? `Sair (${user.name})` : "Sair"}
+        />
+      </div>
     </header>
   );
 }
