@@ -86,6 +86,8 @@ export function GoalEntryWizard({
         )}
       </div>
 
+      <div className="chalk-divider mb-3" />
+
       {goalFlow.step === "team" && (
         <div className="grid grid-cols-2 gap-2">
           {[homeTeam, awayTeam].filter((team): team is Team => Boolean(team)).map((team) => (
