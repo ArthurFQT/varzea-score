@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import jwt from "jsonwebtoken";
 import { requireJwtSecret } from "../../config/env.js";
+import { findUserById } from "./authRepository.js";
 import type { PublicUser, UserRole } from "./authSchemas.js";
 
 export const SESSION_COOKIE = "vz_session";
@@ -51,17 +52,25 @@ export function requireAuth(request: Request, _response: Response, next: NextFun
 }
 
 export function requireAdmin(request: Request, response: Response, next: NextFunction) {
-  requireAuth(request, response, (error?: unknown) => {
+  requireAuth(request, response, async (error?: unknown) => {
     if (error) {
       next(error);
       return;
     }
 
-    if (request.user?.role !== "admin") {
-      next(Object.assign(new Error("Admin access required"), { statusCode: 403 }));
-      return;
-    }
+    try {
+      // Re-check against the DB rather than trusting the role baked into the (up to 30-day-old) JWT,
+      // so a demoted admin loses access immediately instead of on their next login.
+      const currentUser = request.user && (await findUserById(request.user.id));
+      if (!currentUser || currentUser.role !== "admin") {
+        next(Object.assign(new Error("Admin access required"), { statusCode: 403 }));
+        return;
+      }
 
-    next();
+      request.user!.role = currentUser.role;
+      next();
+    } catch (lookupError) {
+      next(lookupError);
+    }
   });
 }
