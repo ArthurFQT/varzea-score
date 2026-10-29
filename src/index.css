@@ -120,6 +120,27 @@ textarea:focus-visible {
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/*
+ * Linguagem "Súmula de Giz" (relayout 2): formas de bandeirola/carimbo
+ * reaproveitadas em telas de "momento" (placar, campeão, pódio) e um
+ * divisor tracejado para separar seções em telas de "utilidade".
+ */
+.shape-pennant {
+  --pennant-notch: 28px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--pennant-notch)), calc(100% - var(--pennant-notch)) 100%, 0 100%);
+}
+
+.chalk-divider {
+  border-top: 1px dashed var(--border);
+}
+
+.stamp {
+  display: inline-flex;
+  transform: rotate(-3deg);
+  border-width: 1.5px;
+  letter-spacing: 0.08em;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   button {
     transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
