@@ -18,7 +18,7 @@ export function DayStandingsTable({ standings, teams }: DayStandingsTableProps) 
       <SectionHeader icon={ListOrdered} title="Classificação do dia" />
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[460px] text-left text-xs">
-          <thead className="text-zinc-500">
+          <thead className="text-[var(--ink-soft)]">
             <tr>
               <th className="pb-2">#</th><th className="pb-2">Time</th><th className="pb-2 text-center">J</th>
               <th className="pb-2 text-center">V</th><th className="pb-2 text-center">E</th><th className="pb-2 text-center">D</th>
@@ -30,25 +30,25 @@ export function DayStandingsTable({ standings, teams }: DayStandingsTableProps) 
               const teamIndex = teams.findIndex((team) => team.id === standing.team.id);
               const color = teamColorForIndex(teamIndex < 0 ? index : teamIndex);
               return (
-                <tr key={standing.team.id} className={`border-t border-zinc-800 ${index === 0 ? "bg-emerald-500/5" : ""}`}>
+                <tr key={standing.team.id} className={`border-t border-[var(--border)] ${index === 0 ? "bg-[var(--brand)]/5" : ""}`}>
                   <td className="py-2">
                     <span className="inline-flex items-center gap-1.5">
                       <span className={`size-1.5 rounded-full bg-current ${color.text}`} aria-hidden="true" />
-                      <span className="font-bold text-zinc-300">{index + 1}º</span>
+                      <span className="font-bold text-[var(--ink)]">{index + 1}º</span>
                     </span>
                   </td>
                   <td className={`max-w-28 truncate py-2 font-bold ${color.text}`}>{standing.team.name}</td>
                   <td className="py-2 text-center">{standing.matchesPlayed}</td><td className="py-2 text-center">{standing.wins}</td>
                   <td className="py-2 text-center">{standing.draws}</td><td className="py-2 text-center">{standing.losses}</td>
                   <td className="py-2 text-center">{standing.goalsFor}</td><td className="py-2 text-center">{standing.goalsAgainst}</td>
-                  <td className="py-2 text-center font-bold text-zinc-200">{standing.goalDifference}</td>
+                  <td className="py-2 text-center font-bold text-[var(--ink)]">{standing.goalDifference}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[10px] text-zinc-500">1º lugar é o campeão do dia · Desempate: saldo de gols, depois gols marcados.</p>
+      <p className="mt-2 text-[10px] text-[var(--ink-soft)]">1º lugar é o campeão do dia · Desempate: saldo de gols, depois gols marcados.</p>
     </Card>
   );
 }

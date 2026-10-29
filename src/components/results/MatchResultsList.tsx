@@ -21,7 +21,7 @@ export function MatchResultsList({ matches, teams, onShare }: MatchResultsListPr
           const home = teams.find((team) => team.id === match.homeTeamId);
           const away = teams.find((team) => team.id === match.awayTeamId);
           return (
-            <div key={match.id} className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-3 text-sm">
+            <div key={match.id} className="flex items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-3 text-sm">
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-medium">
@@ -37,7 +37,7 @@ export function MatchResultsList({ matches, teams, onShare }: MatchResultsListPr
                   type="button"
                   onClick={() => onShare(match)}
                   aria-label="Compartilhar placar desta partida"
-                  className="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-emerald-500/10 hover:text-emerald-400"
+                  className="grid size-9 shrink-0 place-items-center rounded-lg text-[var(--ink-soft)] transition-colors hover:bg-[var(--brand)]/10 hover:text-[var(--brand)]"
                 >
                   <Share2 size={16} />
                 </button>

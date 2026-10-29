@@ -30,9 +30,9 @@ export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
   return (
     <div className="anim-fade-up space-y-4">
       <div>
-        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">Resultados</p>
-        <h2 className="mt-1 text-2xl font-black tracking-tight">{drawTitle}</h2>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand)]">Resultados</p>
+        <h2 className="mt-1 font-[var(--font-display)] text-3xl font-semibold tracking-tight">{drawTitle}</h2>
+        <p className="mt-1 text-sm text-[var(--ink-soft)]">
           {date ? `${date} · ` : ""}
           {draw.teams.length} times · {matches.length} partida{matches.length === 1 ? "" : "s"}
         </p>

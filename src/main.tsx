@@ -48,7 +48,7 @@ async function bootstrap() {
 
   root.render(
     <StrictMode>
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 text-sm text-zinc-500">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)] text-sm text-[var(--ink-soft)]">
         Carregando...
       </div>
     </StrictMode>,

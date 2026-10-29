@@ -32,9 +32,9 @@ export default function ResultsLandingApp() {
     <PublicShell>
       <div className="anim-fade-up space-y-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">Resultados</p>
-          <h2 className="mt-1 text-2xl font-black tracking-tight">Acompanhe as peladas</h2>
-          <p className="mt-1 text-sm text-zinc-500">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand)]">Resultados</p>
+          <h2 className="mt-1 font-[var(--font-display)] text-3xl font-semibold tracking-tight">Acompanhe as peladas</h2>
+          <p className="mt-1 text-sm text-[var(--ink-soft)]">
             Campeão do dia, artilharia e o placar de cada pelada. Escolha uma data abaixo para ver os resultados.
           </p>
         </div>
