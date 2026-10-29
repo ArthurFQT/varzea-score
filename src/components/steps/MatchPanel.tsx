@@ -10,7 +10,7 @@ import { StatsScreen } from "../match/StatsScreen";
 import { TournamentScreen } from "../match/TournamentScreen";
 import { PublicResultsLink } from "../results/PublicResultsLink";
 import { Alert } from "../ui/Alert";
-import type { TabItem } from "../ui/Tabs";
+import { Tabs, type TabItem } from "../ui/Tabs";
 
 interface MatchPanelProps {
   drawEventId: string | null;
@@ -46,26 +46,7 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       {m.isLoading && <Alert>Carregando partida e histórico...</Alert>}
       {m.message && <Alert>{m.message}</Alert>}
 
-      {initialTab !== "tournament" && (
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 sm:grid-cols-4">
-          {MATCH_TABS.map(({ key, label, icon: Icon }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => m.changeTab(key)}
-              aria-current={m.tab === key ? "page" : undefined}
-              className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold transition-colors sm:text-sm ${
-                m.tab === key
-                  ? "bg-[var(--brand)] text-[var(--brand-ink)] shadow-sm shadow-black/20"
-                  : "text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
-              }`}
-            >
-              {Icon && <Icon size={16} aria-hidden="true" />}
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
-      )}
+      {initialTab !== "tournament" && <Tabs items={MATCH_TABS} value={m.tab} onChange={m.changeTab} />}
 
       {initialTab === "tournament" && m.tab === "tournament" && (
         <TournamentScreen
