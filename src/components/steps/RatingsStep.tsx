@@ -37,9 +37,9 @@ export function RatingsStep({ roster, pendingStars, onPendingStarsChange, saveSt
           <p className="mb-3 mt-2 text-xs text-[var(--ink-soft)]">
             Dê uma nota de 1 a 5 estrelas para cada um. Isso fica salvo para as próximas peladas.
           </p>
-          <div className="anim-stagger space-y-2">
+          <div className="anim-stagger divide-y divide-dashed divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface)]">
             {unrated.map((p) => (
-              <div key={p.id} className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2.5">
+              <div key={p.id} className="flex items-center justify-between gap-3 px-3 py-2.5">
                 <span className="text-sm">{p.name}</span>
                 <StarPicker value={pendingStars[p.key]} onChange={(n) => onPendingStarsChange(p.key, n)} />
               </div>
