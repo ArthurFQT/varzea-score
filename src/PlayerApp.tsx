@@ -1,11 +1,79 @@
-import { LogOut } from "lucide-react";
-import { useAuth } from "./hooks/useAuth";
+import { CheckCircle2, LogOut } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Alert } from "./components/ui/Alert";
 import { Button } from "./components/ui/Button";
 import { Card } from "./components/ui/Card";
+import { Checkbox } from "./components/ui/Checkbox";
 import { Logo } from "./components/ui/Logo";
+import { useAuth } from "./hooks/useAuth";
+import * as signupApi from "./utils/signupApi";
+import type { SignupWindow } from "./types/player";
 
 export default function PlayerApp() {
   const { user, logout } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [signupWindow, setSignupWindow] = useState<SignupWindow | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [wantsGoalkeeper, setWantsGoalkeeper] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function load() {
+    setLoading(true);
+    setError(null);
+    try {
+      const openWindow = await signupApi.getOpenWindow();
+      setSignupWindow(openWindow);
+
+      if (openWindow) {
+        const mine = await signupApi.getMySignup(openWindow.id);
+        setConfirmed(Boolean(mine && !mine.withdrawnAt));
+        setWantsGoalkeeper(mine?.wantsGoalkeeper ?? false);
+      } else {
+        setConfirmed(false);
+        setWantsGoalkeeper(false);
+      }
+    } catch {
+      setError("Não foi possível carregar a lista. Tente de novo em instantes.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- loads the open signup window and this player's status on mount
+    void load();
+  }, []);
+
+  async function handleConfirm(nextWantsGoalkeeper: boolean) {
+    if (!signupWindow) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await signupApi.confirmSignup(signupWindow.id, nextWantsGoalkeeper);
+      setConfirmed(true);
+      setWantsGoalkeeper(nextWantsGoalkeeper);
+    } catch {
+      setError("A lista pode ter fechado. Atualizando...");
+      await load();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleWithdraw() {
+    if (!signupWindow) return;
+    setSaving(true);
+    setError(null);
+    try {
+      await signupApi.withdrawSignup(signupWindow.id);
+      setConfirmed(false);
+    } catch {
+      setError("Não foi possível desfazer a confirmação. Tente de novo.");
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-zinc-950 text-zinc-100">
@@ -26,9 +94,50 @@ export default function PlayerApp() {
           </Button>
         </header>
 
-        <Card className="text-center text-sm text-zinc-400">
-          Em breve você vai poder confirmar sua presença na próxima pelada por aqui.
-        </Card>
+        {loading && <Card className="text-center text-sm text-zinc-500">Carregando...</Card>}
+
+        {!loading && !signupWindow && (
+          <Card className="text-center text-sm text-zinc-400">
+            Nenhuma lista aberta no momento. Volte quando o organizador abrir a próxima pelada.
+          </Card>
+        )}
+
+        {!loading && signupWindow && (
+          <Card className="flex flex-col gap-4">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-zinc-500">Pelada</p>
+              <p className="text-lg font-bold">{signupWindow.title}</p>
+            </div>
+
+            {confirmed && (
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+                <CheckCircle2 size={18} aria-hidden="true" />
+                Presença confirmada
+              </div>
+            )}
+
+            <Checkbox
+              checked={wantsGoalkeeper}
+              onChange={(checked) => {
+                setWantsGoalkeeper(checked);
+                if (confirmed) void handleConfirm(checked);
+              }}
+              label="Quero jogar de goleiro"
+            />
+
+            {error && <Alert tone="error">{error}</Alert>}
+
+            {confirmed ? (
+              <Button variant="danger" disabled={saving} onClick={handleWithdraw}>
+                {saving ? "Aguarde..." : "Desistir da pelada"}
+              </Button>
+            ) : (
+              <Button disabled={saving} onClick={() => handleConfirm(wantsGoalkeeper)}>
+                {saving ? "Aguarde..." : "Confirmar presença"}
+              </Button>
+            )}
+          </Card>
+        )}
       </div>
     </div>
   );
