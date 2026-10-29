@@ -81,6 +81,8 @@ export default function App() {
           onAddGoalkeeper={drawFlow.addManualGoalkeeper}
           onBack={() => drawFlow.setStep("paste")}
           onNext={() => drawFlow.setStep("ratings")}
+          playerDatabase={db}
+          onLinkPlayer={drawFlow.handleLinkSignupToPlayer}
         />
       )}
 

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Plus, Shield, Users } from "lucide-react";
-import type { ParsedEntry } from "../../types/player";
+import type { ParsedEntry, PlayerDatabase } from "../../types/player";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
 import { SectionHeader } from "../ui/SectionHeader";
@@ -14,6 +14,8 @@ interface ReviewStepProps {
   onAddGoalkeeper: () => void;
   onBack: () => void;
   onNext: () => void;
+  playerDatabase?: PlayerDatabase;
+  onLinkPlayer?: (signupId: string, playerKey: string | null) => void;
 }
 
 function toggleInclude(list: ParsedEntry[], id: string): ParsedEntry[] {
@@ -37,6 +39,8 @@ export function ReviewStep({
   onAddGoalkeeper,
   onBack,
   onNext,
+  playerDatabase,
+  onLinkPlayer,
 }: ReviewStepProps) {
   const includedCount = players.filter((p) => p.include).length;
 
@@ -64,6 +68,8 @@ export function ReviewStep({
               onToggleInclude={(id) => onPlayersChange(toggleInclude(players, id))}
               onRename={(id, name) => onPlayersChange(renameEntry(players, id, name))}
               onRemove={(id) => onPlayersChange(removeEntry(players, id))}
+              playerDatabase={playerDatabase}
+              onLinkPlayer={onLinkPlayer}
             />
           ))}
         </div>
@@ -90,6 +96,8 @@ export function ReviewStep({
                 onToggleInclude={(id) => onGoalkeepersChange(toggleInclude(goalkeepers, id))}
                 onRename={(id, name) => onGoalkeepersChange(renameEntry(goalkeepers, id, name))}
                 onRemove={(id) => onGoalkeepersChange(removeEntry(goalkeepers, id))}
+                playerDatabase={playerDatabase}
+                onLinkPlayer={onLinkPlayer}
               />
             ))}
           </div>
