@@ -1,0 +1,99 @@
+import { Router } from "express";
+import { uuidParams } from "../../http/paramSchemas.js";
+import { loginSchema, registerSchema, updateRoleSchema } from "./authSchemas.js";
+import { createUser, findUserByEmail, findUserById, listUsers, updateUserRole, verifyPassword } from "./authRepository.js";
+import {
+  SESSION_COOKIE,
+  clearSessionCookie,
+  requireAdmin,
+  setSessionCookie,
+  signSession,
+  verifySession,
+} from "./authMiddleware.js";
+
+export const authRoutes = Router();
+
+authRoutes.post("/register", async (request, response, next) => {
+  try {
+    const input = registerSchema.parse(request.body);
+
+    const existing = await findUserByEmail(input.email);
+    if (existing) {
+      response.status(409).json({ error: "E-mail already registered" });
+      return;
+    }
+
+    const user = await createUser(input);
+    setSessionCookie(response, signSession(user));
+    response.status(201).json(user);
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRoutes.post("/login", async (request, response, next) => {
+  try {
+    const input = loginSchema.parse(request.body);
+    const userRow = await findUserByEmail(input.email);
+
+    if (!userRow || !(await verifyPassword(userRow, input.password))) {
+      response.status(401).json({ error: "Invalid credentials" });
+      return;
+    }
+
+    const user = { id: userRow.id, email: userRow.email, name: userRow.name, role: userRow.role };
+    setSessionCookie(response, signSession(user));
+    response.json(user);
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRoutes.post("/logout", (_request, response) => {
+  clearSessionCookie(response);
+  response.status(204).end();
+});
+
+authRoutes.get("/me", async (request, response, next) => {
+  try {
+    const token = request.cookies?.[SESSION_COOKIE];
+    if (!token) {
+      response.json({ user: null });
+      return;
+    }
+
+    const session = verifySession(token);
+    if (!session) {
+      response.json({ user: null });
+      return;
+    }
+
+    const userRow = await findUserById(session.sub);
+    if (!userRow) {
+      response.json({ user: null });
+      return;
+    }
+
+    response.json({ user: { id: userRow.id, email: userRow.email, name: userRow.name, role: userRow.role } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRoutes.get("/users", requireAdmin, async (_request, response, next) => {
+  try {
+    response.json(await listUsers());
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRoutes.patch("/users/:id/role", requireAdmin, async (request, response, next) => {
+  try {
+    const { id } = uuidParams("id").parse(request.params);
+    const { role } = updateRoleSchema.parse(request.body);
+    response.json(await updateUserRole(id, role));
+  } catch (error) {
+    next(error);
+  }
+});

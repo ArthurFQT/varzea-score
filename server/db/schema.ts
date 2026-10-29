@@ -1,6 +1,32 @@
 import { sql } from "drizzle-orm";
-import { boolean, check, integer, pgEnum, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  check,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  timestamp,
+  uniqueIndex,
+  uuid,
+  varchar,
+} from "drizzle-orm/pg-core";
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
+export const userRole = pgEnum("user_role", ["admin", "player"]);
+
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    email: varchar("email", { length: 255 }).notNull(),
+    passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+    name: varchar("name", { length: 160 }).notNull(),
+    role: userRole("role").notNull().default("player"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("users_email_unique").on(sql`lower(${table.email})`)]
+);
 
 export const players = pgTable(
   "players",
@@ -9,10 +35,14 @@ export const players = pgTable(
     name: varchar("name", { length: 160 }).notNull(),
     stars: integer("stars").notNull(),
     inPlayerDatabase: boolean("in_player_database").notNull().default(true),
+    userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [check("players_stars_between_1_and_5", sql`${table.stars} between 1 and 5`)]
+  (table) => [
+    check("players_stars_between_1_and_5", sql`${table.stars} between 1 and 5`),
+    uniqueIndex("players_user_id_unique").on(table.userId),
+  ]
 );
 
 export const drawEvents = pgTable("draw_events", {
