@@ -23,11 +23,7 @@ export function EntryRow({
   const isSignup = Boolean(entry.signupId);
 
   return (
-    <div
-      className={`flex flex-wrap items-center gap-2 rounded-lg px-3 py-2 border ${
-        entry.include ? "border-[var(--border)] bg-[var(--surface)]" : "border-[var(--border)] bg-[var(--bg)] opacity-50"
-      }`}
-    >
+    <div className={`flex flex-wrap items-center gap-2 px-3 py-2 ${entry.include ? "" : "opacity-50"}`}>
       <button onClick={() => onToggleInclude(entry.id)} className="shrink-0">
         <div className={`h-5 w-5 rounded flex items-center justify-center border ${entry.include ? `${accentClass} border-transparent` : "border-[var(--border)]"}`}>
           {entry.include && <Check size={13} className="text-[var(--brand-ink)]" />}

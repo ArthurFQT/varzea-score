@@ -59,7 +59,7 @@ export function ReviewStep({
         <p className="mb-3 mt-3 text-xs text-[var(--ink-soft)]">
           Desmarque quem não pagou ou não deve entrar no sorteio. Edite o nome se o texto veio bagunçado.
         </p>
-        <div className="anim-stagger max-h-96 space-y-1.5 overflow-y-auto pr-1">
+        <div className="anim-stagger max-h-96 divide-y divide-dashed divide-[var(--border)] overflow-y-auto rounded-lg border border-[var(--border)] bg-[var(--surface)] pr-1">
           {players.map((entry) => (
             <EntryRow
               key={entry.id}
@@ -87,7 +87,7 @@ export function ReviewStep({
               </button>
             }
           />
-          <div className="anim-stagger mt-3 space-y-1.5">
+          <div className="anim-stagger mt-3 divide-y divide-dashed divide-[var(--border)] rounded-lg border border-[var(--border)] bg-[var(--surface)]">
             {goalkeepers.map((entry) => (
               <EntryRow
                 key={entry.id}
