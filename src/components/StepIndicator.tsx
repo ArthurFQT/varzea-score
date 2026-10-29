@@ -19,13 +19,14 @@ export function StepIndicator({ current }: { current: Step }) {
         <Fragment key={step}>
           <div className="flex items-center gap-1.5">
             <div
-              className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition-colors duration-300 ${
+              className={`shape-pennant flex h-6 w-6 items-center justify-center font-[var(--font-display)] text-sm font-bold transition-colors duration-300 ${
                 i === currentIndex
-                  ? "border-[var(--brand)] bg-[var(--brand)] text-[var(--brand-ink)]"
+                  ? "bg-[var(--brand)] text-[var(--brand-ink)]"
                   : i < currentIndex
-                  ? "border-[var(--brand)]/60 bg-[var(--brand)]/15 text-[var(--brand)]"
-                  : "border-[var(--border)] text-[var(--ink-soft)]"
+                  ? "bg-[var(--brand)]/15 text-[var(--brand)]"
+                  : "bg-[var(--surface)] text-[var(--ink-soft)]"
               }`}
+              style={{ ["--pennant-notch" as string]: "5px" }}
             >
               {i < currentIndex ? <Check size={12} /> : i + 1}
             </div>
@@ -34,9 +35,10 @@ export function StepIndicator({ current }: { current: Step }) {
             </span>
           </div>
           {i < STEPS.length - 1 && (
-            <div className="h-px w-3 overflow-hidden bg-[var(--border)] sm:w-6">
+            <div className="relative h-0 w-3 sm:w-6">
+              <div className="chalk-divider absolute inset-x-0 top-0" />
               <div
-                className="h-full bg-[var(--brand)] transition-transform duration-500 ease-out"
+                className="absolute inset-x-0 top-0 border-t-2 border-[var(--brand)] transition-transform duration-500 ease-out"
                 style={{ transform: i < currentIndex ? "scaleX(1)" : "scaleX(0)", transformOrigin: "left" }}
               />
             </div>

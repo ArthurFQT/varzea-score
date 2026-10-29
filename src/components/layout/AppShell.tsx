@@ -2,7 +2,6 @@ import { ClipboardList, Radio, Trophy, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { Tabs, type TabItem } from "../ui/Tabs";
 import { AppHeader } from "./AppHeader";
-import { BottomTabBar } from "./BottomTabBar";
 
 export type AppScreen = "prepare" | "teams" | "match" | "tournament";
 
@@ -60,7 +59,7 @@ export function AppShell({
         <div className="pb-28 sm:pb-0">{children}</div>
       </div>
 
-      <BottomTabBar items={NAV_ITEMS} value={screen} onChange={handleTabChange} />
+      <Tabs items={NAV_ITEMS} value={screen} onChange={handleTabChange} variant="bottom-nav" />
     </div>
   );
 }

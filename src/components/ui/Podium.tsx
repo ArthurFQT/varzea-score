@@ -36,13 +36,16 @@ export function Podium({ icon, title, unit, entries, tone = "amber", emptyMessag
             {visible.map((entry, index) => (
               <li
                 key={entry.key}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2.5 ${
-                  index === 0 ? "border border-[var(--accent)]/30 bg-[var(--accent)]/10" : "border border-[var(--border)] bg-[var(--bg)]/60"
+                className={`flex items-center gap-3 px-3 py-2.5 ${
+                  index === 0
+                    ? "shape-pennant border border-[var(--accent)]/30 bg-[var(--accent)]/10"
+                    : "rounded-lg border border-[var(--border)] bg-[var(--bg)]/60"
                 }`}
+                style={index === 0 ? { ["--pennant-notch" as string]: "10px" } : undefined}
               >
                 <span
-                  className={`grid size-7 shrink-0 place-items-center rounded text-xs font-black ${
-                    index === 0 ? "bg-[var(--accent)] text-[var(--accent-ink)]" : "bg-[var(--surface)] text-[var(--ink-soft)]"
+                  className={`grid size-7 shrink-0 place-items-center text-xs font-black ${
+                    index === 0 ? "stamp rounded-md bg-[var(--accent)] text-[var(--accent-ink)]" : "rounded bg-[var(--surface)] text-[var(--ink-soft)]"
                   }`}
                 >
                   {index + 1}
