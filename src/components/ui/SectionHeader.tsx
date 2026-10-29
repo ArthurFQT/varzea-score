@@ -22,7 +22,7 @@ export function SectionHeader({ icon: Icon, title, subtitle, action, tone = "eme
   return (
     <div className={`flex items-center justify-between gap-3 ${className}`}>
       <div className="flex min-w-0 items-center gap-2.5">
-        <div className={`grid size-8 shrink-0 place-items-center rounded-lg border ${TONE_CLASSES[tone]}`}>
+        <div className={`shape-pennant grid size-8 shrink-0 place-items-center border ${TONE_CLASSES[tone]}`} style={{ ["--pennant-notch" as string]: "6px" }}>
           <Icon size={16} aria-hidden="true" />
         </div>
         <div className="min-w-0">

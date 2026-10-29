@@ -137,7 +137,6 @@ textarea:focus-visible {
 .stamp {
   display: inline-flex;
   transform: rotate(-3deg);
-  border-width: 1.5px;
   letter-spacing: 0.08em;
 }
 
