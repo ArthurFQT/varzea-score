@@ -1,4 +1,4 @@
-import { Database, LogOut } from "lucide-react";
+import { Database, LogOut, Users } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
 import { Button } from "../ui/Button";
 import { Logo } from "../ui/Logo";
@@ -6,9 +6,11 @@ import { Logo } from "../ui/Logo";
 interface AppHeaderProps {
   showDbPanel: boolean;
   onToggleDatabase: () => void;
+  showUsersPanel: boolean;
+  onToggleUsers: () => void;
 }
 
-export function AppHeader({ showDbPanel, onToggleDatabase }: AppHeaderProps) {
+export function AppHeader({ showDbPanel, onToggleDatabase, showUsersPanel, onToggleUsers }: AppHeaderProps) {
   const { user, logout } = useAuth();
 
   return (
@@ -35,6 +37,16 @@ export function AppHeader({ showDbPanel, onToggleDatabase }: AppHeaderProps) {
           title="Banco de jogadores"
         >
           <span className="hidden sm:inline">Banco de jogadores</span>
+        </Button>
+        <Button
+          variant="secondary"
+          size="sm"
+          icon={<Users size={16} aria-hidden="true" />}
+          onClick={onToggleUsers}
+          aria-label={showUsersPanel ? "Fechar usuários" : "Abrir usuários"}
+          title="Usuários"
+        >
+          <span className="hidden sm:inline">Usuários</span>
         </Button>
         <Button
           variant="ghost"
