@@ -1,4 +1,4 @@
-# Sorteador Planning Guide
+# VárzeaScore Planning Guide
 
 ## Current Direction
 
