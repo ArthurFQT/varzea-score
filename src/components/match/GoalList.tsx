@@ -13,7 +13,7 @@ export function GoalList({ goals, teams, onRemoveGoal }: GoalListProps) {
   if (goals.length === 0) return <Alert>Nenhum gol registrado nesta partida.</Alert>;
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-950 p-4">
+    <div className="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-4">
       <SectionHeader icon={Goal} title="Gols da partida" />
       <div className="anim-stagger mt-3 space-y-2">
         {goals.map((goal, index) => {
@@ -25,7 +25,7 @@ export function GoalList({ goals, teams, onRemoveGoal }: GoalListProps) {
                 {goal.minute !== null ? ` (${goal.minute}min)` : ""}
                 {goal.assistPlayerName ? ` · Assist. ${goal.assistPlayerName}` : ""}
               </span>
-              <button type="button" onClick={() => onRemoveGoal(goal.id)} className="shrink-0 text-xs text-rose-300 hover:text-rose-200">
+              <button type="button" onClick={() => onRemoveGoal(goal.id)} className="shrink-0 text-xs text-[var(--danger)] hover:opacity-80">
                 remover
               </button>
             </div>

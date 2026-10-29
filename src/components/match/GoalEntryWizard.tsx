@@ -64,10 +64,10 @@ export function GoalEntryWizard({
   }
 
   return (
-    <section className="mt-6 rounded-xl border border-zinc-800/80 bg-zinc-950/50 p-3 sm:p-4">
+    <section className="mt-6 rounded-xl border border-[var(--border)] bg-[var(--bg)]/50 p-3 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-400">Registro do gol</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand)]">Registro do gol</p>
           <h3 className="mt-1 text-sm font-bold">
             {goalFlow.step === "team" && "Qual time marcou?"}
             {goalFlow.step === "scorer" && "Quem fez o gol?"}
@@ -79,7 +79,7 @@ export function GoalEntryWizard({
           <button
             type="button"
             onClick={() => updateGoalFlow({ step: goalFlow.step === "confirm" ? (scorerKey ? "assist" : "scorer") : goalFlow.step === "assist" ? "scorer" : "team" })}
-            className="flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-zinc-400 hover:bg-zinc-800"
+            className="flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[var(--ink-soft)] hover:bg-[var(--surface)]"
           >
             <ChevronLeft size={15} /> Voltar
           </button>
@@ -98,9 +98,9 @@ export function GoalEntryWizard({
                 onScorerChange("");
                 updateGoalFlow({ assistPlayerKey: "", step: "scorer" });
               }}
-              className="flex min-h-16 items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-left hover:border-emerald-500/60 hover:bg-emerald-950/40 disabled:opacity-40"
+              className="flex min-h-16 items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-left hover:border-[var(--brand)]/60 hover:bg-[var(--brand)]/10 disabled:opacity-40"
             >
-              <UsersRound size={17} className="shrink-0 text-emerald-400" />
+              <UsersRound size={17} className="shrink-0 text-[var(--brand)]" />
               <span className="min-w-0 truncate text-sm font-bold">{team.name || "Time"}</span>
             </button>
           ))}
@@ -115,7 +115,7 @@ export function GoalEntryWizard({
               onScorerChange("");
               updateGoalFlow({ assistPlayerKey: "", step: "confirm" });
             }}
-            className="flex min-h-12 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 text-left text-xs font-semibold text-zinc-400 hover:border-zinc-600"
+            className="flex min-h-12 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)]/70 px-3 text-left text-xs font-semibold text-[var(--ink-soft)] hover:border-[var(--ink-soft)]"
           >
             <CircleUserRound size={16} /> Sem identificação
           </button>
@@ -128,7 +128,7 @@ export function GoalEntryWizard({
                 updateGoalFlow({ step: "assist" });
               }}
               className={`flex min-h-12 items-center gap-2 rounded-lg border px-3 text-left text-sm font-semibold ${
-                scorerKey === player.key ? "border-emerald-500/70 bg-emerald-500/10 text-emerald-200" : "border-zinc-800 bg-zinc-900/70 text-zinc-200 hover:border-zinc-600"
+                scorerKey === player.key ? "border-[var(--brand)]/70 bg-[var(--brand)]/10 text-[var(--brand)]" : "border-[var(--border)] bg-[var(--surface)]/70 text-[var(--ink)] hover:border-[var(--ink-soft)]"
               }`}
             >
               <span className="truncate">{player.name}</span>
@@ -144,7 +144,7 @@ export function GoalEntryWizard({
             onClick={() => {
               updateGoalFlow({ assistPlayerKey: "", step: "confirm" });
             }}
-            className="flex min-h-12 items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-900/70 px-3 text-left text-xs font-semibold text-zinc-400 hover:border-zinc-600"
+            className="flex min-h-12 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)]/70 px-3 text-left text-xs font-semibold text-[var(--ink-soft)] hover:border-[var(--ink-soft)]"
           >
             Sem assistência
           </button>
@@ -156,10 +156,10 @@ export function GoalEntryWizard({
                 updateGoalFlow({ assistPlayerKey: player.key, step: "confirm" });
               }}
               className={`flex min-h-12 items-center gap-2 rounded-lg border px-3 text-left text-sm font-semibold ${
-                goalFlow.assistPlayerKey === player.key ? "border-emerald-500/70 bg-emerald-500/10 text-emerald-200" : "border-zinc-800 bg-zinc-900/70 text-zinc-200 hover:border-zinc-600"
+                goalFlow.assistPlayerKey === player.key ? "border-[var(--brand)]/70 bg-[var(--brand)]/10 text-[var(--brand)]" : "border-[var(--border)] bg-[var(--surface)]/70 text-[var(--ink)] hover:border-[var(--ink-soft)]"
               }`}
             >
-              <Footprints size={15} className="shrink-0 text-zinc-500" />
+              <Footprints size={15} className="shrink-0 text-[var(--ink-soft)]" />
               <span className="truncate">{player.name}</span>
             </button>
           ))}
@@ -168,23 +168,23 @@ export function GoalEntryWizard({
 
       {goalFlow.step === "confirm" && (
         <>
-          <div className="anim-fade-up rounded-xl border border-zinc-800 bg-zinc-900/70 p-3 text-sm">
-            <p className="font-bold text-zinc-100">{scoringTeam?.name || "Time"}</p>
-            <p className="mt-1 text-zinc-400">Gol: {scorerOptions.find((player) => player.key === scorerKey)?.name || "Sem identificação"}</p>
-            {scorerKey && <p className="mt-1 text-zinc-400">Assistência: {assistOptions.find((player) => player.key === goalFlow.assistPlayerKey)?.name || "Sem assistência"}</p>}
+          <div className="anim-fade-up rounded-xl border border-[var(--border)] bg-[var(--surface)]/70 p-3 text-sm">
+            <p className="font-bold text-[var(--ink)]">{scoringTeam?.name || "Time"}</p>
+            <p className="mt-1 text-[var(--ink-soft)]">Gol: {scorerOptions.find((player) => player.key === scorerKey)?.name || "Sem identificação"}</p>
+            {scorerKey && <p className="mt-1 text-[var(--ink-soft)]">Assistência: {assistOptions.find((player) => player.key === goalFlow.assistPlayerKey)?.name || "Sem assistência"}</p>}
           </div>
           <button
             type="button"
             disabled={match.status !== "running" || isRecordingGoal}
             onClick={() => void submitGoal()}
-            className="mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-4 text-base font-black text-zinc-950 hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-3 flex min-h-14 w-full items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-4 text-base font-black text-[var(--brand-ink)] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isRecordingGoal ? <span className="animate-pulse">Salvando gol...</span> : <><Check size={18} /> Confirmar gol</>}
           </button>
         </>
       )}
 
-      {match.status !== "running" && <p className="mt-3 text-xs text-zinc-500">O registro de gols fica disponível durante uma partida ao vivo.</p>}
+      {match.status !== "running" && <p className="mt-3 text-xs text-[var(--ink-soft)]">O registro de gols fica disponível durante uma partida ao vivo.</p>}
     </section>
   );
 }

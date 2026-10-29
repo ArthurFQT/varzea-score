@@ -33,13 +33,13 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
     <div className="anim-fade-up space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-emerald-400">
+          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[var(--brand)]">
             {initialTab === "tournament" ? "Dia de decisão" : "Central da rodada"}
           </p>
-          <h2 className="mt-1 text-2xl font-black tracking-tight">
+          <h2 className="mt-1 font-[var(--font-display)] text-3xl font-semibold tracking-tight">
             {initialTab === "tournament" ? "Torneio dos Peladeiros" : "Jogo"}
           </h2>
-          <p className="mt-1 text-sm text-zinc-500">{m.playableTeams.length} times disponíveis</p>
+          <p className="mt-1 text-sm text-[var(--ink-soft)]">{m.playableTeams.length} times disponíveis</p>
         </div>
         {drawEventId && <PublicResultsLink drawEventId={drawEventId} />}
       </div>
@@ -47,7 +47,7 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
       {m.message && <Alert>{m.message}</Alert>}
 
       {initialTab !== "tournament" && (
-        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-zinc-800/90 bg-zinc-900/80 p-1.5 sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-1.5 sm:grid-cols-4">
           {MATCH_TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -56,8 +56,8 @@ export function MatchPanel({ drawEventId, teams, initialTab = "setup" }: MatchPa
               aria-current={m.tab === key ? "page" : undefined}
               className={`flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 py-2 text-xs font-bold transition-colors sm:text-sm ${
                 m.tab === key
-                  ? "bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-950/30"
-                  : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100"
+                  ? "bg-[var(--brand)] text-[var(--brand-ink)] shadow-sm shadow-black/20"
+                  : "text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-[var(--ink)]"
               }`}
             >
               {Icon && <Icon size={16} aria-hidden="true" />}
