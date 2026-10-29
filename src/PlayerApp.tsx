@@ -81,7 +81,10 @@ export default function PlayerApp() {
       <div className="relative mx-auto max-w-sm px-4 py-10">
         <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="grid size-11 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]">
+            <div
+              className="shape-pennant grid size-11 shrink-0 place-items-center border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]"
+              style={{ ["--pennant-notch" as string]: "10px" }}
+            >
               <Logo size={23} strokeWidth={2.4} />
             </div>
             <div className="min-w-0">
@@ -103,10 +106,7 @@ export default function PlayerApp() {
         )}
 
         {!loading && signupWindow && (
-          <div
-            className="flex flex-col gap-4 border border-[var(--border)] bg-[var(--surface)] p-5"
-            style={{ clipPath: "polygon(0 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%)" }}
-          >
+          <Card variant="pennant" className="flex flex-col gap-4">
             <div>
               <p className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">Pelada</p>
               <p className="font-[var(--font-display)] text-2xl font-semibold">{signupWindow.title}</p>
@@ -139,7 +139,7 @@ export default function PlayerApp() {
                 {saving ? "Aguarde..." : "Confirmar presença"}
               </Button>
             )}
-          </div>
+          </Card>
         )}
       </div>
     </div>
