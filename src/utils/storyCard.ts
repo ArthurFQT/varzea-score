@@ -14,7 +14,25 @@ const CONTENT_LEFT = CARD_X + PAD;
 const CONTENT_RIGHT = CARD_X + CARD_W - PAD;
 const CONTENT_WIDTH = CONTENT_RIGHT - CONTENT_LEFT;
 
-const FONT = "system-ui, -apple-system, 'Segoe UI', sans-serif";
+const FONT = "'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif";
+
+/** Mirrors the design tokens in src/index.css (dark palette) — canvas can't read CSS vars, so kept in sync here. */
+const PALETTE = {
+  cardTop: "rgba(18, 30, 52, 0.94)",
+  cardBottom: "rgba(11, 20, 36, 0.94)",
+  border: "rgba(67, 181, 102, 0.28)",
+  gridLine: "rgba(67, 181, 102, 0.045)",
+  brandBorder: "rgba(67, 181, 102, 0.18)",
+  brandBorderStrong: "rgba(67, 181, 102, 0.2)",
+  brandBorderFaint: "rgba(67, 181, 102, 0.1)",
+  ink: "#f2f4f2",
+  inkSoft: "#8c9bb8",
+  inkSoftFaint: "rgba(140, 155, 184, 0.75)",
+  brand: "#43b566",
+  brandInk: "#0b1424",
+  info: "#5fb4d9",
+  accent: "#ffb23e",
+};
 
 function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   ctx.beginPath();
@@ -75,21 +93,21 @@ function drawCardShell(ctx: CanvasRenderingContext2D) {
   ctx.shadowOffsetY = 18;
   roundRectPath(ctx, CARD_X, CARD_Y, CARD_W, CARD_H, CARD_RADIUS);
   const bg = ctx.createLinearGradient(0, CARD_Y, 0, CARD_Y + CARD_H);
-  bg.addColorStop(0, "rgba(20, 36, 24, 0.94)");
-  bg.addColorStop(1, "rgba(7, 19, 14, 0.94)");
+  bg.addColorStop(0, PALETTE.cardTop);
+  bg.addColorStop(1, PALETTE.cardBottom);
   ctx.fillStyle = bg;
   ctx.fill();
   ctx.restore();
 
   roundRectPath(ctx, CARD_X, CARD_Y, CARD_W, CARD_H, CARD_RADIUS);
-  ctx.strokeStyle = "rgba(183, 230, 106, 0.28)";
+  ctx.strokeStyle = PALETTE.border;
   ctx.lineWidth = 2;
   ctx.stroke();
 
   ctx.save();
   roundRectPath(ctx, CARD_X, CARD_Y, CARD_W, CARD_H, CARD_RADIUS);
   ctx.clip();
-  ctx.strokeStyle = "rgba(183, 230, 106, 0.045)";
+  ctx.strokeStyle = PALETTE.gridLine;
   ctx.lineWidth = 1;
   for (let y = CARD_Y + 40; y < CARD_Y + CARD_H; y += 56) {
     ctx.beginPath();
@@ -100,7 +118,7 @@ function drawCardShell(ctx: CanvasRenderingContext2D) {
   ctx.restore();
 }
 
-function drawAccentTag(ctx: CanvasRenderingContext2D, label: string, accentColor: string, textColor = "#07130e") {
+function drawAccentTag(ctx: CanvasRenderingContext2D, label: string, accentColor: string, textColor = PALETTE.brandInk) {
   ctx.save();
   roundRectPath(ctx, CARD_X, CARD_Y, CARD_W, CARD_H, CARD_RADIUS);
   ctx.clip();
@@ -125,10 +143,10 @@ function drawAccentTag(ctx: CanvasRenderingContext2D, label: string, accentColor
 function drawFooter(ctx: CanvasRenderingContext2D, footerLabel: string) {
   ctx.textAlign = "right";
   ctx.font = `700 15px ${FONT}`;
-  ctx.fillStyle = "#8caf48";
+  ctx.fillStyle = PALETTE.brand;
   ctx.fillText("VARZEASCORE", CONTENT_RIGHT, CARD_Y + CARD_H - 44);
   ctx.font = `13px ${FONT}`;
-  ctx.fillStyle = "rgba(141, 162, 149, 0.75)";
+  ctx.fillStyle = PALETTE.inkSoftFaint;
   ctx.fillText(footerLabel, CONTENT_RIGHT, CARD_Y + CARD_H - 24);
 }
 
@@ -148,17 +166,17 @@ function drawStatSegments(ctx: CanvasRenderingContext2D, segments: StatSegment[]
     roundRectPath(ctx, x, top, blockWidth, blockHeight, 14);
     ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
     ctx.fill();
-    ctx.strokeStyle = "rgba(183, 230, 106, 0.18)";
+    ctx.strokeStyle = PALETTE.brandBorder;
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
     const cx = x + blockWidth / 2;
     ctx.textAlign = "center";
     ctx.font = `900 44px ${FONT}`;
-    ctx.fillStyle = "#f4f7f3";
+    ctx.fillStyle = PALETTE.ink;
     ctx.fillText(String(segment.value), cx, top + 56);
     ctx.font = `700 14px ${FONT}`;
-    ctx.fillStyle = "#8da295";
+    ctx.fillStyle = PALETTE.inkSoft;
     ctx.fillText(segment.label.toUpperCase(), cx, top + 84);
   });
 
@@ -176,7 +194,7 @@ function drawStatCard(
   const afterTag = drawAccentTag(ctx, tagLabel, accentColor);
 
   ctx.font = `900 50px ${FONT}`;
-  ctx.fillStyle = "#f4f7f3";
+  ctx.fillStyle = PALETTE.ink;
   const afterTitle = wrapText(ctx, title, CONTENT_LEFT, afterTag + 76, CONTENT_WIDTH, 56, "left");
 
   ctx.strokeStyle = accentColor;
@@ -205,16 +223,16 @@ function drawScoreboardCard(
   if (!ctx) return;
 
   drawCardShell(ctx);
-  const afterTag = drawAccentTag(ctx, tagLabel, "#c9f180");
+  const afterTag = drawAccentTag(ctx, tagLabel, PALETTE.brand);
   const centerX = CARD_WIDTH / 2;
 
   ctx.font = `800 30px ${FONT}`;
-  ctx.fillStyle = "#f4f7f3";
+  ctx.fillStyle = PALETTE.ink;
   const homeNameY = afterTag + 56;
   wrapText(ctx, homeTeamName, CONTENT_LEFT, homeNameY, CONTENT_WIDTH, 36, "left");
 
   const dividerY1 = homeNameY + 24;
-  ctx.strokeStyle = "rgba(183, 230, 106, 0.2)";
+  ctx.strokeStyle = PALETTE.brandBorderStrong;
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(CONTENT_LEFT, dividerY1);
@@ -223,28 +241,28 @@ function drawScoreboardCard(
 
   ctx.textAlign = "center";
   ctx.font = `900 110px ${FONT}`;
-  ctx.fillStyle = "#f4f7f3";
+  ctx.fillStyle = PALETTE.ink;
   const scoreHomeY = dividerY1 + 110;
   ctx.fillText(String(homeScore), centerX, scoreHomeY);
 
   ctx.font = `700 36px ${FONT}`;
-  ctx.fillStyle = "#8da295";
+  ctx.fillStyle = PALETTE.inkSoft;
   ctx.fillText("×", centerX, scoreHomeY + 50);
 
   ctx.font = `900 110px ${FONT}`;
-  ctx.fillStyle = "#f4f7f3";
+  ctx.fillStyle = PALETTE.ink;
   const scoreAwayY = scoreHomeY + 160;
   ctx.fillText(String(awayScore), centerX, scoreAwayY);
 
   const dividerY2 = scoreAwayY + 30;
-  ctx.strokeStyle = "rgba(183, 230, 106, 0.2)";
+  ctx.strokeStyle = PALETTE.brandBorderStrong;
   ctx.beginPath();
   ctx.moveTo(CONTENT_LEFT, dividerY2);
   ctx.lineTo(CONTENT_RIGHT, dividerY2);
   ctx.stroke();
 
   ctx.font = `800 30px ${FONT}`;
-  ctx.fillStyle = "#f4f7f3";
+  ctx.fillStyle = PALETTE.ink;
   wrapText(ctx, awayTeamName, CONTENT_LEFT, dividerY2 + 44, CONTENT_WIDTH, 36, "left");
 
   drawFooter(ctx, footerLabel);
@@ -261,7 +279,7 @@ function drawTableCard(canvas: HTMLCanvasElement, { rows, footerLabel }: { rows:
   if (!ctx) return;
 
   drawCardShell(ctx);
-  const afterTag = drawAccentTag(ctx, "Classificação do dia", "#c9f180");
+  const afterTag = drawAccentTag(ctx, "Classificação do dia", PALETTE.brand);
 
   const top = afterTag + 70;
   const rowHeight = 64;
@@ -272,7 +290,7 @@ function drawTableCard(canvas: HTMLCanvasElement, { rows, footerLabel }: { rows:
 
     ctx.textAlign = "left";
     ctx.font = `900 22px ${FONT}`;
-    ctx.fillStyle = index === 0 ? "#c9f180" : "#8da295";
+    ctx.fillStyle = index === 0 ? PALETTE.brand : PALETTE.inkSoft;
     ctx.fillText(`${index + 1}º`, CONTENT_LEFT, rowY);
 
     ctx.beginPath();
@@ -281,16 +299,16 @@ function drawTableCard(canvas: HTMLCanvasElement, { rows, footerLabel }: { rows:
     ctx.fill();
 
     ctx.font = `700 24px ${FONT}`;
-    ctx.fillStyle = "#f4f7f3";
+    ctx.fillStyle = PALETTE.ink;
     ctx.fillText(row.name, CONTENT_LEFT + 72, rowY);
 
     ctx.textAlign = "right";
     ctx.font = `900 24px ${FONT}`;
-    ctx.fillStyle = "#f4f7f3";
+    ctx.fillStyle = PALETTE.ink;
     ctx.fillText(String(row.wins), CONTENT_RIGHT, rowY);
 
     if (index < visibleRows.length - 1) {
-      ctx.strokeStyle = "rgba(183, 230, 106, 0.1)";
+      ctx.strokeStyle = PALETTE.brandBorderFaint;
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(CONTENT_LEFT, rowY + 20);
@@ -315,7 +333,7 @@ export function drawChampionCard(
       { value: losses, label: "Derrotas" },
     ],
     footerLabel: drawTitle,
-    accentColor: "#c9f180",
+    accentColor: PALETTE.brand,
   });
 }
 
@@ -325,7 +343,7 @@ export function drawTopScorerCard(canvas: HTMLCanvasElement, { playerName, goals
     title: playerName,
     segments: [{ value: goals, label: goals === 1 ? "Gol" : "Gols" }],
     footerLabel: drawTitle,
-    accentColor: "#38bdf8",
+    accentColor: PALETTE.info,
   });
 }
 
@@ -335,7 +353,7 @@ export function drawTopAssistCard(canvas: HTMLCanvasElement, { playerName, assis
     title: playerName,
     segments: [{ value: assists, label: assists === 1 ? "Assistência" : "Assistências" }],
     footerLabel: drawTitle,
-    accentColor: "#fbbf24",
+    accentColor: PALETTE.accent,
   });
 }
 

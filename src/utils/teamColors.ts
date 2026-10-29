@@ -5,16 +5,16 @@ export interface TeamColor {
 }
 
 export const TEAM_COLORS: TeamColor[] = [
-  { ring: "ring-emerald-700", text: "text-emerald-400", dot: "Verde" },
-  { ring: "ring-sky-700", text: "text-sky-400", dot: "Azul" },
-  { ring: "ring-amber-700", text: "text-amber-400", dot: "Amarelo" },
-  { ring: "ring-rose-700", text: "text-rose-400", dot: "Vermelho" },
-  { ring: "ring-violet-700", text: "text-violet-400", dot: "Roxo" },
-  { ring: "ring-orange-700", text: "text-orange-400", dot: "Laranja" },
+  { ring: "ring-[var(--team-1)]", text: "text-[var(--team-1)]", dot: "Verde" },
+  { ring: "ring-[var(--team-2)]", text: "text-[var(--team-2)]", dot: "Azul" },
+  { ring: "ring-[var(--team-3)]", text: "text-[var(--team-3)]", dot: "Amarelo" },
+  { ring: "ring-[var(--team-4)]", text: "text-[var(--team-4)]", dot: "Vermelho" },
+  { ring: "ring-[var(--team-5)]", text: "text-[var(--team-5)]", dot: "Roxo" },
+  { ring: "ring-[var(--team-6)]", text: "text-[var(--team-6)]", dot: "Laranja" },
 ];
 
 /** Hex equivalents of TEAM_COLORS, same order, for contexts that can't use Tailwind classes (canvas). */
-export const TEAM_ACCENT_HEX: string[] = ["#c9f180", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#fb923c"];
+export const TEAM_ACCENT_HEX: string[] = ["#43b566", "#5fb4d9", "#ffb23e", "#e23b3b", "#9b7fd4", "#e08a4c"];
 
 export function teamColorForIndex(index: number): TeamColor {
   return TEAM_COLORS[index % TEAM_COLORS.length];
