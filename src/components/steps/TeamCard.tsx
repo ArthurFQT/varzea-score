@@ -23,7 +23,7 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
 
   return (
     <div
-      className={`anim-fade-up rounded-2xl border border-zinc-800 bg-zinc-900 p-4 ring-1 transition-transform duration-200 sm:hover:-translate-y-0.5 ${color.ring}`}
+      className={`anim-fade-up rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 ring-1 transition-transform duration-200 sm:hover:-translate-y-0.5 ${color.ring}`}
     >
       <div className="flex items-center justify-between mb-2">
         <label className="min-w-0 flex-1">
@@ -33,21 +33,21 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
             value={teamName}
             onChange={(event) => onNameChange(index, event.target.value)}
             maxLength={80}
-            className="w-full rounded-lg border border-zinc-700/70 bg-zinc-950/80 px-2.5 py-2 text-sm font-bold text-zinc-100"
+            className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/80 px-2.5 py-2 text-sm font-bold text-[var(--ink)]"
           />
         </label>
-        <span className="text-xs text-zinc-500">{team.totalStars} estrelas</span>
+        <span className="text-xs text-[var(--ink-soft)]">{team.totalStars} estrelas</span>
       </div>
 
       <label className="mb-3 block">
-        <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-amber-300">
+        <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
           <Captions size={13} /> Capitão
         </span>
         <select
           aria-label={`Capitão do ${teamName}`}
           value={team.captainPlayerKey || ""}
           onChange={(event) => onCaptainChange(index, event.target.value || null)}
-          className="w-full rounded-lg border border-zinc-700/70 bg-zinc-950/80 px-2.5 py-2 text-sm text-zinc-200"
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/80 px-2.5 py-2 text-sm text-[var(--ink)]"
         >
           <option value="">Escolher capitão</option>
           {captainOptions.map((player) => <option key={player.value} value={player.value}>{player.label}</option>)}
@@ -55,7 +55,7 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
       </label>
 
       {team.players.length === 0 ? (
-        <p className="text-sm text-zinc-500">Sem jogadores ainda.</p>
+        <p className="text-sm text-[var(--ink-soft)]">Sem jogadores ainda.</p>
       ) : (
         <ul className="space-y-1">
           {team.players.map((player, idx) => (
@@ -64,7 +64,7 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
                 {idx + 1}. {player.name}{team.captainPlayerKey === player.key ? " · Capitão" : ""}
               </span>
               <div className="flex items-center gap-2 shrink-0">
-                <span className="text-xs text-zinc-600">{starString(player.stars ?? 1)}</span>
+                <span className="text-xs text-[var(--ink-soft)]/70">{starString(player.stars ?? 1)}</span>
                 {onMovePlayer && teamOptions.length > 1 && (
                   <SelectField
                     value={index}
@@ -82,7 +82,7 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
       )}
 
       {showGoalkeeper && team.goalkeeper && (
-        <div className="mt-2 flex items-center gap-1.5 border-t border-zinc-800 pt-2 text-sm text-sky-400">
+        <div className="mt-2 flex items-center gap-1.5 border-t border-[var(--border)] pt-2 text-sm text-[var(--info)]">
           <Shield size={13} /> {team.goalkeeper.name}{team.captainPlayerKey === team.goalkeeper.key ? " · Capitão" : ""}
         </div>
       )}
