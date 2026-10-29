@@ -57,7 +57,7 @@ export function MatchSetupScreen({
         <SelectField label="Time 2" value={awayTeamId} options={teamOptions} onChange={onAwayTeamChange} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="chalk-divider grid grid-cols-2 gap-3 pt-4">
         <NumberField label="Minutos" min={1} max={120} value={durationMinutes} onChange={(value) => onDurationMinutesChange(value || 1)} />
         <NumberField label="Gols" min={1} max={30} value={goalLimit} onChange={(value) => onGoalLimitChange(value || 1)} />
       </div>
