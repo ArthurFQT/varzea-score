@@ -32,7 +32,7 @@ export function SignupWindowPanel({
       </div>
 
       {signupWindow ? (
-        <>
+        <div className="chalk-divider space-y-3 pt-3">
           <p className="text-sm text-[var(--ink)]">
             Lista aberta: <span className="font-semibold text-[var(--brand)]">{signupWindow.title}</span>
           </p>
@@ -45,9 +45,9 @@ export function SignupWindowPanel({
               Fechar lista
             </Button>
           </div>
-        </>
+        </div>
       ) : (
-        <>
+        <div className="chalk-divider space-y-3 pt-3">
           <p className="text-xs text-[var(--ink-soft)]">
             Abra a lista para que os jogadores confirmem presença pelo próprio site, em vez de colar do WhatsApp.
           </p>
@@ -55,7 +55,7 @@ export function SignupWindowPanel({
           <Button size="sm" disabled={!title.trim()} onClick={() => onOpen(title.trim())}>
             Abrir lista
           </Button>
-        </>
+        </div>
       )}
 
       {signupStatus && <p className="text-xs text-[var(--ink-soft)]">{signupStatus}</p>}

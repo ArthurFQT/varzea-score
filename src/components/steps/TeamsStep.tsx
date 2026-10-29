@@ -123,11 +123,13 @@ export function TeamsStep({
             {outfieldCount} jogadores de linha · {predictedTeams} times previstos
           </div>
         </div>
-        <Button onClick={onGenerate} fullWidth className="mt-4">
-          <Sparkles size={16} />
-          {teams ? "Sortear de novo e salvar" : "Sortear times equilibrados"}
-        </Button>
-        {saveStatus && <Alert className="mt-3">{saveStatus}</Alert>}
+        <div className="chalk-divider mt-4 space-y-3 pt-4">
+          <Button onClick={onGenerate} fullWidth>
+            <Sparkles size={16} />
+            {teams ? "Sortear de novo e salvar" : "Sortear times equilibrados"}
+          </Button>
+          {saveStatus && <Alert>{saveStatus}</Alert>}
+        </div>
       </Card>
 
       {teams && (
@@ -161,28 +163,30 @@ export function TeamsStep({
 
           <Card as="form" className="space-y-3" onSubmit={handleAddPlayer}>
             <SectionHeader icon={UserPlus} title="Adicionar jogador" />
-            <TextField
-              value={newPlayerName}
-              onChange={handleNewPlayerNameChange}
-              list="known-players"
-              placeholder="Nome do jogador"
-            />
-            <datalist id="known-players">
-              {playerOptions.map((player) => (
-                <option key={player.key} value={player.name} />
-              ))}
-            </datalist>
-            <div className="grid grid-cols-1 gap-3">
-              <SelectField label="Time" value={newPlayerTeamIndex} options={teamSelectOptions} onChange={(value) => setNewPlayerTeamIndex(Number(value))} />
-              <div>
-                <span className="mb-1 block text-xs text-[var(--ink-soft)]">Estrelas</span>
-                <StarPicker value={newPlayerStars} onChange={setNewPlayerStars} />
+            <div className="chalk-divider space-y-3 pt-3">
+              <TextField
+                value={newPlayerName}
+                onChange={handleNewPlayerNameChange}
+                list="known-players"
+                placeholder="Nome do jogador"
+              />
+              <datalist id="known-players">
+                {playerOptions.map((player) => (
+                  <option key={player.key} value={player.name} />
+                ))}
+              </datalist>
+              <div className="grid grid-cols-1 gap-3">
+                <SelectField label="Time" value={newPlayerTeamIndex} options={teamSelectOptions} onChange={(value) => setNewPlayerTeamIndex(Number(value))} />
+                <div>
+                  <span className="mb-1 block text-xs text-[var(--ink-soft)]">Estrelas</span>
+                  <StarPicker value={newPlayerStars} onChange={setNewPlayerStars} />
+                </div>
               </div>
+              <Button type="submit" fullWidth>
+                <UserPlus size={16} />
+                Adicionar e salvar
+              </Button>
             </div>
-            <Button type="submit" fullWidth>
-              <UserPlus size={16} />
-              Adicionar e salvar
-            </Button>
           </Card>
 
           <div className="anim-stagger grid gap-3 sm:grid-cols-2">
