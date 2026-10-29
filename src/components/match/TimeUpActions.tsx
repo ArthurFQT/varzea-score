@@ -28,8 +28,8 @@ export function TimeUpActions({
   onPenaltyWinner,
 }: TimeUpActionsProps) {
   return (
-    <div className="anim-sheet-in space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
-      <div className="flex items-center gap-2 text-amber-200">
+    <div className="anim-sheet-in space-y-3 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent)]/10 p-4">
+      <div className="flex items-center gap-2 text-[var(--accent)]">
         <Clock size={16} />
         <strong className="text-sm">Tempo encerrado</strong>
       </div>
@@ -58,7 +58,7 @@ export function TimeUpActions({
 
       {allowPenalties && isDraw && homeTeam?.id && awayTeam?.id && (
         <div className="space-y-2">
-          <div className="flex items-center gap-2 text-xs text-zinc-400">
+          <div className="flex items-center gap-2 text-xs text-[var(--ink-soft)]">
             <ShieldQuestion size={14} />
             Vencedor nos penaltis
           </div>

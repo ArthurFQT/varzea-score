@@ -24,19 +24,19 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
       <Card>
         <SectionHeader icon={CalendarDays} title="Período das estatísticas" />
         <div className="mt-3 grid grid-cols-2 gap-3">
-          <label className="text-xs text-zinc-500">
+          <label className="text-xs text-[var(--ink-soft)]">
             De
-            <input type="date" value={startDate} max={endDate || undefined} onChange={(event) => onStartDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-sm text-zinc-100" />
+            <input type="date" value={startDate} max={endDate || undefined} onChange={(event) => onStartDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-3 text-sm text-[var(--ink)]" />
           </label>
-          <label className="text-xs text-zinc-500">
+          <label className="text-xs text-[var(--ink-soft)]">
             Até
-            <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => onEndDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-3 text-sm text-zinc-100" />
+            <input type="date" value={endDate} min={startDate || undefined} onChange={(event) => onEndDateChange(event.target.value)} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-3 text-sm text-[var(--ink)]" />
           </label>
         </div>
         <Button variant="secondary" fullWidth disabled={invalidRange} onClick={onRefresh} className="mt-3">
           <RefreshCw size={15} /> Aplicar período
         </Button>
-        {invalidRange && <p role="alert" className="mt-2 text-xs text-rose-300">A data inicial deve ser igual ou anterior à data final.</p>}
+        {invalidRange && <p role="alert" className="mt-2 text-xs text-[var(--danger)]">A data inicial deve ser igual ou anterior à data final.</p>}
       </Card>
 
       {error && <Alert tone="warning">{error}</Alert>}
@@ -44,10 +44,10 @@ export function StatsScreen({ stats, startDate, endDate, error = "", onStartDate
         <div className="anim-fade-up space-y-4">
           <Card className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Jogos no período</p>
-              <strong className="mt-1 block text-4xl font-black tabular-nums text-zinc-100">{stats.totalMatches}</strong>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-soft)]">Jogos no período</p>
+              <strong className="mt-1 block font-[var(--font-display)] text-5xl font-bold tabular-nums text-[var(--ink)]">{stats.totalMatches}</strong>
             </div>
-            <div className="grid size-12 place-items-center rounded-xl bg-emerald-500/10 text-emerald-300">
+            <div className="grid size-12 place-items-center rounded-xl bg-[var(--brand)]/10 text-[var(--brand)]">
               <Sparkles size={22} />
             </div>
           </Card>
