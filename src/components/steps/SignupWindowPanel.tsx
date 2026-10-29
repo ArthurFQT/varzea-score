@@ -26,17 +26,17 @@ export function SignupWindowPanel({
 
   return (
     <Card className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 text-sm text-zinc-400">
-        <Users size={16} className="text-emerald-400" />
+      <div className="flex items-center gap-2 text-sm text-[var(--ink-soft)]">
+        <Users size={16} className="text-[var(--brand)]" />
         Auto-confirmação dos jogadores
       </div>
 
       {signupWindow ? (
         <>
-          <p className="text-sm text-zinc-300">
-            Lista aberta: <span className="font-semibold text-emerald-400">{signupWindow.title}</span>
+          <p className="text-sm text-[var(--ink)]">
+            Lista aberta: <span className="font-semibold text-[var(--brand)]">{signupWindow.title}</span>
           </p>
-          <p className="text-xs text-zinc-500">{confirmedCount} jogador(es) confirmados pelo site até agora.</p>
+          <p className="text-xs text-[var(--ink-soft)]">{confirmedCount} jogador(es) confirmados pelo site até agora.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" icon={<RefreshCw size={14} aria-hidden="true" />} onClick={onRefresh}>
               Atualizar
@@ -48,7 +48,7 @@ export function SignupWindowPanel({
         </>
       ) : (
         <>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[var(--ink-soft)]">
             Abra a lista para que os jogadores confirmem presença pelo próprio site, em vez de colar do WhatsApp.
           </p>
           <TextField value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Nome da rodada" />
@@ -58,7 +58,7 @@ export function SignupWindowPanel({
         </>
       )}
 
-      {signupStatus && <p className="text-xs text-zinc-500">{signupStatus}</p>}
+      {signupStatus && <p className="text-xs text-[var(--ink-soft)]">{signupStatus}</p>}
     </Card>
   );
 }

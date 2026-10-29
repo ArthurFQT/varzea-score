@@ -51,12 +51,12 @@ export function ReviewStep({
           icon={Users}
           title={`Jogadores de linha (${includedCount} incluídos)`}
           action={
-            <button type="button" onClick={onAddPlayer} className="flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:text-emerald-300">
+            <button type="button" onClick={onAddPlayer} className="flex items-center gap-1 text-xs font-semibold text-[var(--brand)] hover:opacity-80">
               <Plus size={14} /> adicionar
             </button>
           }
         />
-        <p className="mb-3 mt-3 text-xs text-zinc-500">
+        <p className="mb-3 mt-3 text-xs text-[var(--ink-soft)]">
           Desmarque quem não pagou ou não deve entrar no sorteio. Edite o nome se o texto veio bagunçado.
         </p>
         <div className="anim-stagger max-h-96 space-y-1.5 overflow-y-auto pr-1">
@@ -64,7 +64,7 @@ export function ReviewStep({
             <EntryRow
               key={entry.id}
               entry={entry}
-              accentClass="bg-emerald-500"
+              accentClass="bg-[var(--brand)]"
               onToggleInclude={(id) => onPlayersChange(toggleInclude(players, id))}
               onRename={(id, name) => onPlayersChange(renameEntry(players, id, name))}
               onRemove={(id) => onPlayersChange(removeEntry(players, id))}
@@ -82,7 +82,7 @@ export function ReviewStep({
             tone="sky"
             title={`Goleiros (${goalkeepers.filter((g) => g.include).length} incluídos)`}
             action={
-              <button type="button" onClick={onAddGoalkeeper} className="flex items-center gap-1 text-xs font-semibold text-sky-400 hover:text-sky-300">
+              <button type="button" onClick={onAddGoalkeeper} className="flex items-center gap-1 text-xs font-semibold text-[var(--info)] hover:opacity-80">
                 <Plus size={14} /> adicionar
               </button>
             }
@@ -92,7 +92,7 @@ export function ReviewStep({
               <EntryRow
                 key={entry.id}
                 entry={entry}
-                accentClass="bg-sky-500"
+                accentClass="bg-[var(--info)]"
                 onToggleInclude={(id) => onGoalkeepersChange(toggleInclude(goalkeepers, id))}
                 onRename={(id, name) => onGoalkeepersChange(renameEntry(goalkeepers, id, name))}
                 onRemove={(id) => onGoalkeepersChange(removeEntry(goalkeepers, id))}
