@@ -1,9 +1,9 @@
-import { CircleDot } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useAuth } from "../../hooks/useAuth";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { Logo } from "../ui/Logo";
 import { TextField } from "../ui/TextField";
 
 export function LoginScreen() {
@@ -39,7 +39,7 @@ export function LoginScreen() {
       <div className="relative mx-auto flex min-h-screen max-w-sm flex-col justify-center px-4 py-10">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="grid size-14 shrink-0 place-items-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-400">
-            <CircleDot size={27} strokeWidth={2.4} />
+            <Logo size={27} strokeWidth={2.4} />
           </div>
           <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400">Futebol de comunidade</p>
           <h1 className="mt-1 text-2xl font-black tracking-tight">VárzeaScore</h1>
