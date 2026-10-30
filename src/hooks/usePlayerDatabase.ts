@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
-import type { PlayerDatabase, Stars } from "../types/player";
-import { deletePlayer, importPlayerDatabase, loadPlayerDatabase, savePlayerStars, savePlayers } from "../utils/playerStorage";
+import type { PlayerDatabase, PlayerPosition, Stars } from "../types/player";
+import {
+  deletePlayer,
+  importPlayerDatabase,
+  loadPlayerDatabase,
+  savePlayerPosition,
+  savePlayerStars,
+  savePlayers,
+} from "../utils/playerStorage";
 
 export function usePlayerDatabase() {
   const [db, setDb] = useState<PlayerDatabase>({});
@@ -53,6 +60,16 @@ export function usePlayerDatabase() {
     setError("");
   }, []);
 
+  const updatePosition = useCallback(async (key: string, preferredPosition: PlayerPosition) => {
+    await savePlayerPosition(key, preferredPosition);
+    setDb((prev) => {
+      const existing = prev[key];
+      if (!existing) return prev;
+      return { ...prev, [key]: { ...existing, preferredPosition } };
+    });
+    setError("");
+  }, []);
+
   const removePlayer = useCallback(async (key: string) => {
     await deletePlayer(key);
     setDb((prev) => {
@@ -69,5 +86,5 @@ export function usePlayerDatabase() {
     setError("");
   }, []);
 
-  return { db, loaded, error, rateMany, updateStars, removePlayer, importDatabase };
+  return { db, loaded, error, rateMany, updateStars, updatePosition, removePlayer, importDatabase };
 }

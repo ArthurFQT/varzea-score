@@ -2,6 +2,7 @@ import { Router } from "express";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { loginSchema, registerSchema, updateRoleSchema } from "./authSchemas.js";
 import { createUser, findUserByEmail, findUserById, listUsers, updateUserRole, verifyPassword } from "./authRepository.js";
+import { listClaimablePlayers } from "../players/playerRepository.js";
 import {
   SESSION_COOKIE,
   clearSessionCookie,
@@ -12,6 +13,15 @@ import {
 } from "./authMiddleware.js";
 
 export const authRoutes = Router();
+
+// Público (usado na etapa de cadastro, antes de existir sessão). Nunca inclui estrelas.
+authRoutes.get("/claimable-players", async (_request, response, next) => {
+  try {
+    response.json(await listClaimablePlayers());
+  } catch (error) {
+    next(error);
+  }
+});
 
 authRoutes.post("/register", async (request, response, next) => {
   try {

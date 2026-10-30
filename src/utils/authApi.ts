@@ -1,3 +1,4 @@
+import type { ClaimablePlayer } from "../types/player";
 import { apiRequest } from "./apiClient";
 
 export type UserRole = "admin" | "player";
@@ -9,10 +10,14 @@ export interface AuthUser {
   role: UserRole;
 }
 
-export function register(email: string, password: string, name: string) {
+export function getClaimablePlayers() {
+  return apiRequest<ClaimablePlayer[]>("/auth/claimable-players");
+}
+
+export function register(email: string, password: string, name: string | null, playerKey: string | null) {
   return apiRequest<AuthUser>("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password, name }),
+    body: JSON.stringify({ email, password, name, playerKey }),
   });
 }
 

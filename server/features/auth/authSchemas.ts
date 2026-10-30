@@ -6,7 +6,9 @@ export type UserRole = z.infer<typeof userRoleSchema>;
 export const registerSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(255),
   password: z.string().min(8).max(72),
-  name: z.string().trim().min(1).max(160),
+  // Obrigatório apenas quando playerKey não é informado: quem vincula um perfil herda o nome dele.
+  name: z.string().trim().min(1).max(160).optional(),
+  playerKey: z.string().trim().min(1).max(160).nullable().optional(),
 });
 export type RegisterInput = z.infer<typeof registerSchema>;
 

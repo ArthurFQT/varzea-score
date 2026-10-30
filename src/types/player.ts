@@ -1,6 +1,15 @@
 /** Estrelas de habilidade, de 1 (mais fraco) a 5 (mais forte). */
 export type Stars = 1 | 2 | 3 | 4 | 5;
 
+export type PlayerPosition = "line" | "goalkeeper";
+
+/** Perfil do banco de jogadores ainda sem conta vinculada, para a etapa "quem é você" do cadastro. Nunca traz estrelas. */
+export interface ClaimablePlayer {
+  key: string;
+  name: string;
+  preferredPosition: PlayerPosition;
+}
+
 /** Uma linha extraída da lista colada, antes de virar um jogador confirmado. */
 export interface ParsedEntry {
   id: string;
@@ -26,6 +35,8 @@ export interface RatedPlayer extends ParsedEntry {
 export interface PlayerRecord {
   name: string;
   stars: Stars;
+  /** Ausente em registros antigos ainda não migrados; o servidor assume "line" por padrão. */
+  preferredPosition?: PlayerPosition;
 }
 
 /** Banco de jogadores: chave normalizada -> registro. */
