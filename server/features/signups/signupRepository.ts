@@ -2,12 +2,15 @@ import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { players, signupWindows, signups, users } from "../../db/schema.js";
 
-export async function openSignupWindow(
-  title: string,
-  createdByUserId: string,
-  lineLimit?: number | null,
-  goalkeeperLimit?: number | null
-) {
+export interface OpenSignupWindowOptions {
+  lineLimit?: number | null;
+  goalkeeperLimit?: number | null;
+  eventType?: "pelada" | "tournament";
+  scheduledAt?: Date | null;
+  formatNotes?: string | null;
+}
+
+export async function openSignupWindow(title: string, createdByUserId: string, options: OpenSignupWindowOptions = {}) {
   await db
     .update(signupWindows)
     .set({ status: "closed", closedAt: new Date() })
@@ -15,9 +18,37 @@ export async function openSignupWindow(
 
   const [window] = await db
     .insert(signupWindows)
-    .values({ title, createdByUserId, lineLimit: lineLimit ?? null, goalkeeperLimit: goalkeeperLimit ?? null })
+    .values({
+      title,
+      createdByUserId,
+      lineLimit: options.lineLimit ?? null,
+      goalkeeperLimit: options.goalkeeperLimit ?? null,
+      eventType: options.eventType ?? "pelada",
+      scheduledAt: options.scheduledAt ?? null,
+      formatNotes: options.formatNotes ?? null,
+    })
     .returning();
   return window;
+}
+
+export async function updateSignupWindowDetails(
+  windowId: string,
+  details: { title?: string; eventType?: "pelada" | "tournament"; scheduledAt?: Date | null; formatNotes?: string | null }
+) {
+  const patch: Record<string, unknown> = {};
+  if (details.title !== undefined) patch.title = details.title;
+  if (details.eventType !== undefined) patch.eventType = details.eventType;
+  if (details.scheduledAt !== undefined) patch.scheduledAt = details.scheduledAt;
+  if (details.formatNotes !== undefined) patch.formatNotes = details.formatNotes;
+
+  if (Object.keys(patch).length === 0) {
+    const [current] = await db.select().from(signupWindows).where(eq(signupWindows.id, windowId));
+    return current ?? null;
+  }
+
+  const [window] = await db.update(signupWindows).set(patch).where(eq(signupWindows.id, windowId)).returning();
+
+  return window ?? null;
 }
 
 export async function closeSignupWindow(id: string) {

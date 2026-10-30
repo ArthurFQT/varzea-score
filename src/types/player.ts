@@ -108,6 +108,8 @@ export interface StatsSummary {
 export const STEPS = ["paste", "review", "ratings", "teams"] as const;
 export type Step = (typeof STEPS)[number];
 
+export type SignupEventType = "pelada" | "tournament";
+
 export interface SignupWindow {
   id: string;
   title: string;
@@ -117,6 +119,9 @@ export interface SignupWindow {
   lineWaiting: number;
   goalkeeperConfirmed: number;
   goalkeeperWaiting: number;
+  eventType: SignupEventType;
+  scheduledAt: string | null;
+  formatNotes: string | null;
 }
 
 export type SignupStatus = "confirmed" | "waiting";

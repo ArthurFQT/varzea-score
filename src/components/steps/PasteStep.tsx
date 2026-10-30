@@ -1,5 +1,6 @@
 import { ChevronRight, ClipboardPaste } from "lucide-react";
 import type { SignupWindow } from "../../types/player";
+import type { OpenWindowInput } from "../../utils/signupApi";
 import { EXAMPLE_LIST } from "../../utils/exampleList";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
@@ -12,7 +13,9 @@ interface PasteStepProps {
   signupWindow: SignupWindow | null;
   signupStatus: string;
   confirmedCount: number;
-  onOpenSignupWindow: (title: string, lineLimit: number | null, goalkeeperLimit: number | null) => void;
+  onOpenSignupWindow: (input: OpenWindowInput) => void;
+  onUpdateSignupWindow: (input: Partial<OpenWindowInput>) => void;
+  onUpdateSignupWindowLimits: (lineLimit: number | null, goalkeeperLimit: number | null) => void;
   onCloseSignupWindow: () => void;
   onRefreshSignups: () => void;
 }
@@ -25,6 +28,8 @@ export function PasteStep({
   signupStatus,
   confirmedCount,
   onOpenSignupWindow,
+  onUpdateSignupWindow,
+  onUpdateSignupWindowLimits,
   onCloseSignupWindow,
   onRefreshSignups,
 }: PasteStepProps) {
@@ -35,6 +40,8 @@ export function PasteStep({
         signupStatus={signupStatus}
         confirmedCount={confirmedCount}
         onOpen={onOpenSignupWindow}
+        onUpdateDetails={onUpdateSignupWindow}
+        onUpdateLimits={onUpdateSignupWindowLimits}
         onClose={onCloseSignupWindow}
         onRefresh={onRefreshSignups}
       />
