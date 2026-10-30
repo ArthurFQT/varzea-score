@@ -1,14 +1,25 @@
-import type { SignupRow, SignupWindow } from "../types/player";
+import type { MySignup, SignupRow, SignupWindow } from "../types/player";
 import { apiRequest } from "./apiClient";
 
 export function getOpenWindow(): Promise<SignupWindow | null> {
   return apiRequest<SignupWindow | null>("/signups/window");
 }
 
-export function openWindow(title: string): Promise<SignupWindow> {
+export function openWindow(title: string, lineLimit?: number | null, goalkeeperLimit?: number | null): Promise<SignupWindow> {
   return apiRequest<SignupWindow>("/signups/window", {
     method: "POST",
-    body: JSON.stringify({ title }),
+    body: JSON.stringify({ title, lineLimit, goalkeeperLimit }),
+  });
+}
+
+export function updateWindowLimits(
+  windowId: string,
+  lineLimit: number | null,
+  goalkeeperLimit: number | null
+): Promise<SignupWindow> {
+  return apiRequest<SignupWindow>(`/signups/window/${windowId}/limits`, {
+    method: "PATCH",
+    body: JSON.stringify({ lineLimit, goalkeeperLimit }),
   });
 }
 
@@ -32,9 +43,7 @@ export function withdrawSignup(windowId: string): Promise<void> {
 }
 
 export function getMySignup(windowId: string) {
-  return apiRequest<{ wantsGoalkeeper: boolean; withdrawnAt: string | null } | null>(
-    `/signups/window/${windowId}/me`
-  );
+  return apiRequest<MySignup | null>(`/signups/window/${windowId}/me`);
 }
 
 export function linkSignupToPlayer(signupId: string, playerKey: string | null): Promise<void> {

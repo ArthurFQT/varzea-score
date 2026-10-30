@@ -100,14 +100,30 @@ export type Step = (typeof STEPS)[number];
 export interface SignupWindow {
   id: string;
   title: string;
+  lineLimit: number | null;
+  goalkeeperLimit: number | null;
+  lineConfirmed: number;
+  lineWaiting: number;
+  goalkeeperConfirmed: number;
+  goalkeeperWaiting: number;
 }
+
+export type SignupStatus = "confirmed" | "waiting";
 
 export interface SignupRow {
   signupId: string;
   userId: string;
   userName: string;
   wantsGoalkeeper: boolean;
+  status: SignupStatus;
   confirmedAt: string;
   linkedPlayerKey: string | null;
   linkedPlayerName: string | null;
+}
+
+export interface MySignup {
+  wantsGoalkeeper: boolean;
+  status: SignupStatus;
+  withdrawnAt: string | null;
+  waitlistPosition: number | null;
 }

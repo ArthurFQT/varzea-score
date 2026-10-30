@@ -122,8 +122,9 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
       }
 
       const rows = await signupApi.listSignups(window.id);
-      const entries = rows.map(signupRowToEntry);
-      const goalkeeperRowIds = new Set(rows.filter((row) => row.wantsGoalkeeper).map((row) => row.signupId));
+      const confirmedRows = rows.filter((row) => row.status === "confirmed");
+      const entries = confirmedRows.map(signupRowToEntry);
+      const goalkeeperRowIds = new Set(confirmedRows.filter((row) => row.wantsGoalkeeper).map((row) => row.signupId));
 
       setPlayers((prev) => mergeSignupEntries(prev, entries.filter((entry) => !goalkeeperRowIds.has(entry.signupId!))));
       setGoalkeepers((prev) => mergeSignupEntries(prev, entries.filter((entry) => goalkeeperRowIds.has(entry.signupId!))));
@@ -138,9 +139,9 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleOpenSignupWindow(title: string) {
+  async function handleOpenSignupWindow(title: string, lineLimit: number | null, goalkeeperLimit: number | null) {
     try {
-      await signupApi.openWindow(title);
+      await signupApi.openWindow(title, lineLimit, goalkeeperLimit);
       await refreshSignups();
       setSignupStatus("Lista aberta para auto-confirmacao.");
     } catch (error) {

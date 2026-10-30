@@ -1,4 +1,4 @@
-import type { Team } from "../types/player";
+import type { SignupWindow, Team } from "../types/player";
 
 const TEAM_EMOJI = ["🟢", "🔵", "🟡", "🔴", "🟣", "🟠"];
 
@@ -25,4 +25,9 @@ export function buildShareText(teams: Team[], includeGoalkeepers: boolean): stri
   lines.push("Estrelas por time: " + teams.map((t, i) => `T${i + 1}: ${t.totalStars}⭐`).join(" | "));
 
   return lines.join("\n");
+}
+
+/** Monta o texto pronto para colar no grupo do WhatsApp convidando para a lista de presença. */
+export function buildSignupShareText(signupWindow: SignupWindow, url: string): string {
+  return `Fala pessoal! Lista aberta para a pelada de ${signupWindow.title}. Acesse o link para garantir sua vaga: ${url}`;
 }
