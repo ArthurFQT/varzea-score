@@ -12,7 +12,7 @@ interface PasteStepProps {
   signupWindow: SignupWindow | null;
   signupStatus: string;
   confirmedCount: number;
-  onOpenSignupWindow: (title: string) => void;
+  onOpenSignupWindow: (title: string, lineLimit: number | null, goalkeeperLimit: number | null) => void;
   onCloseSignupWindow: () => void;
   onRefreshSignups: () => void;
 }
