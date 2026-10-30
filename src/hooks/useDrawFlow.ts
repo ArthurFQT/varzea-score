@@ -138,14 +138,26 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleOpenSignupWindow(title: string) {
+  async function handleOpenSignupWindow(input: signupApi.OpenWindowInput) {
     try {
-      await signupApi.openWindow(title);
+      await signupApi.openWindow(input);
       await refreshSignups();
       setSignupStatus("Lista aberta para auto-confirmacao.");
     } catch (error) {
       console.error("Nao foi possivel abrir a lista", error);
       setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel abrir a lista.");
+    }
+  }
+
+  async function handleUpdateSignupWindow(input: Partial<signupApi.OpenWindowInput>) {
+    if (!signupWindow) return;
+    try {
+      const updated = await signupApi.updateWindowDetails(signupWindow.id, input);
+      setSignupWindow(updated);
+      setSignupStatus("Detalhes da lista atualizados.");
+    } catch (error) {
+      console.error("Nao foi possivel atualizar a lista", error);
+      setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel atualizar a lista.");
     }
   }
 
@@ -463,6 +475,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     openPrepareScreen,
     handleParse,
     handleOpenSignupWindow,
+    handleUpdateSignupWindow,
     handleCloseSignupWindow,
     handleLinkSignupToPlayer,
     refreshSignups,

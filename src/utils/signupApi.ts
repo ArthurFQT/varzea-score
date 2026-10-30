@@ -1,14 +1,28 @@
-import type { SignupRow, SignupWindow } from "../types/player";
+import type { SignupEventType, SignupRow, SignupWindow } from "../types/player";
 import { apiRequest } from "./apiClient";
+
+export interface OpenWindowInput {
+  title: string;
+  eventType?: SignupEventType;
+  scheduledAt?: string | null;
+  formatNotes?: string | null;
+}
 
 export function getOpenWindow(): Promise<SignupWindow | null> {
   return apiRequest<SignupWindow | null>("/signups/window");
 }
 
-export function openWindow(title: string): Promise<SignupWindow> {
+export function openWindow(input: OpenWindowInput): Promise<SignupWindow> {
   return apiRequest<SignupWindow>("/signups/window", {
     method: "POST",
-    body: JSON.stringify({ title }),
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateWindowDetails(windowId: string, input: Partial<OpenWindowInput>): Promise<SignupWindow> {
+  return apiRequest<SignupWindow>(`/signups/window/${windowId}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
   });
 }
 

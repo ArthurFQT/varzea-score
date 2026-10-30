@@ -14,6 +14,7 @@ import {
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
 export const userRole = pgEnum("user_role", ["admin", "player"]);
 export const signupWindowStatus = pgEnum("signup_window_status", ["open", "closed"]);
+export const signupEventType = pgEnum("signup_event_type", ["pelada", "tournament"]);
 
 export const users = pgTable(
   "users",
@@ -123,6 +124,9 @@ export const signupWindows = pgTable("signup_windows", {
   id: uuid("id").defaultRandom().primaryKey(),
   title: varchar("title", { length: 160 }).notNull(),
   status: signupWindowStatus("status").notNull().default("open"),
+  eventType: signupEventType("event_type").notNull().default("pelada"),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  formatNotes: varchar("format_notes", { length: 500 }),
   drawEventId: uuid("draw_event_id").references(() => drawEvents.id, { onDelete: "set null" }),
   createdByUserId: uuid("created_by_user_id")
     .notNull()

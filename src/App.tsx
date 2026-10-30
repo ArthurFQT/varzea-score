@@ -78,6 +78,7 @@ export default function App() {
           signupStatus={drawFlow.signupStatus}
           confirmedCount={drawFlow.players.filter((p) => p.signupId).length + drawFlow.goalkeepers.filter((g) => g.signupId).length}
           onOpenSignupWindow={drawFlow.handleOpenSignupWindow}
+          onUpdateSignupWindow={drawFlow.handleUpdateSignupWindow}
           onCloseSignupWindow={drawFlow.handleCloseSignupWindow}
           onRefreshSignups={drawFlow.refreshSignups}
         />

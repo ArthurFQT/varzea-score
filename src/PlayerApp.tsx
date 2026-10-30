@@ -1,4 +1,4 @@
-import { CheckCircle2, LogOut } from "lucide-react";
+import { CheckCircle2, LogOut, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Alert } from "./components/ui/Alert";
 import { Button } from "./components/ui/Button";
@@ -108,8 +108,23 @@ export default function PlayerApp() {
         {!loading && signupWindow && (
           <Card variant="pennant" className="flex flex-col gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">Pelada</p>
+              <div className="flex items-center gap-2">
+                <p className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">
+                  {signupWindow.eventType === "tournament" ? "Torneio" : "Pelada"}
+                </p>
+                {signupWindow.eventType === "tournament" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-600">
+                    <Trophy size={12} aria-hidden="true" /> Torneio
+                  </span>
+                )}
+              </div>
               <p className="font-[var(--font-display)] text-2xl font-semibold">{signupWindow.title}</p>
+              {signupWindow.scheduledAt && (
+                <p className="mt-1 text-xs text-[var(--ink-soft)]">
+                  {new Date(signupWindow.scheduledAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                </p>
+              )}
+              {signupWindow.formatNotes && <p className="mt-1 text-xs text-[var(--ink-soft)]">{signupWindow.formatNotes}</p>}
             </div>
 
             {confirmed && (
