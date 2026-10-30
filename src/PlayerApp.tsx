@@ -98,7 +98,7 @@ export default function PlayerApp() {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
-      <div className="relative mx-auto max-w-sm px-4 py-10 pb-28">
+      <div className="relative mx-auto max-w-sm px-4 py-10">
         <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-4">
           <div className="flex min-w-0 items-center gap-3">
             <div
@@ -116,6 +116,8 @@ export default function PlayerApp() {
             Sair
           </Button>
         </header>
+
+        <Tabs items={NAV_ITEMS} value={screen} onChange={setScreen} variant="pill" className="mb-4" />
 
         {screen === "perfil" && <PlayerProfileScreen />}
         {screen === "elenco" && <RosterScreen />}
@@ -192,8 +194,6 @@ export default function PlayerApp() {
           </Card>
         )}
       </div>
-
-      <Tabs items={NAV_ITEMS} value={screen} onChange={setScreen} variant="bottom-nav" />
     </div>
   );
 }
