@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../../hooks/useAuth";
+import type { ClaimablePlayer } from "../../types/player";
+import { getClaimablePlayers } from "../../utils/authApi";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
@@ -11,14 +13,35 @@ interface LoginScreenProps {
   onBack?: () => void;
 }
 
+const NOT_LISTED = "__not_listed__";
+
 export function LoginScreen({ onBack }: LoginScreenProps) {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
+  const [claimablePlayers, setClaimablePlayers] = useState<ClaimablePlayer[]>([]);
+  const [playerKey, setPlayerKey] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (mode !== "register") return;
+    let active = true;
+    getClaimablePlayers()
+      .then((list) => {
+        if (active) setClaimablePlayers(list);
+      })
+      .catch(() => {
+        if (active) setClaimablePlayers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [mode]);
+
+  const showNameField = claimablePlayers.length === 0 || playerKey === NOT_LISTED;
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -29,7 +52,7 @@ export function LoginScreen({ onBack }: LoginScreenProps) {
       if (mode === "login") {
         await login(email, password);
       } else {
-        await register(email, password, name);
+        await register(email, password, showNameField ? name : null, showNameField ? null : playerKey || null);
       }
     } catch (submitError) {
       setError(submitError instanceof Error ? submitError.message : "Algo deu errado.");
@@ -84,7 +107,29 @@ export function LoginScreen({ onBack }: LoginScreenProps) {
             </button>
           </div>
 
-          {mode === "register" && (
+          {mode === "register" && claimablePlayers.length > 0 && (
+            <label className="block text-xs text-[var(--ink-soft)]">
+              Quem é você?
+              <select
+                value={playerKey}
+                onChange={(event) => setPlayerKey(event.target.value)}
+                required
+                className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-3 text-base text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--brand)]"
+              >
+                <option value="" disabled>
+                  Selecione seu nome na lista
+                </option>
+                {claimablePlayers.map((player) => (
+                  <option key={player.key} value={player.key}>
+                    {player.name}
+                  </option>
+                ))}
+                <option value={NOT_LISTED}>Não encontrei meu nome</option>
+              </select>
+            </label>
+          )}
+
+          {mode === "register" && showNameField && (
             <TextField
               label="Nome"
               value={name}

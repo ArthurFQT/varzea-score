@@ -2,6 +2,7 @@ import { count, eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { db } from "../../db/client.js";
 import { users } from "../../db/schema.js";
+import { claimPlayer, getPlayerByKey } from "../players/playerRepository.js";
 import type { PublicUser, RegisterInput, UserRole } from "./authSchemas.js";
 
 const SALT_ROUNDS = 10;
@@ -17,13 +18,37 @@ export async function countUsers(filter?: { role?: UserRole }) {
 }
 
 export async function createUser(input: RegisterInput): Promise<PublicUser> {
+  let name = input.name?.trim();
+
+  if (input.playerKey) {
+    const player = await getPlayerByKey(input.playerKey);
+    if (!player) {
+      throw Object.assign(new Error("Jogador não encontrado"), { statusCode: 404 });
+    }
+    if (player.userId) {
+      throw Object.assign(new Error("Esse perfil já foi vinculado a outra conta"), { statusCode: 409 });
+    }
+    // O nome de exibição vem do perfil do banco, não do que o usuário digitar, para travar duplicidade/zombaria.
+    name = player.name;
+  }
+
+  if (!name) {
+    throw Object.assign(new Error("Informe seu nome"), { statusCode: 400 });
+  }
+
   const passwordHash = await bcrypt.hash(input.password, SALT_ROUNDS);
   const role: UserRole = (await countUsers()) === 0 ? "admin" : "player";
 
-  const [row] = await db
-    .insert(users)
-    .values({ email: input.email, passwordHash, name: input.name, role })
-    .returning();
+  const [row] = await db.insert(users).values({ email: input.email, passwordHash, name, role }).returning();
+
+  if (input.playerKey) {
+    const claimed = await claimPlayer(input.playerKey, row.id);
+    if (!claimed) {
+      // Perfil foi vinculado por outra conta entre a checagem e agora (sem transação no neon-http);
+      // a conta já foi criada, um admin resolve o vínculo depois pelo painel.
+      console.warn(`Nao foi possivel vincular o jogador ${input.playerKey} ao usuario ${row.id}: ja estava vinculado.`);
+    }
+  }
 
   return toPublicUser(row);
 }

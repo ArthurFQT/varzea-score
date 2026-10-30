@@ -15,6 +15,7 @@ export const matchStatus = pgEnum("match_status", ["scheduled", "running", "fini
 export const userRole = pgEnum("user_role", ["admin", "player"]);
 export const signupWindowStatus = pgEnum("signup_window_status", ["open", "closed"]);
 export const signupStatus = pgEnum("signup_status", ["confirmed", "waiting"]);
+export const playerPosition = pgEnum("player_position", ["line", "goalkeeper"]);
 
 export const users = pgTable(
   "users",
@@ -36,6 +37,7 @@ export const players = pgTable(
     key: varchar("key", { length: 160 }).primaryKey(),
     name: varchar("name", { length: 160 }).notNull(),
     stars: integer("stars").notNull(),
+    preferredPosition: playerPosition("preferred_position").notNull().default("line"),
     inPlayerDatabase: boolean("in_player_database").notNull().default(true),
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

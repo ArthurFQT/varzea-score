@@ -19,6 +19,13 @@ export function savePlayerStars(key: string, stars: PlayerDatabase[string]["star
   });
 }
 
+export function savePlayerPosition(key: string, preferredPosition: NonNullable<PlayerDatabase[string]["preferredPosition"]>): Promise<void> {
+  return apiRequest<void>(`/players/${encodeURIComponent(key)}/position`, {
+    method: "PATCH",
+    body: JSON.stringify({ preferredPosition }),
+  });
+}
+
 export function deletePlayer(key: string): Promise<void> {
   return apiRequest<void>(`/players/${encodeURIComponent(key)}`, { method: "DELETE" });
 }
@@ -44,7 +51,7 @@ export function downloadPlayerDatabase(db: PlayerDatabase): void {
   URL.revokeObjectURL(url);
 }
 
-function isValidRecord(value: unknown): value is { name: string; stars: number } {
+function isValidRecord(value: unknown): value is { name: string; stars: number; preferredPosition?: string } {
   if (!value || typeof value !== "object") return false;
   const record = value as Record<string, unknown>;
   return (
@@ -53,7 +60,8 @@ function isValidRecord(value: unknown): value is { name: string; stars: number }
     typeof record.stars === "number" &&
     Number.isInteger(record.stars) &&
     record.stars >= 1 &&
-    record.stars <= 5
+    record.stars <= 5 &&
+    (record.preferredPosition === undefined || record.preferredPosition === "line" || record.preferredPosition === "goalkeeper")
   );
 }
 
@@ -71,7 +79,11 @@ export function parseImportedDatabase(raw: unknown): ImportResult {
   if (raw && typeof raw === "object") {
     for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
       if (isValidRecord(value)) {
-        database[key] = { name: value.name, stars: value.stars as PlayerDatabase[string]["stars"] };
+        database[key] = {
+          name: value.name,
+          stars: value.stars as PlayerDatabase[string]["stars"],
+          preferredPosition: value.preferredPosition as PlayerDatabase[string]["preferredPosition"],
+        };
         validCount += 1;
       } else {
         skippedCount += 1;

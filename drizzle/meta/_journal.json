@@ -50,13 +50,6 @@
       "when": 1793253307211,
       "tag": "0006_burly_natasha_romanoff",
       "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1793321486795,
-      "tag": "0007_perpetual_bedlam",
-      "breakpoints": true
     }
   ]
 }
