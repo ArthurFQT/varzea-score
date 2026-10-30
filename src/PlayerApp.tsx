@@ -1,16 +1,28 @@
-import { CheckCircle2, Clock, LogOut, Trophy } from "lucide-react";
+import { CheckCircle2, ClipboardList, Clock, LogOut, Trophy, UserCircle2, Users } from "lucide-react";
 import { useEffect, useState } from "react";
+import { PlayerProfileScreen } from "./components/player/PlayerProfileScreen";
+import { RosterScreen } from "./components/player/RosterScreen";
 import { Alert } from "./components/ui/Alert";
 import { Button } from "./components/ui/Button";
 import { Card } from "./components/ui/Card";
 import { Checkbox } from "./components/ui/Checkbox";
 import { Logo } from "./components/ui/Logo";
+import { Tabs, type TabItem } from "./components/ui/Tabs";
 import { useAuth } from "./hooks/useAuth";
 import * as signupApi from "./utils/signupApi";
 import type { SignupWindow } from "./types/player";
 
+type PlayerScreen = "lista" | "perfil" | "elenco";
+
+const NAV_ITEMS: TabItem<PlayerScreen>[] = [
+  { key: "lista", label: "Lista", icon: ClipboardList },
+  { key: "perfil", label: "Perfil", icon: UserCircle2 },
+  { key: "elenco", label: "Elenco", icon: Users },
+];
+
 export default function PlayerApp() {
   const { user, logout } = useAuth();
+  const [screen, setScreen] = useState<PlayerScreen>("lista");
   const [loading, setLoading] = useState(true);
   const [signupWindow, setSignupWindow] = useState<SignupWindow | null>(null);
   const [confirmed, setConfirmed] = useState(false);
@@ -86,7 +98,7 @@ export default function PlayerApp() {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
-      <div className="relative mx-auto max-w-sm px-4 py-10">
+      <div className="relative mx-auto max-w-sm px-4 py-10 pb-28">
         <header className="app-card mb-4 flex items-center justify-between gap-3 rounded-2xl p-4">
           <div className="flex min-w-0 items-center gap-3">
             <div
@@ -105,15 +117,18 @@ export default function PlayerApp() {
           </Button>
         </header>
 
-        {loading && <Card className="text-center text-sm text-[var(--ink-soft)]">Carregando...</Card>}
+        {screen === "perfil" && <PlayerProfileScreen />}
+        {screen === "elenco" && <RosterScreen />}
 
-        {!loading && !signupWindow && (
+        {screen === "lista" && loading && <Card className="text-center text-sm text-[var(--ink-soft)]">Carregando...</Card>}
+
+        {screen === "lista" && !loading && !signupWindow && (
           <Card className="text-center text-sm text-[var(--ink-soft)]">
             Nenhuma lista aberta no momento. Volte quando o organizador abrir a próxima pelada.
           </Card>
         )}
 
-        {!loading && signupWindow && (
+        {screen === "lista" && !loading && signupWindow && (
           <Card variant="pennant" className="flex flex-col gap-4">
             <div>
               <div className="flex items-center gap-2">
@@ -177,6 +192,8 @@ export default function PlayerApp() {
           </Card>
         )}
       </div>
+
+      <Tabs items={NAV_ITEMS} value={screen} onChange={setScreen} variant="bottom-nav" />
     </div>
   );
 }
