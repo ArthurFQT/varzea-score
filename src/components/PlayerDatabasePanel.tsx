@@ -1,7 +1,7 @@
 import { Download, LoaderCircle, Trash2, Upload, Users, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useConfirmDialog } from "../hooks/useConfirmDialog";
-import type { PlayerDatabase, Stars } from "../types/player";
+import type { PlayerDatabase, PlayerPosition, Stars } from "../types/player";
 import { downloadPlayerDatabase, parseImportedDatabase } from "../utils/playerStorage";
 import { StarPicker } from "./StarPicker";
 import { Alert } from "./ui/Alert";
@@ -12,12 +12,13 @@ import { SectionHeader } from "./ui/SectionHeader";
 interface PlayerDatabasePanelProps {
   db: PlayerDatabase;
   onUpdateStars: (key: string, stars: Stars) => void;
+  onUpdatePosition: (key: string, preferredPosition: PlayerPosition) => void;
   onRemove: (key: string) => Promise<void>;
   onImport: (incoming: PlayerDatabase) => void;
   onClose: () => void;
 }
 
-export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onClose }: PlayerDatabasePanelProps) {
+export function PlayerDatabasePanel({ db, onUpdateStars, onUpdatePosition, onRemove, onImport, onClose }: PlayerDatabasePanelProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [importMessage, setImportMessage] = useState("");
   const [removeMessage, setRemoveMessage] = useState("");
@@ -120,6 +121,20 @@ export function PlayerDatabasePanel({ db, onUpdateStars, onRemove, onImport, onC
             <div key={player.key} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
               <span className="min-w-28 flex-1 truncate text-sm">{player.name}</span>
               <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    onUpdatePosition(player.key, player.preferredPosition === "goalkeeper" ? "line" : "goalkeeper")
+                  }
+                  className={`rounded-full border px-2 py-1 text-[11px] font-semibold transition-colors ${
+                    player.preferredPosition === "goalkeeper"
+                      ? "border-[var(--brand)] bg-[var(--brand)]/10 text-[var(--brand)]"
+                      : "border-[var(--border)] text-[var(--ink-soft)]"
+                  }`}
+                  title="Alternar posição preferencial"
+                >
+                  {player.preferredPosition === "goalkeeper" ? "Goleiro" : "Linha"}
+                </button>
                 <StarPicker value={player.stars} onChange={(n) => onUpdateStars(player.key, n)} />
                 <button
                   type="button"

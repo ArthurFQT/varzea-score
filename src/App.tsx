@@ -22,7 +22,16 @@ export default function App() {
   const [showDbPanel, setShowDbPanel] = useState(false);
   const [showUsersPanel, setShowUsersPanel] = useState(false);
 
-  const { db, loaded: dbLoaded, error: dbError, rateMany, updateStars, removePlayer, importDatabase } = usePlayerDatabase();
+  const {
+    db,
+    loaded: dbLoaded,
+    error: dbError,
+    rateMany,
+    updateStars,
+    updatePosition,
+    removePlayer,
+    importDatabase,
+  } = usePlayerDatabase();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const { prompt, dialog: promptDialog } = usePromptDialog();
   const { copied, copy } = useCopyToClipboard();
@@ -48,6 +57,7 @@ export default function App() {
         <PlayerDatabasePanel
           db={db}
           onUpdateStars={updateStars}
+          onUpdatePosition={updatePosition}
           onRemove={removePlayer}
           onImport={importDatabase}
           onClose={() => setShowDbPanel(false)}
@@ -78,6 +88,8 @@ export default function App() {
           signupStatus={drawFlow.signupStatus}
           confirmedCount={drawFlow.players.filter((p) => p.signupId).length + drawFlow.goalkeepers.filter((g) => g.signupId).length}
           onOpenSignupWindow={drawFlow.handleOpenSignupWindow}
+          onUpdateSignupWindow={drawFlow.handleUpdateSignupWindow}
+          onUpdateSignupWindowLimits={drawFlow.handleUpdateSignupWindowLimits}
           onCloseSignupWindow={drawFlow.handleCloseSignupWindow}
           onRefreshSignups={drawFlow.refreshSignups}
         />

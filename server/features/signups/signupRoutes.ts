@@ -5,20 +5,61 @@ import {
   closeSignupWindow,
   getMySignup,
   getOpenSignupWindow,
+  getWindowCounts,
   linkSignupToPlayer,
   listSignupsForWindow,
   openSignupWindow,
+  updateSignupWindowDetails,
+  updateSignupWindowLimits,
   upsertSignup,
   withdrawSignup,
 } from "./signupRepository.js";
-import { confirmSchema, linkPlayerSchema, openWindowSchema } from "./signupSchemas.js";
+import {
+  confirmSchema,
+  linkPlayerSchema,
+  openWindowSchema,
+  updateLimitsSchema,
+  updateWindowDetailsSchema,
+} from "./signupSchemas.js";
 
 export const signupRoutes = Router();
 
 signupRoutes.post("/window", requireAdmin, async (request, response, next) => {
   try {
-    const { title } = openWindowSchema.parse(request.body);
-    response.status(201).json(await openSignupWindow(title, request.user!.id));
+    const { title, lineLimit, goalkeeperLimit, eventType, scheduledAt, formatNotes } = openWindowSchema.parse(request.body);
+    response
+      .status(201)
+      .json(await openSignupWindow(title, request.user!.id, { lineLimit, goalkeeperLimit, eventType, scheduledAt, formatNotes }));
+  } catch (error) {
+    next(error);
+  }
+});
+
+signupRoutes.patch("/window/:windowId/limits", requireAdmin, async (request, response, next) => {
+  try {
+    const { windowId } = uuidParams("windowId").parse(request.params);
+    const { lineLimit, goalkeeperLimit } = updateLimitsSchema.parse(request.body);
+    const window = await updateSignupWindowLimits(windowId, lineLimit, goalkeeperLimit);
+    if (!window) {
+      response.status(404).json({ error: "Signup window not found" });
+      return;
+    }
+    response.json(window);
+  } catch (error) {
+    next(error);
+  }
+});
+
+signupRoutes.patch("/window/:windowId", requireAdmin, async (request, response, next) => {
+  try {
+    const { windowId } = uuidParams("windowId").parse(request.params);
+    const details = updateWindowDetailsSchema.parse(request.body);
+    const window = await updateSignupWindowDetails(windowId, details);
+    if (!window) {
+      response.status(404).json({ error: "Signup window not found" });
+      return;
+    }
+    response.json(window);
   } catch (error) {
     next(error);
   }
@@ -41,7 +82,22 @@ signupRoutes.post("/window/close", requireAdmin, async (_request, response, next
 signupRoutes.get("/window", requireAuth, async (_request, response, next) => {
   try {
     const window = await getOpenSignupWindow();
-    response.json(window ? { id: window.id, title: window.title } : null);
+    if (!window) {
+      response.json(null);
+      return;
+    }
+
+    const counts = await getWindowCounts(window.id);
+    response.json({
+      id: window.id,
+      title: window.title,
+      lineLimit: window.lineLimit,
+      goalkeeperLimit: window.goalkeeperLimit,
+      eventType: window.eventType,
+      scheduledAt: window.scheduledAt,
+      formatNotes: window.formatNotes,
+      ...counts,
+    });
   } catch (error) {
     next(error);
   }

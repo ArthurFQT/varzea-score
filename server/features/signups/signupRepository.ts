@@ -1,15 +1,54 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { players, signupWindows, signups, users } from "../../db/schema.js";
 
-export async function openSignupWindow(title: string, createdByUserId: string) {
+export interface OpenSignupWindowOptions {
+  lineLimit?: number | null;
+  goalkeeperLimit?: number | null;
+  eventType?: "pelada" | "tournament";
+  scheduledAt?: Date | null;
+  formatNotes?: string | null;
+}
+
+export async function openSignupWindow(title: string, createdByUserId: string, options: OpenSignupWindowOptions = {}) {
   await db
     .update(signupWindows)
     .set({ status: "closed", closedAt: new Date() })
     .where(eq(signupWindows.status, "open"));
 
-  const [window] = await db.insert(signupWindows).values({ title, createdByUserId }).returning();
+  const [window] = await db
+    .insert(signupWindows)
+    .values({
+      title,
+      createdByUserId,
+      lineLimit: options.lineLimit ?? null,
+      goalkeeperLimit: options.goalkeeperLimit ?? null,
+      eventType: options.eventType ?? "pelada",
+      scheduledAt: options.scheduledAt ?? null,
+      formatNotes: options.formatNotes ?? null,
+    })
+    .returning();
   return window;
+}
+
+export async function updateSignupWindowDetails(
+  windowId: string,
+  details: { title?: string; eventType?: "pelada" | "tournament"; scheduledAt?: Date | null; formatNotes?: string | null }
+) {
+  const patch: Record<string, unknown> = {};
+  if (details.title !== undefined) patch.title = details.title;
+  if (details.eventType !== undefined) patch.eventType = details.eventType;
+  if (details.scheduledAt !== undefined) patch.scheduledAt = details.scheduledAt;
+  if (details.formatNotes !== undefined) patch.formatNotes = details.formatNotes;
+
+  if (Object.keys(patch).length === 0) {
+    const [current] = await db.select().from(signupWindows).where(eq(signupWindows.id, windowId));
+    return current ?? null;
+  }
+
+  const [window] = await db.update(signupWindows).set(patch).where(eq(signupWindows.id, windowId)).returning();
+
+  return window ?? null;
 }
 
 export async function closeSignupWindow(id: string) {
@@ -33,30 +72,164 @@ export async function getOpenSignupWindow() {
   return window ?? null;
 }
 
+/** Conta vagas confirmadas e na espera por posição (linha/goleiro) para uma lista. */
+export async function getWindowCounts(windowId: string) {
+  const rows = await db
+    .select({ wantsGoalkeeper: signups.wantsGoalkeeper, status: signups.status, total: count() })
+    .from(signups)
+    .where(and(eq(signups.signupWindowId, windowId), isNull(signups.withdrawnAt)))
+    .groupBy(signups.wantsGoalkeeper, signups.status);
+
+  const counts = { lineConfirmed: 0, lineWaiting: 0, goalkeeperConfirmed: 0, goalkeeperWaiting: 0 };
+  for (const row of rows) {
+    const key = row.wantsGoalkeeper
+      ? row.status === "confirmed"
+        ? "goalkeeperConfirmed"
+        : "goalkeeperWaiting"
+      : row.status === "confirmed"
+        ? "lineConfirmed"
+        : "lineWaiting";
+    counts[key] = row.total;
+  }
+  return counts;
+}
+
+/** Promove o primeiro da espera de uma posição (linha ou goleiro) para confirmado. */
+async function promoteNextFromWaitlist(windowId: string, wantsGoalkeeper: boolean) {
+  const [next] = await db
+    .select()
+    .from(signups)
+    .where(
+      and(
+        eq(signups.signupWindowId, windowId),
+        eq(signups.wantsGoalkeeper, wantsGoalkeeper),
+        eq(signups.status, "waiting"),
+        isNull(signups.withdrawnAt)
+      )
+    )
+    .orderBy(asc(signups.confirmedAt))
+    .limit(1);
+
+  if (!next) return null;
+
+  const [promoted] = await db.update(signups).set({ status: "confirmed" }).where(eq(signups.id, next.id)).returning();
+  return promoted ?? null;
+}
+
+async function countConfirmed(windowId: string, wantsGoalkeeper: boolean, excludeUserId?: string) {
+  const conditions = [
+    eq(signups.signupWindowId, windowId),
+    eq(signups.wantsGoalkeeper, wantsGoalkeeper),
+    eq(signups.status, "confirmed"),
+    isNull(signups.withdrawnAt),
+  ];
+
+  const rows = await db
+    .select({ userId: signups.userId })
+    .from(signups)
+    .where(and(...conditions));
+
+  return excludeUserId ? rows.filter((row) => row.userId !== excludeUserId).length : rows.length;
+}
+
+/** Libera vagas da espera até preencher o limite atual (chamado quando o admin aumenta o limite). */
+async function fillVacancies(windowId: string, wantsGoalkeeper: boolean, limit: number | null) {
+  const [{ total: waitingCount }] = await db
+    .select({ total: count() })
+    .from(signups)
+    .where(
+      and(
+        eq(signups.signupWindowId, windowId),
+        eq(signups.wantsGoalkeeper, wantsGoalkeeper),
+        eq(signups.status, "waiting"),
+        isNull(signups.withdrawnAt)
+      )
+    );
+
+  let confirmedCount = limit === null ? 0 : await countConfirmed(windowId, wantsGoalkeeper);
+
+  for (let i = 0; i < waitingCount; i += 1) {
+    if (limit !== null && confirmedCount >= limit) break;
+    const promoted = await promoteNextFromWaitlist(windowId, wantsGoalkeeper);
+    if (!promoted) break;
+    confirmedCount += 1;
+  }
+}
+
+export async function updateSignupWindowLimits(
+  windowId: string,
+  lineLimit: number | null | undefined,
+  goalkeeperLimit: number | null | undefined
+) {
+  const [window] = await db
+    .update(signupWindows)
+    .set({
+      ...(lineLimit !== undefined ? { lineLimit } : {}),
+      ...(goalkeeperLimit !== undefined ? { goalkeeperLimit } : {}),
+    })
+    .where(eq(signupWindows.id, windowId))
+    .returning();
+
+  if (!window) return null;
+
+  if (lineLimit !== undefined) await fillVacancies(windowId, false, window.lineLimit);
+  if (goalkeeperLimit !== undefined) await fillVacancies(windowId, true, window.goalkeeperLimit);
+
+  return window;
+}
+
 export async function upsertSignup(windowId: string, userId: string, wantsGoalkeeper: boolean) {
   const [window] = await db.select().from(signupWindows).where(eq(signupWindows.id, windowId));
   if (!window || window.status !== "open") {
     throw Object.assign(new Error("Signup window is not open"), { statusCode: 409 });
   }
 
+  const [existing] = await db
+    .select()
+    .from(signups)
+    .where(and(eq(signups.signupWindowId, windowId), eq(signups.userId, userId)));
+
+  const previousConfirmedRole =
+    existing && !existing.withdrawnAt && existing.status === "confirmed" ? existing.wantsGoalkeeper : null;
+
+  const limit = wantsGoalkeeper ? window.goalkeeperLimit : window.lineLimit;
+  const confirmedAhead = await countConfirmed(windowId, wantsGoalkeeper, userId);
+  const status = limit === null || confirmedAhead < limit ? "confirmed" : "waiting";
+
   const [signup] = await db
     .insert(signups)
-    .values({ signupWindowId: windowId, userId, wantsGoalkeeper })
+    .values({ signupWindowId: windowId, userId, wantsGoalkeeper, status })
     .onConflictDoUpdate({
       target: [signups.signupWindowId, signups.userId],
-      set: { wantsGoalkeeper, withdrawnAt: null, confirmedAt: new Date() },
+      set: { wantsGoalkeeper, status, withdrawnAt: null, confirmedAt: new Date() },
     })
     .returning();
+
+  // Trocou de posição (linha <-> goleiro) e liberou uma vaga confirmada na posição anterior.
+  if (previousConfirmedRole !== null && previousConfirmedRole !== wantsGoalkeeper) {
+    await promoteNextFromWaitlist(windowId, previousConfirmedRole);
+  }
 
   return signup;
 }
 
 export async function withdrawSignup(windowId: string, userId: string) {
+  const [existing] = await db
+    .select()
+    .from(signups)
+    .where(and(eq(signups.signupWindowId, windowId), eq(signups.userId, userId), isNull(signups.withdrawnAt)));
+
+  if (!existing) return null;
+
   const [signup] = await db
     .update(signups)
     .set({ withdrawnAt: new Date() })
-    .where(and(eq(signups.signupWindowId, windowId), eq(signups.userId, userId)))
+    .where(eq(signups.id, existing.id))
     .returning();
+
+  if (existing.status === "confirmed") {
+    await promoteNextFromWaitlist(windowId, existing.wantsGoalkeeper);
+  }
 
   return signup ?? null;
 }
@@ -67,7 +240,26 @@ export async function getMySignup(windowId: string, userId: string) {
     .from(signups)
     .where(and(eq(signups.signupWindowId, windowId), eq(signups.userId, userId), isNull(signups.withdrawnAt)));
 
-  return signup ?? null;
+  if (!signup) return null;
+  if (signup.status !== "waiting") return { ...signup, waitlistPosition: null };
+
+  // Posição entre os jogadores na espera da mesma posição, ordenado por quem confirmou primeiro.
+  const waitingSameRole = await db
+    .select({ id: signups.id, confirmedAt: signups.confirmedAt })
+    .from(signups)
+    .where(
+      and(
+        eq(signups.signupWindowId, windowId),
+        eq(signups.wantsGoalkeeper, signup.wantsGoalkeeper),
+        eq(signups.status, "waiting"),
+        isNull(signups.withdrawnAt)
+      )
+    )
+    .orderBy(asc(signups.confirmedAt));
+
+  const position = waitingSameRole.findIndex((row) => row.id === signup.id) + 1;
+
+  return { ...signup, waitlistPosition: position > 0 ? position : null };
 }
 
 export async function listSignupsForWindow(windowId: string) {
@@ -77,6 +269,7 @@ export async function listSignupsForWindow(windowId: string) {
       userId: signups.userId,
       userName: users.name,
       wantsGoalkeeper: signups.wantsGoalkeeper,
+      status: signups.status,
       confirmedAt: signups.confirmedAt,
       linkedPlayerKey: signups.playerKey,
       linkedPlayerName: players.name,

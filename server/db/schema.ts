@@ -14,6 +14,9 @@ import {
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
 export const userRole = pgEnum("user_role", ["admin", "player"]);
 export const signupWindowStatus = pgEnum("signup_window_status", ["open", "closed"]);
+export const signupStatus = pgEnum("signup_status", ["confirmed", "waiting"]);
+export const playerPosition = pgEnum("player_position", ["line", "goalkeeper"]);
+export const signupEventType = pgEnum("signup_event_type", ["pelada", "tournament"]);
 
 export const users = pgTable(
   "users",
@@ -35,6 +38,7 @@ export const players = pgTable(
     key: varchar("key", { length: 160 }).primaryKey(),
     name: varchar("name", { length: 160 }).notNull(),
     stars: integer("stars").notNull(),
+    preferredPosition: playerPosition("preferred_position").notNull().default("line"),
     inPlayerDatabase: boolean("in_player_database").notNull().default(true),
     userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -123,6 +127,11 @@ export const signupWindows = pgTable("signup_windows", {
   id: uuid("id").defaultRandom().primaryKey(),
   title: varchar("title", { length: 160 }).notNull(),
   status: signupWindowStatus("status").notNull().default("open"),
+  lineLimit: integer("line_limit"),
+  goalkeeperLimit: integer("goalkeeper_limit"),
+  eventType: signupEventType("event_type").notNull().default("pelada"),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  formatNotes: varchar("format_notes", { length: 500 }),
   drawEventId: uuid("draw_event_id").references(() => drawEvents.id, { onDelete: "set null" }),
   createdByUserId: uuid("created_by_user_id")
     .notNull()
@@ -143,6 +152,7 @@ export const signups = pgTable(
       .references(() => users.id),
     playerKey: varchar("player_key", { length: 160 }).references(() => players.key, { onDelete: "set null" }),
     wantsGoalkeeper: boolean("wants_goalkeeper").notNull().default(false),
+    status: signupStatus("status").notNull().default("confirmed"),
     confirmedAt: timestamp("confirmed_at", { withTimezone: true }).defaultNow().notNull(),
     withdrawnAt: timestamp("withdrawn_at", { withTimezone: true }),
   },

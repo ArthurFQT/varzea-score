@@ -1,4 +1,4 @@
-import { CheckCircle2, LogOut } from "lucide-react";
+import { CheckCircle2, Clock, LogOut, Trophy } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Alert } from "./components/ui/Alert";
 import { Button } from "./components/ui/Button";
@@ -14,6 +14,8 @@ export default function PlayerApp() {
   const [loading, setLoading] = useState(true);
   const [signupWindow, setSignupWindow] = useState<SignupWindow | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [waitlisted, setWaitlisted] = useState(false);
+  const [waitlistPosition, setWaitlistPosition] = useState<number | null>(null);
   const [wantsGoalkeeper, setWantsGoalkeeper] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -27,10 +29,15 @@ export default function PlayerApp() {
 
       if (openWindow) {
         const mine = await signupApi.getMySignup(openWindow.id);
-        setConfirmed(Boolean(mine && !mine.withdrawnAt));
+        const isActive = Boolean(mine && !mine.withdrawnAt);
+        setConfirmed(isActive && mine?.status === "confirmed");
+        setWaitlisted(isActive && mine?.status === "waiting");
+        setWaitlistPosition(mine?.waitlistPosition ?? null);
         setWantsGoalkeeper(mine?.wantsGoalkeeper ?? false);
       } else {
         setConfirmed(false);
+        setWaitlisted(false);
+        setWaitlistPosition(null);
         setWantsGoalkeeper(false);
       }
     } catch {
@@ -51,8 +58,7 @@ export default function PlayerApp() {
     setError(null);
     try {
       await signupApi.confirmSignup(signupWindow.id, nextWantsGoalkeeper);
-      setConfirmed(true);
-      setWantsGoalkeeper(nextWantsGoalkeeper);
+      await load();
     } catch {
       setError("A lista pode ter fechado. Atualizando...");
       await load();
@@ -68,6 +74,8 @@ export default function PlayerApp() {
     try {
       await signupApi.withdrawSignup(signupWindow.id);
       setConfirmed(false);
+      setWaitlisted(false);
+      setWaitlistPosition(null);
     } catch {
       setError("Não foi possível desfazer a confirmação. Tente de novo.");
     } finally {
@@ -108,8 +116,28 @@ export default function PlayerApp() {
         {!loading && signupWindow && (
           <Card variant="pennant" className="flex flex-col gap-4">
             <div>
-              <p className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">Pelada</p>
+              <div className="flex items-center gap-2">
+                <p className="text-xs uppercase tracking-wide text-[var(--ink-soft)]">
+                  {signupWindow.eventType === "tournament" ? "Torneio" : "Pelada"}
+                </p>
+                {signupWindow.eventType === "tournament" && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-amber-600">
+                    <Trophy size={12} aria-hidden="true" /> Torneio
+                  </span>
+                )}
+              </div>
               <p className="font-[var(--font-display)] text-2xl font-semibold">{signupWindow.title}</p>
+              {signupWindow.scheduledAt && (
+                <p className="mt-1 text-xs text-[var(--ink-soft)]">
+                  {new Date(signupWindow.scheduledAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}
+                </p>
+              )}
+              {signupWindow.formatNotes && <p className="mt-1 text-xs text-[var(--ink-soft)]">{signupWindow.formatNotes}</p>}
+              <p className="mt-1 text-xs text-[var(--ink-soft)]">
+                Linha: {signupWindow.lineConfirmed}
+                {signupWindow.lineLimit !== null ? `/${signupWindow.lineLimit}` : ""} · Goleiros: {signupWindow.goalkeeperConfirmed}
+                {signupWindow.goalkeeperLimit !== null ? `/${signupWindow.goalkeeperLimit}` : ""}
+              </p>
             </div>
 
             {confirmed && (
@@ -119,18 +147,25 @@ export default function PlayerApp() {
               </div>
             )}
 
+            {waitlisted && (
+              <div className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-600">
+                <Clock size={18} aria-hidden="true" />
+                Na lista de espera{waitlistPosition ? ` · posição ${waitlistPosition}` : ""}
+              </div>
+            )}
+
             <Checkbox
               checked={wantsGoalkeeper}
               onChange={(checked) => {
                 setWantsGoalkeeper(checked);
-                if (confirmed) void handleConfirm(checked);
+                if (confirmed || waitlisted) void handleConfirm(checked);
               }}
               label="Quero jogar de goleiro"
             />
 
             {error && <Alert tone="error">{error}</Alert>}
 
-            {confirmed ? (
+            {confirmed || waitlisted ? (
               <Button variant="danger" disabled={saving} onClick={handleWithdraw}>
                 {saving ? "Aguarde..." : "Desistir da pelada"}
               </Button>

@@ -17,8 +17,8 @@ export function AuthProvider({ initialUser, children }: AuthProviderProps) {
       const loggedInUser = await authApi.login(email, password);
       setUser(loggedInUser);
     },
-    async register(email, password, name) {
-      const newUser = await authApi.register(email, password, name);
+    async register(email, password, name, playerKey) {
+      const newUser = await authApi.register(email, password, name, playerKey);
       setUser(newUser);
     },
     async logout() {

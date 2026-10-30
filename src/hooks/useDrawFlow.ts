@@ -122,8 +122,9 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
       }
 
       const rows = await signupApi.listSignups(window.id);
-      const entries = rows.map(signupRowToEntry);
-      const goalkeeperRowIds = new Set(rows.filter((row) => row.wantsGoalkeeper).map((row) => row.signupId));
+      const confirmedRows = rows.filter((row) => row.status === "confirmed");
+      const entries = confirmedRows.map(signupRowToEntry);
+      const goalkeeperRowIds = new Set(confirmedRows.filter((row) => row.wantsGoalkeeper).map((row) => row.signupId));
 
       setPlayers((prev) => mergeSignupEntries(prev, entries.filter((entry) => !goalkeeperRowIds.has(entry.signupId!))));
       setGoalkeepers((prev) => mergeSignupEntries(prev, entries.filter((entry) => goalkeeperRowIds.has(entry.signupId!))));
@@ -138,14 +139,39 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function handleOpenSignupWindow(title: string) {
+  async function handleOpenSignupWindow(input: signupApi.OpenWindowInput) {
     try {
-      await signupApi.openWindow(title);
+      await signupApi.openWindow(input);
       await refreshSignups();
       setSignupStatus("Lista aberta para auto-confirmacao.");
     } catch (error) {
       console.error("Nao foi possivel abrir a lista", error);
       setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel abrir a lista.");
+    }
+  }
+
+  async function handleUpdateSignupWindow(input: Partial<signupApi.OpenWindowInput>) {
+    if (!signupWindow) return;
+    try {
+      const updated = await signupApi.updateWindowDetails(signupWindow.id, input);
+      setSignupWindow(updated);
+      setSignupStatus("Detalhes da lista atualizados.");
+    } catch (error) {
+      console.error("Nao foi possivel atualizar a lista", error);
+      setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel atualizar a lista.");
+    }
+  }
+
+  async function handleUpdateSignupWindowLimits(lineLimit: number | null, goalkeeperLimit: number | null) {
+    if (!signupWindow) return;
+    try {
+      const updated = await signupApi.updateWindowLimits(signupWindow.id, lineLimit, goalkeeperLimit);
+      setSignupWindow(updated);
+      setSignupStatus("Vagas atualizadas.");
+      await refreshSignups();
+    } catch (error) {
+      console.error("Nao foi possivel atualizar as vagas", error);
+      setSignupStatus(error instanceof Error ? error.message : "Nao foi possivel atualizar as vagas.");
     }
   }
 
@@ -463,6 +489,8 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     openPrepareScreen,
     handleParse,
     handleOpenSignupWindow,
+    handleUpdateSignupWindow,
+    handleUpdateSignupWindowLimits,
     handleCloseSignupWindow,
     handleLinkSignupToPlayer,
     refreshSignups,
