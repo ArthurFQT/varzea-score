@@ -10,6 +10,48 @@ export interface ClaimablePlayer {
   preferredPosition: PlayerPosition;
 }
 
+/** Jogador do elenco, visível a qualquer jogador logado. Nunca traz estrelas. */
+export interface RosterPlayer {
+  key: string;
+  name: string;
+  preferredPosition: PlayerPosition;
+}
+
+/** Perfil do jogador vinculado à conta logada. Nunca traz estrelas. */
+export interface MyPlayerProfile {
+  key: string;
+  name: string;
+  preferredPosition: PlayerPosition;
+}
+
+export interface PlayerHistoryEntry {
+  drawEventId: string;
+  title: string;
+  createdAt: string;
+  teamName: string;
+  matchesPlayed: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goals: number;
+  assists: number;
+}
+
+export interface PlayerHistorySummary {
+  peladas: number;
+  matches: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goals: number;
+  assists: number;
+}
+
+export interface PlayerHistoryResponse {
+  entries: PlayerHistoryEntry[];
+  summary: PlayerHistorySummary;
+}
+
 /** Uma linha extraída da lista colada, antes de virar um jogador confirmado. */
 export interface ParsedEntry {
   id: string;

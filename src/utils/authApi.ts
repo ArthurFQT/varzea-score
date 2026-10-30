@@ -1,4 +1,4 @@
-import type { ClaimablePlayer } from "../types/player";
+import type { ClaimablePlayer, MyPlayerProfile, PlayerHistoryResponse } from "../types/player";
 import { apiRequest } from "./apiClient";
 
 export type UserRole = "admin" | "player";
@@ -35,6 +35,14 @@ export function logout() {
 export async function getMe() {
   const { user } = await apiRequest<{ user: AuthUser | null }>("/auth/me");
   return user;
+}
+
+export function getMyPlayerProfile() {
+  return apiRequest<MyPlayerProfile | null>("/auth/me/player");
+}
+
+export function getMyPlayerHistory() {
+  return apiRequest<PlayerHistoryResponse>("/auth/me/history");
 }
 
 export function listUsers() {

@@ -84,6 +84,21 @@ export async function getPlayerByKey(key: string) {
   return row ?? null;
 }
 
+export async function getPlayerByUserId(userId: string) {
+  const [row] = await db.select().from(players).where(eq(players.userId, userId));
+  return row ?? null;
+}
+
+/** Elenco visível a qualquer jogador logado: nome e posição apenas, nunca estrelas. */
+export async function listRoster() {
+  const rows = await db
+    .select({ key: players.key, name: players.name, preferredPosition: players.preferredPosition })
+    .from(players)
+    .where(eq(players.inPlayerDatabase, true))
+    .orderBy(asc(players.name));
+  return rows;
+}
+
 /** Vincula um perfil preexistente à conta recém-criada, só se ainda estiver livre. */
 export async function claimPlayer(key: string, userId: string) {
   const [claimed] = await db

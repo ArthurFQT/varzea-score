@@ -2,11 +2,13 @@ import { Router } from "express";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { loginSchema, registerSchema, updateRoleSchema } from "./authSchemas.js";
 import { createUser, findUserByEmail, findUserById, listUsers, updateUserRole, verifyPassword } from "./authRepository.js";
-import { listClaimablePlayers } from "../players/playerRepository.js";
+import { getPlayerByUserId, listClaimablePlayers } from "../players/playerRepository.js";
+import { getPlayerHistory } from "../players/playerHistoryRepository.js";
 import {
   SESSION_COOKIE,
   clearSessionCookie,
   requireAdmin,
+  requireAuth,
   setSessionCookie,
   signSession,
   verifySession,
@@ -85,6 +87,46 @@ authRoutes.get("/me", async (request, response, next) => {
     }
 
     response.json({ user: { id: userRow.id, email: userRow.email, name: userRow.name, role: userRow.role } });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Perfil do jogador vinculado à conta logada: nome e posição apenas, nunca estrelas.
+authRoutes.get("/me/player", requireAuth, async (request, response, next) => {
+  try {
+    const player = await getPlayerByUserId(request.user!.id);
+    response.json(
+      player ? { key: player.key, name: player.name, preferredPosition: player.preferredPosition } : null
+    );
+  } catch (error) {
+    next(error);
+  }
+});
+
+authRoutes.get("/me/history", requireAuth, async (request, response, next) => {
+  try {
+    const player = await getPlayerByUserId(request.user!.id);
+    if (!player) {
+      response.json({ entries: [], summary: { peladas: 0, matches: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0 } });
+      return;
+    }
+
+    const entries = await getPlayerHistory(player.key);
+    const summary = entries.reduce(
+      (total, entry) => ({
+        peladas: total.peladas + 1,
+        matches: total.matches + entry.matchesPlayed,
+        wins: total.wins + entry.wins,
+        draws: total.draws + entry.draws,
+        losses: total.losses + entry.losses,
+        goals: total.goals + entry.goals,
+        assists: total.assists + entry.assists,
+      }),
+      { peladas: 0, matches: 0, wins: 0, draws: 0, losses: 0, goals: 0, assists: 0 }
+    );
+
+    response.json({ entries, summary });
   } catch (error) {
     next(error);
   }
