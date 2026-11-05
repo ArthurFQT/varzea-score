@@ -1,6 +1,6 @@
 import { Square } from "lucide-react";
 import type { MatchRecord, Team } from "../../types/player";
-import { teamColorFor } from "../../utils/teamColors";
+import { defaultTeamName, teamColorFor } from "../../utils/teamColors";
 import { Alert } from "../ui/Alert";
 import { GoalEntryWizard } from "./GoalEntryWizard";
 import { GoalList } from "./GoalList";
@@ -79,7 +79,7 @@ export function LiveMatchScreen({
               >
                 {(homeTeam?.name || "T1").slice(0, 2).toUpperCase()}
               </div>
-              <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{homeTeam?.name || "Time 1"}</p>
+              <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{homeTeam?.name || defaultTeamName(homeTeam?.color, 0)}</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-4">
               <strong key={`home-${match.homeScore}`} className="anim-pop min-w-[1ch] text-4xl font-black tabular-nums tracking-tight sm:text-6xl">
@@ -96,7 +96,7 @@ export function LiveMatchScreen({
               >
                 {(awayTeam?.name || "T2").slice(0, 2).toUpperCase()}
               </div>
-              <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{awayTeam?.name || "Time 2"}</p>
+              <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{awayTeam?.name || defaultTeamName(awayTeam?.color, 1)}</p>
             </div>
           </div>
 

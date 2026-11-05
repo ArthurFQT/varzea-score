@@ -1,5 +1,6 @@
 import type { DrawSummary, RatedPlayer, SavedDraw, Team } from "../types/player";
 import { apiRequest } from "./apiClient";
+import { defaultTeamName } from "./teamColors";
 
 function toPayloadTeam(team: Team, index: number) {
   const players: (RatedPlayer & { isGoalkeeper: boolean })[] = team.players.map((player) => ({
@@ -14,7 +15,7 @@ function toPayloadTeam(team: Team, index: number) {
 
   return {
     id: team.id,
-    name: team.name || `Time ${index + 1}`,
+    name: team.name || defaultTeamName(team.color, index),
     captainPlayerKey: team.captainPlayerKey || null,
     totalStars: team.totalStars,
     color: team.color ?? null,

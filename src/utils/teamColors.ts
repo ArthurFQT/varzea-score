@@ -78,3 +78,13 @@ export function teamColorFor(color: TeamColorKey | null | undefined, fallbackInd
 export function teamColorHex(color: TeamColorKey | null | undefined, fallbackIndex = 0): string {
   return teamColorFor(color, fallbackIndex).hex;
 }
+
+/** Nome padrão do time baseado na cor (ex: "Time Branco"), usado sempre que ninguém digitou um nome próprio. */
+export function defaultTeamName(color: TeamColorKey | null | undefined, fallbackIndex = 0): string {
+  return `Time ${teamColorFor(color, fallbackIndex).label}`;
+}
+
+/** Nome exibido do time: o que foi digitado prevalece, senão cai no nome padrão pela cor. */
+export function resolveTeamName(team: { name?: string | null; color?: TeamColorKey | null }, fallbackIndex = 0): string {
+  return team.name?.trim() || defaultTeamName(team.color, fallbackIndex);
+}
