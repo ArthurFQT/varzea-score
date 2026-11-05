@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { boolean, check, integer, pgEnum, pgTable, primaryKey, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
+export const teamColor = pgEnum("team_color", ["branco", "amarelo", "azul", "preto"]);
 
 export const players = pgTable(
   "players",
@@ -32,6 +33,7 @@ export const teams = pgTable("teams", {
   captainPlayerKey: varchar("captain_player_key", { length: 160 }).references(() => players.key, { onDelete: "set null" }),
   totalStars: integer("total_stars").notNull().default(0),
   sortOrder: integer("sort_order").notNull(),
+  color: teamColor("color"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
