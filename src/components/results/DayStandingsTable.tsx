@@ -1,7 +1,7 @@
 import { ListOrdered } from "lucide-react";
 import type { Team } from "../../types/player";
 import type { DayStanding } from "../../utils/dayResults";
-import { teamColorForIndex } from "../../utils/teamColors";
+import { teamColorFor } from "../../utils/teamColors";
 import { Card } from "../ui/Card";
 import { SectionHeader } from "../ui/SectionHeader";
 
@@ -28,12 +28,12 @@ export function DayStandingsTable({ standings, teams }: DayStandingsTableProps) 
           <tbody className="anim-stagger">
             {standings.map((standing, index) => {
               const teamIndex = teams.findIndex((team) => team.id === standing.team.id);
-              const color = teamColorForIndex(teamIndex < 0 ? index : teamIndex);
+              const color = teamColorFor(standing.team.color, teamIndex < 0 ? index : teamIndex);
               return (
                 <tr key={standing.team.id} className={`border-t border-zinc-800 ${index === 0 ? "bg-emerald-500/5" : ""}`}>
                   <td className="py-2">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className={`size-1.5 rounded-full bg-current ${color.text}`} aria-hidden="true" />
+                      <span className={`size-2.5 rounded-full ${color.chipBg} ${color.chipRing}`} aria-hidden="true" />
                       <span className="font-bold text-zinc-300">{index + 1}º</span>
                     </span>
                   </td>

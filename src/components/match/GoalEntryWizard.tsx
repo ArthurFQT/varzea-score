@@ -1,6 +1,7 @@
-import { Check, ChevronLeft, CircleUserRound, Footprints, UsersRound } from "lucide-react";
+import { Check, ChevronLeft, CircleUserRound, Footprints, Shirt } from "lucide-react";
 import { useState } from "react";
 import type { MatchRecord, Team } from "../../types/player";
+import { teamColorFor } from "../../utils/teamColors";
 
 interface GoalEntryWizardProps {
   match: MatchRecord;
@@ -88,22 +89,27 @@ export function GoalEntryWizard({
 
       {goalFlow.step === "team" && (
         <div className="grid grid-cols-2 gap-2">
-          {[homeTeam, awayTeam].filter((team): team is Team => Boolean(team)).map((team) => (
-            <button
-              key={team.id}
-              type="button"
-              disabled={match.status !== "running"}
-              onClick={() => {
-                onScoringTeamChange(team.id || "");
-                onScorerChange("");
-                updateGoalFlow({ assistPlayerKey: "", step: "scorer" });
-              }}
-              className="flex min-h-16 items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-left hover:border-emerald-500/60 hover:bg-emerald-950/40 disabled:opacity-40"
-            >
-              <UsersRound size={17} className="shrink-0 text-emerald-400" />
-              <span className="min-w-0 truncate text-sm font-bold">{team.name || "Time"}</span>
-            </button>
-          ))}
+          {[homeTeam, awayTeam].filter((team): team is Team => Boolean(team)).map((team, index) => {
+            const color = teamColorFor(team.color, index);
+            return (
+              <button
+                key={team.id}
+                type="button"
+                disabled={match.status !== "running"}
+                onClick={() => {
+                  onScoringTeamChange(team.id || "");
+                  onScorerChange("");
+                  updateGoalFlow({ assistPlayerKey: "", step: "scorer" });
+                }}
+                className={`flex min-h-16 items-center gap-2 rounded-xl border border-zinc-700 bg-zinc-900 px-3 py-2 text-left ring-1 ring-inset hover:bg-zinc-800/60 disabled:opacity-40 ${color.ring}`}
+              >
+                <span className={`grid size-7 shrink-0 place-items-center rounded-full ${color.chipBg} ${color.chipRing}`}>
+                  <Shirt size={14} className={color.chipText} />
+                </span>
+                <span className="min-w-0 truncate text-sm font-bold">{team.name || "Time"}</span>
+              </button>
+            );
+          })}
         </div>
       )}
 

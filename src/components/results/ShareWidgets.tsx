@@ -1,7 +1,7 @@
 import { Share2 } from "lucide-react";
 import type { Team } from "../../types/player";
 import type { DayLeaderboardEntry, DayStanding } from "../../utils/dayResults";
-import { teamAccentHexForIndex } from "../../utils/teamColors";
+import { teamColorHex } from "../../utils/teamColors";
 import { drawChampionCard, drawStandingsCard, drawTopAssistCard, drawTopScorerCard } from "../../utils/storyCard";
 import { Card } from "../ui/Card";
 import { SectionHeader } from "../ui/SectionHeader";
@@ -74,7 +74,7 @@ export function ShareWidgets({ drawTitle, teams, standings, topScorer, topAssist
                 rows: standings.map((standing) => ({
                   name: standing.team.name || "Time",
                   wins: standing.wins,
-                  colorHex: teamAccentHexForIndex(teams.findIndex((team) => team.id === standing.team.id)),
+                  colorHex: teamColorHex(standing.team.color, teams.findIndex((team) => team.id === standing.team.id)),
                 })),
               })
             }
