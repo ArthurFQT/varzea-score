@@ -1,5 +1,6 @@
 import { Square } from "lucide-react";
 import type { MatchRecord, Team } from "../../types/player";
+import { teamColorFor } from "../../utils/teamColors";
 import { Alert } from "../ui/Alert";
 import { GoalEntryWizard } from "./GoalEntryWizard";
 import { GoalList } from "./GoalList";
@@ -53,6 +54,8 @@ export function LiveMatchScreen({
   }
 
   const goals = match.goals || [];
+  const homeColor = teamColorFor(homeTeam?.color, 0);
+  const awayColor = teamColorFor(awayTeam?.color, 1);
 
   return (
     <div className="anim-fade-up space-y-4">
@@ -71,7 +74,9 @@ export function LiveMatchScreen({
 
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-5">
             <div className="min-w-0 text-center">
-              <div className="mx-auto mb-2 grid size-10 place-items-center rounded-xl border border-zinc-700/70 bg-zinc-800/70 text-xs font-black text-zinc-300 sm:size-12">
+              <div
+                className={`mx-auto mb-2 grid size-10 place-items-center rounded-xl text-xs font-black sm:size-12 ${homeColor.chipBg} ${homeColor.chipText} ${homeColor.chipRing} ${homeColor.glow}`}
+              >
                 {(homeTeam?.name || "T1").slice(0, 2).toUpperCase()}
               </div>
               <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{homeTeam?.name || "Time 1"}</p>
@@ -86,7 +91,9 @@ export function LiveMatchScreen({
               </strong>
             </div>
             <div className="min-w-0 text-center">
-              <div className="mx-auto mb-2 grid size-10 place-items-center rounded-xl border border-zinc-700/70 bg-zinc-800/70 text-xs font-black text-zinc-300 sm:size-12">
+              <div
+                className={`mx-auto mb-2 grid size-10 place-items-center rounded-xl text-xs font-black sm:size-12 ${awayColor.chipBg} ${awayColor.chipText} ${awayColor.chipRing} ${awayColor.glow}`}
+              >
                 {(awayTeam?.name || "T2").slice(0, 2).toUpperCase()}
               </div>
               <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{awayTeam?.name || "Time 2"}</p>

@@ -17,6 +17,7 @@ interface SavedTeamPlayerRow extends Record<string, unknown> {
   captain_player_key: string | null;
   total_stars: number;
   team_order: number;
+  team_color: string | null;
   player_key: string | null;
   player_name: string | null;
   player_stars: 1 | 2 | 3 | 4 | 5 | null;
@@ -99,6 +100,7 @@ async function getDrawDetailById(drawEventId: string) {
       t.captain_player_key,
       t.total_stars,
       t.sort_order as team_order,
+      t.color as team_color,
       p.key as player_key,
       p.name as player_name,
       p.stars as player_stars,
@@ -120,6 +122,7 @@ async function getDrawDetailById(drawEventId: string) {
     captainPlayerKey: string | null;
     totalStars: number;
     order: number;
+    color: string | null;
     players: unknown[];
     goalkeeper: unknown | null;
   }>();
@@ -132,6 +135,7 @@ async function getDrawDetailById(drawEventId: string) {
         captainPlayerKey: row.captain_player_key,
         totalStars: row.total_stars,
         order: row.team_order,
+        color: row.team_color,
         players: [],
         goalkeeper: null,
       });
@@ -183,6 +187,7 @@ async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]
         captainPlayerKey: team.captainPlayerKey || null,
         totalStars: team.totalStars,
         sortOrder: teamIndex,
+        color: team.color || null,
       }))
     )
     .returning();
@@ -210,6 +215,7 @@ async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]
       name: savedTeam.name,
       captainPlayerKey: savedTeam.captainPlayerKey,
       totalStars: savedTeam.totalStars,
+      color: savedTeam.color,
       players: team.players,
     };
   });
@@ -248,6 +254,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
     .select({
       id: teams.id,
       sortOrder: teams.sortOrder,
+      color: teams.color,
     })
     .from(teams)
     .where(eq(teams.drawEventId, drawEventId));
@@ -267,6 +274,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
                 captainPlayerKey: team.captainPlayerKey || null,
                 totalStars: team.totalStars,
                 sortOrder: teamIndex,
+                color: team.color || null,
               })
               .where(eq(teams.id, existingTeam.id))
               .returning()
@@ -280,6 +288,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
                 captainPlayerKey: team.captainPlayerKey || null,
                 totalStars: team.totalStars,
                 sortOrder: teamIndex,
+                color: team.color || null,
               })
               .returning()
           )[0];
@@ -302,6 +311,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
         name: savedTeam.name,
         captainPlayerKey: savedTeam.captainPlayerKey,
         totalStars: savedTeam.totalStars,
+        color: savedTeam.color,
         players: team.players,
       };
     })

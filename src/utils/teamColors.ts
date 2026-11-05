@@ -1,25 +1,80 @@
+import type { TeamColorKey } from "../types/player";
+
 export interface TeamColor {
-  ring: string;
+  key: TeamColorKey;
+  label: string;
+  /** Classe de texto/ícone usada em listas e tabelas. */
   text: string;
-  dot: string;
+  /** Ring do card do time (borda de destaque). */
+  ring: string;
+  /** Fundo sólido do "chip" de camisa (ícone/distintivo colorido). */
+  chipBg: string;
+  /** Texto/ícone em cima do chip, para manter contraste. */
+  chipText: string;
+  /** Ring extra no chip, só pra branco/preto não se perderem no fundo. */
+  chipRing: string;
+  /** Brilho (box-shadow) usado nos lugares mais "chamativos", como o placar ao vivo. */
+  glow: string;
+  /** Hex equivalente, para contextos que não aceitam classes Tailwind (canvas). */
+  hex: string;
 }
 
-export const TEAM_COLORS: TeamColor[] = [
-  { ring: "ring-emerald-700", text: "text-emerald-400", dot: "Verde" },
-  { ring: "ring-sky-700", text: "text-sky-400", dot: "Azul" },
-  { ring: "ring-amber-700", text: "text-amber-400", dot: "Amarelo" },
-  { ring: "ring-rose-700", text: "text-rose-400", dot: "Vermelho" },
-  { ring: "ring-violet-700", text: "text-violet-400", dot: "Roxo" },
-  { ring: "ring-orange-700", text: "text-orange-400", dot: "Laranja" },
-];
+export const TEAM_COLOR_KEYS: TeamColorKey[] = ["branco", "amarelo", "azul", "preto"];
 
-/** Hex equivalents of TEAM_COLORS, same order, for contexts that can't use Tailwind classes (canvas). */
-export const TEAM_ACCENT_HEX: string[] = ["#c9f180", "#38bdf8", "#fbbf24", "#fb7185", "#a78bfa", "#fb923c"];
+const TEAM_COLORS: Record<TeamColorKey, TeamColor> = {
+  branco: {
+    key: "branco",
+    label: "Branco",
+    text: "text-zinc-100",
+    ring: "ring-zinc-300/70",
+    chipBg: "bg-white",
+    chipText: "text-zinc-900",
+    chipRing: "ring-2 ring-zinc-900/15",
+    glow: "shadow-[0_0_20px_rgba(255,255,255,0.35)]",
+    hex: "#ffffff",
+  },
+  amarelo: {
+    key: "amarelo",
+    label: "Amarelo",
+    text: "text-amber-300",
+    ring: "ring-amber-400/70",
+    chipBg: "bg-amber-400",
+    chipText: "text-zinc-900",
+    chipRing: "ring-2 ring-amber-200/40",
+    glow: "shadow-[0_0_20px_rgba(251,191,36,0.5)]",
+    hex: "#fbbf24",
+  },
+  azul: {
+    key: "azul",
+    label: "Azul",
+    text: "text-sky-400",
+    ring: "ring-sky-500/70",
+    chipBg: "bg-sky-500",
+    chipText: "text-white",
+    chipRing: "ring-2 ring-sky-200/30",
+    glow: "shadow-[0_0_20px_rgba(14,165,233,0.5)]",
+    hex: "#0ea5e9",
+  },
+  preto: {
+    key: "preto",
+    label: "Preto",
+    text: "text-zinc-300",
+    ring: "ring-zinc-500/70",
+    chipBg: "bg-zinc-950",
+    chipText: "text-white",
+    chipRing: "ring-2 ring-zinc-300/40",
+    glow: "shadow-[0_0_20px_rgba(255,255,255,0.2)]",
+    hex: "#0a0a0a",
+  },
+};
 
-export function teamColorForIndex(index: number): TeamColor {
-  return TEAM_COLORS[index % TEAM_COLORS.length];
+/** Cor do time: usa a escolhida pelo usuário, ou roda entre as 4 pelo índice se ainda não escolheu. */
+export function teamColorFor(color: TeamColorKey | null | undefined, fallbackIndex = 0): TeamColor {
+  const key = color ?? TEAM_COLOR_KEYS[((fallbackIndex % TEAM_COLOR_KEYS.length) + TEAM_COLOR_KEYS.length) % TEAM_COLOR_KEYS.length];
+  return TEAM_COLORS[key];
 }
 
-export function teamAccentHexForIndex(index: number): string {
-  return TEAM_ACCENT_HEX[index % TEAM_ACCENT_HEX.length];
+/** Hex da cor do time, para canvas (figurinhas de story), que não aceita classes Tailwind. */
+export function teamColorHex(color: TeamColorKey | null | undefined, fallbackIndex = 0): string {
+  return teamColorFor(color, fallbackIndex).hex;
 }

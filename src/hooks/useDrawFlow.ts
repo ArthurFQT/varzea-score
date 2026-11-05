@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { AppScreen } from "../components/layout/AppShell";
-import type { ParsedEntry, PlayerDatabase, RatedPlayer, Stars, Step, Team } from "../types/player";
+import type { ParsedEntry, PlayerDatabase, RatedPlayer, Stars, Step, Team, TeamColorKey } from "../types/player";
 import { assignGoalkeepers, balanceOutfieldPlayers } from "../utils/balanceTeams";
+import { TEAM_COLOR_KEYS } from "../utils/teamColors";
 import { loadCurrentDraw, saveDraw as persistDraw, replaceDrawTeams } from "../utils/drawApi";
 import { loadCurrentMatch } from "../utils/matchApi";
 import { normalize } from "../utils/normalize";
@@ -221,6 +222,10 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     );
   }
 
+  function handleTeamColorChange(teamIndex: number, color: TeamColorKey) {
+    setTeams((current) => current?.map((team, index) => (index === teamIndex ? { ...team, color } : team)) || current);
+  }
+
   async function handleSaveTeamEdits() {
     if (!drawEventId || !teams) {
       flashStatus("Sorteie e salve os times antes de gravar edicoes.", 3500);
@@ -301,6 +306,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
       players: [],
       totalStars: 0,
       goalkeeper: null,
+      color: TEAM_COLOR_KEYS[teams.length % TEAM_COLOR_KEYS.length],
     };
     const nextTeams = [...teams, nextTeam];
 
@@ -368,6 +374,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     handleMovePlayer,
     handleTeamNameChange,
     handleCaptainChange,
+    handleTeamColorChange,
     handleSaveTeamEdits,
     handleAddPlayerToTeam,
     handleAddTeam,

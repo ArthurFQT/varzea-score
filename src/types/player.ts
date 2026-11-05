@@ -27,11 +27,15 @@ export interface PlayerRecord {
 /** Banco de jogadores: chave normalizada -> registro. */
 export type PlayerDatabase = Record<string, PlayerRecord>;
 
+/** Cor do uniforme do time, escolhida pelo usuário. */
+export type TeamColorKey = "branco" | "amarelo" | "azul" | "preto";
+
 /** Um time já balanceado, com o total de estrelas somado. */
 export interface Team {
   id?: string;
   name?: string;
   captainPlayerKey?: string | null;
+  color?: TeamColorKey | null;
   players: RatedPlayer[];
   totalStars: number;
   goalkeeper: RatedPlayer | null;

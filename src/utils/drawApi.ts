@@ -17,6 +17,7 @@ function toPayloadTeam(team: Team, index: number) {
     name: team.name || `Time ${index + 1}`,
     captainPlayerKey: team.captainPlayerKey || null,
     totalStars: team.totalStars,
+    color: team.color ?? null,
     players,
   };
 }
@@ -29,6 +30,7 @@ function fromSavedDraw(saved: SavedDraw, currentTeams: Team[]): SavedDraw {
       id: savedTeam.id,
       name: savedTeam.name,
       captainPlayerKey: savedTeam.captainPlayerKey ?? null,
+      color: savedTeam.color ?? currentTeams[index]?.color ?? null,
     })),
   };
 }
