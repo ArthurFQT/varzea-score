@@ -104,6 +104,7 @@ export default function App() {
           onMovePlayer={drawFlow.handleMovePlayer}
           onTeamNameChange={drawFlow.handleTeamNameChange}
           onCaptainChange={drawFlow.handleCaptainChange}
+          onTeamColorChange={drawFlow.handleTeamColorChange}
           onAddPlayerToTeam={drawFlow.handleAddPlayerToTeam}
           onAddTeam={drawFlow.handleAddTeam}
           onSaveEdits={drawFlow.handleSaveTeamEdits}

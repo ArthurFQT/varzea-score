@@ -1,6 +1,6 @@
 import { ChevronLeft, Copy, Play, Plus, Save, Sparkles, UserPlus } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import type { PlayerDatabase, RatedPlayer, Stars, Team } from "../../types/player";
+import type { PlayerDatabase, RatedPlayer, Stars, Team, TeamColorKey } from "../../types/player";
 import { normalize } from "../../utils/normalize";
 import { StarPicker } from "../StarPicker";
 import { Alert } from "../ui/Alert";
@@ -31,6 +31,7 @@ interface TeamsStepProps {
   onMovePlayer: (fromTeamIndex: number, playerId: string, toTeamIndex: number) => void;
   onTeamNameChange: (teamIndex: number, name: string) => void;
   onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
+  onTeamColorChange: (teamIndex: number, color: TeamColorKey) => void;
   onAddPlayerToTeam: (teamIndex: number, name: string, stars: Stars) => void;
   onAddTeam: (name: string) => void;
   onSaveEdits: () => void;
@@ -56,6 +57,7 @@ export function TeamsStep({
   onMovePlayer,
   onTeamNameChange,
   onCaptainChange,
+  onTeamColorChange,
   onAddPlayerToTeam,
   onAddTeam,
   onSaveEdits,
@@ -196,6 +198,7 @@ export function TeamsStep({
                 onMovePlayer={onMovePlayer}
                 onNameChange={onTeamNameChange}
                 onCaptainChange={onCaptainChange}
+                onColorChange={onTeamColorChange}
               />
             ))}
           </div>

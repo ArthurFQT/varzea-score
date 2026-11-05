@@ -1,7 +1,7 @@
-import { Captions, Shield } from "lucide-react";
-import type { Team } from "../../types/player";
+import { Captions, Shield, Shirt } from "lucide-react";
+import type { Team, TeamColorKey } from "../../types/player";
 import { starString } from "../../utils/shareText";
-import { teamColorForIndex } from "../../utils/teamColors";
+import { TEAM_COLOR_KEYS, teamColorFor } from "../../utils/teamColors";
 import { SelectField } from "../ui/SelectField";
 
 interface TeamCardProps {
@@ -12,10 +12,11 @@ interface TeamCardProps {
   onMovePlayer?: (fromTeamIndex: number, playerId: string, toTeamIndex: number) => void;
   onNameChange: (teamIndex: number, name: string) => void;
   onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
+  onColorChange: (teamIndex: number, color: TeamColorKey) => void;
 }
 
-export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange }: TeamCardProps) {
-  const color = teamColorForIndex(index);
+export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange, onColorChange }: TeamCardProps) {
+  const color = teamColorFor(team.color, index);
   const teamName = team.name || `Time ${index + 1}`;
   const moveOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
   const roster = [...team.players, ...(team.goalkeeper ? [team.goalkeeper] : [])];
@@ -23,13 +24,16 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
 
   return (
     <div
-      className={`anim-fade-up rounded-2xl border border-zinc-800 bg-zinc-900 p-4 ring-1 transition-transform duration-200 sm:hover:-translate-y-0.5 ${color.ring}`}
+      className={`anim-fade-up rounded-2xl border border-zinc-800 bg-zinc-900 p-4 ring-2 transition-transform duration-200 sm:hover:-translate-y-0.5 ${color.ring} ${color.glow}`}
     >
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex items-center justify-between mb-2 gap-2">
         <label className="min-w-0 flex-1">
-          <span className={`mb-1 block text-[10px] font-bold uppercase tracking-wider ${color.text}`}>{color.dot} · Nome do time</span>
+          <span className={`mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${color.text}`}>
+            <Shirt size={12} className={`shrink-0 rounded-full p-[1px] ${color.chipBg} ${color.chipRing}`} />
+            {color.label} · Nome do time
+          </span>
           <input
-            aria-label={`Nome do ${color.dot}`}
+            aria-label={`Nome do time ${color.label}`}
             value={teamName}
             onChange={(event) => onNameChange(index, event.target.value)}
             maxLength={80}
@@ -37,6 +41,31 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
           />
         </label>
         <span className="text-xs text-zinc-500">{team.totalStars} estrelas</span>
+      </div>
+
+      <div className="mb-3 flex items-center gap-2">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Camisa</span>
+        <div className="flex items-center gap-1.5">
+          {TEAM_COLOR_KEYS.map((key) => {
+            const swatch = teamColorFor(key);
+            const isSelected = color.key === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-label={`Camisa ${swatch.label}`}
+                aria-pressed={isSelected}
+                title={swatch.label}
+                onClick={() => onColorChange(index, key)}
+                className={`grid size-7 place-items-center rounded-full ${swatch.chipBg} ${swatch.chipRing} transition-transform ${
+                  isSelected ? "scale-110 ring-2 ring-offset-2 ring-offset-zinc-900 ring-emerald-400" : "opacity-70 hover:opacity-100"
+                }`}
+              >
+                <Shirt size={14} className={swatch.chipText} />
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <label className="mb-3 block">
