@@ -1,5 +1,6 @@
 import { Play, Shuffle } from "lucide-react";
 import type { Team } from "../../types/player";
+import { defaultTeamName } from "../../utils/teamColors";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
 import { Checkbox } from "../ui/Checkbox";
@@ -44,7 +45,7 @@ export function MatchSetupScreen({
   onStart,
 }: MatchSetupScreenProps) {
   const teamOptions = teams.map((team, index) => ({
-    label: team.name || `Time ${index + 1}`,
+    label: team.name || defaultTeamName(team.color, index),
     value: team.id || "",
   }));
 

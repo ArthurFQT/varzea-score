@@ -17,7 +17,7 @@ interface TeamCardProps {
 
 export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange, onColorChange }: TeamCardProps) {
   const color = teamColorFor(team.color, index);
-  const teamName = team.name || `Time ${index + 1}`;
+  const teamName = team.name || `Time ${color.label}`;
   const moveOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
   const roster = [...team.players, ...(team.goalkeeper ? [team.goalkeeper] : [])];
   const captainOptions = roster.map((player) => ({ label: player.name, value: player.key }));
@@ -34,10 +34,11 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
           </span>
           <input
             aria-label={`Nome do time ${color.label}`}
-            value={teamName}
+            value={team.name ?? ""}
             onChange={(event) => onNameChange(index, event.target.value)}
+            placeholder={`Time ${color.label}`}
             maxLength={80}
-            className="w-full rounded-lg border border-zinc-700/70 bg-zinc-950/80 px-2.5 py-2 text-sm font-bold text-zinc-100"
+            className="w-full rounded-lg border border-zinc-700/70 bg-zinc-950/80 px-2.5 py-2 text-sm font-bold text-zinc-100 placeholder:font-normal placeholder:text-zinc-500"
           />
         </label>
         <span className="text-xs text-zinc-500">{team.totalStars} estrelas</span>
