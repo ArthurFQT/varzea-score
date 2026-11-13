@@ -1,3 +1,24 @@
+export function playCountdownTick() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) return;
+
+  const context = new AudioContextClass();
+  const gain = context.createGain();
+  gain.connect(context.destination);
+  gain.gain.setValueAtTime(0.0001, context.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.4, context.currentTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.18);
+
+  const oscillator = context.createOscillator();
+  oscillator.type = "square";
+  oscillator.frequency.setValueAtTime(660, context.currentTime);
+  oscillator.connect(gain);
+  oscillator.start(context.currentTime);
+  oscillator.stop(context.currentTime + 0.18);
+
+  window.setTimeout(() => void context.close(), 300);
+}
+
 export function playMatchEndSound() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
   if (!AudioContextClass) return;

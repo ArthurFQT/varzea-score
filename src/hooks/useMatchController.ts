@@ -3,7 +3,7 @@ import type { SuggestedMatch } from "../components/match/NextMatchSuggestion";
 import type { MatchRecord, Team } from "../types/player";
 import { addExtraTime, addGoal, createMatch, finishMatch, loadCurrentMatch, loadMatches, removeGoal, startMatch } from "../utils/matchApi";
 import { getNextWaitingTeams, getWinnerTeamId } from "../utils/matchQueue";
-import { playMatchEndSound } from "../utils/sounds";
+import { playCountdownTick, playMatchEndSound } from "../utils/sounds";
 import { useMatchStats } from "./useMatchStats";
 
 export type MatchTab = "setup" | "live" | "history" | "stats" | "tournament";
@@ -39,6 +39,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
   const [isStarting, setIsStarting] = useState(false);
   const [isTimeUp, setIsTimeUp] = useState(false);
   const timeEndSoundPlayedRef = useRef<string | null>(null);
+  const countdownTickRef = useRef<string | null>(null);
 
   function changeTab(nextTab: MatchTab) {
     setTab(nextTab);
@@ -174,7 +175,18 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
   }, [match]);
 
   useEffect(() => {
-    if (!match || match.status !== "running" || remainingSeconds !== 0) return;
+    if (!match || match.status !== "running") return;
+
+    if (remainingSeconds > 0 && remainingSeconds <= 5) {
+      const tickKey = `${match.id}-${remainingSeconds}`;
+      if (countdownTickRef.current !== tickKey) {
+        countdownTickRef.current = tickKey;
+        playCountdownTick();
+      }
+      return;
+    }
+
+    if (remainingSeconds !== 0) return;
     if (timeEndSoundPlayedRef.current !== match.id) {
       timeEndSoundPlayedRef.current = match.id;
       playMatchEndSound();
