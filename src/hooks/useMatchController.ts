@@ -3,7 +3,7 @@ import type { SuggestedMatch } from "../components/match/NextMatchSuggestion";
 import type { MatchRecord, Team } from "../types/player";
 import { addExtraTime, addGoal, createMatch, finishMatch, loadCurrentMatch, loadMatches, removeGoal, startMatch } from "../utils/matchApi";
 import { getNextWaitingTeams, getWinnerTeamId } from "../utils/matchQueue";
-import { playCountdownTick, playMatchEndSound } from "../utils/sounds";
+import { playCountdownTick, playMatchEndSound, unlockAudio } from "../utils/sounds";
 import { useMatchStats } from "./useMatchStats";
 
 export type MatchTab = "setup" | "live" | "history" | "stats" | "tournament";
@@ -207,6 +207,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
   async function createAndStartMatch(nextHomeTeamId: string, nextAwayTeamId: string) {
     if (!drawEventId || !nextHomeTeamId || !nextAwayTeamId || nextHomeTeamId === nextAwayTeamId) return;
 
+    unlockAudio();
     setIsStarting(true);
     setMessage("");
     try {
@@ -240,6 +241,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
       return null;
     }
 
+    unlockAudio();
     setIsStarting(true);
     setMessage("");
     try {
