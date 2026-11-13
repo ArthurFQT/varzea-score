@@ -42,9 +42,10 @@ export function AppShell({ screen, onNavigate, onPrepare, showDbPanel, onToggleD
           <Tabs items={NAV_ITEMS} value={screen} onChange={handleTabChange} />
         </div>
 
-        <div className="pb-28 sm:pb-0">{children}</div>
-
-        <VersionFooter />
+        <div className="pb-28 sm:pb-0">
+          {children}
+          <VersionFooter />
+        </div>
       </div>
 
       <BottomTabBar items={NAV_ITEMS} value={screen} onChange={handleTabChange} />
