@@ -8,6 +8,8 @@ import { useMatchStats } from "./useMatchStats";
 
 export type MatchTab = "setup" | "live" | "history" | "stats" | "tournament";
 
+const ANNOYING_VIBRATION_PATTERN = [300, 100, 300, 100, 300, 100, 300, 100, 300, 100, 600];
+
 type ConfirmFn = (options: { title: string; message: string; confirmLabel?: string; destructive?: boolean }) => Promise<boolean>;
 
 interface UseMatchControllerOptions {
@@ -176,7 +178,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
     if (timeEndSoundPlayedRef.current !== match.id) {
       timeEndSoundPlayedRef.current = match.id;
       playMatchEndSound();
-      navigator.vibrate?.([250, 120, 250]);
+      navigator.vibrate?.(ANNOYING_VIBRATION_PATTERN);
     }
     setIsTimeUp(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -294,7 +296,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
       hydrateUpdatedMatch(result.match);
       if (result.match.status === "finished") {
         playMatchEndSound();
-        navigator.vibrate?.([250, 120, 250]);
+        navigator.vibrate?.(ANNOYING_VIBRATION_PATTERN);
       }
       setScorerKey("");
       await refreshMatchHistory();
