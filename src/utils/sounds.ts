@@ -9,13 +9,18 @@ function getAudioContext(): AudioContext | null {
   return sharedContext;
 }
 
-// Mobile browsers only let AudioContext play if resumed inside a real tap; call this from a click handler.
+// iOS re-suspends an idle AudioContext on its own, so this must run on every tap, not just the first.
 export function unlockAudio() {
   const context = getAudioContext();
-  if (!context) return;
-  if (context.state === "suspended") {
-    void context.resume();
-  }
+  if (!context || context.state === "running") return;
+
+  void context.resume();
+
+  const buffer = context.createBuffer(1, 1, context.sampleRate);
+  const source = context.createBufferSource();
+  source.buffer = buffer;
+  source.connect(context.destination);
+  source.start(0);
 }
 
 function playBeeps(offsets: number[], peakGain: number, fadeOutAt: number, toneLength: number, frequency: number) {
@@ -55,9 +60,8 @@ declare global {
 
 if (typeof document !== "undefined") {
   const events: (keyof DocumentEventMap)[] = ["pointerdown", "touchstart", "keydown"];
-  const unlockOnFirstInteraction = () => {
-    unlockAudio();
-    events.forEach((event) => document.removeEventListener(event, unlockOnFirstInteraction));
-  };
-  events.forEach((event) => document.addEventListener(event, unlockOnFirstInteraction, { passive: true }));
+  events.forEach((event) => document.addEventListener(event, unlockAudio, { passive: true }));
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") unlockAudio();
+  });
 }
