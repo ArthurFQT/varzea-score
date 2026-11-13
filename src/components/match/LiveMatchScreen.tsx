@@ -100,8 +100,19 @@ export function LiveMatchScreen({
             </div>
           </div>
 
-          <div className="mx-auto mt-5 flex w-fit items-center gap-2 rounded-full border border-zinc-700/60 bg-zinc-900/70 px-3 py-1.5 text-[11px] text-zinc-400">
-            <span className="font-mono font-bold tabular-nums text-emerald-300">
+          <div
+            className={`mx-auto mt-5 flex w-fit items-center gap-2 rounded-full border text-[11px] text-zinc-400 transition-all duration-300 ${
+              match.status === "running"
+                ? "border-emerald-500/40 bg-emerald-500/10 px-4 py-2 sm:px-3 sm:py-1.5"
+                : "border-zinc-700/60 bg-zinc-900/70 px-3 py-1.5"
+            }`}
+          >
+            <span
+              key={match.status}
+              className={`anim-pop font-mono font-bold tabular-nums text-emerald-300 transition-all duration-300 ${
+                match.status === "running" ? "text-2xl sm:text-2xl" : "text-xs"
+              }`}
+            >
               {match.status === "running" ? timeLabel : match.status === "finished" ? "FIM" : `${match.ruleLimit} min`}
             </span>
             <span className="text-zinc-600">·</span>
