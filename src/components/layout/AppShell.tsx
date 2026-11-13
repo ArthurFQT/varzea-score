@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Tabs, type TabItem } from "../ui/Tabs";
 import { AppHeader } from "./AppHeader";
 import { BottomTabBar } from "./BottomTabBar";
+import { VersionFooter } from "./VersionFooter";
 
 export type AppScreen = "prepare" | "teams" | "match" | "tournament";
 
@@ -42,6 +43,8 @@ export function AppShell({ screen, onNavigate, onPrepare, showDbPanel, onToggleD
         </div>
 
         <div className="pb-28 sm:pb-0">{children}</div>
+
+        <VersionFooter />
       </div>
 
       <BottomTabBar items={NAV_ITEMS} value={screen} onChange={handleTabChange} />

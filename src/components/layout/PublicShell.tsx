@@ -1,5 +1,6 @@
 import { CircleDot } from "lucide-react";
 import type { ReactNode } from "react";
+import { VersionFooter } from "./VersionFooter";
 
 interface PublicShellProps {
   children: ReactNode;
@@ -23,6 +24,8 @@ export function PublicShell({ children }: PublicShellProps) {
         </header>
 
         {children}
+
+        <VersionFooter />
       </div>
     </div>
   );
