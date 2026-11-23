@@ -1,7 +1,8 @@
 import { ChevronLeft, Copy, Play, Plus, Save, Sparkles, UserPlus } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import type { PlayerDatabase, RatedPlayer, Stars, Team } from "../../types/player";
+import type { PlayerDatabase, RatedPlayer, Stars, Team, TeamColorKey } from "../../types/player";
 import { normalize } from "../../utils/normalize";
+import { TEAM_COLOR_KEYS, defaultTeamName } from "../../utils/teamColors";
 import { StarPicker } from "../StarPicker";
 import { Alert } from "../ui/Alert";
 import { Button } from "../ui/Button";
@@ -31,6 +32,7 @@ interface TeamsStepProps {
   onMovePlayer: (fromTeamIndex: number, playerId: string, toTeamIndex: number) => void;
   onTeamNameChange: (teamIndex: number, name: string) => void;
   onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
+  onTeamColorChange: (teamIndex: number, color: TeamColorKey) => void;
   onAddPlayerToTeam: (teamIndex: number, name: string, stars: Stars) => void;
   onAddTeam: (name: string) => void;
   onSaveEdits: () => void;
@@ -56,6 +58,7 @@ export function TeamsStep({
   onMovePlayer,
   onTeamNameChange,
   onCaptainChange,
+  onTeamColorChange,
   onAddPlayerToTeam,
   onAddTeam,
   onSaveEdits,
@@ -68,8 +71,9 @@ export function TeamsStep({
   const [showNewTeamForm, setShowNewTeamForm] = useState(false);
   const [newTeamName, setNewTeamName] = useState("");
   const predictedTeams = Math.max(1, Math.round(outfieldCount / playersPerTeam));
-  const teamOptions = (teams || []).map((team, index) => ({ index, name: team.name || `Time ${index + 1}` }));
+  const teamOptions = (teams || []).map((team, index) => ({ index, name: team.name || defaultTeamName(team.color, index) }));
   const teamSelectOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
+  const nextTeamColor = TEAM_COLOR_KEYS[teamOptions.length % TEAM_COLOR_KEYS.length];
   const playerOptions = Object.entries(playerDatabase)
     .map(([key, player]) => ({ key, ...player }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -92,7 +96,7 @@ export function TeamsStep({
 
   function handleAddTeam(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onAddTeam(newTeamName.trim() || `Time ${teamOptions.length + 1}`);
+    onAddTeam(newTeamName.trim() || defaultTeamName(nextTeamColor, teamOptions.length));
     setNewTeamName("");
     setShowNewTeamForm(false);
     setNewPlayerTeamIndex(teamOptions.length);
@@ -152,7 +156,7 @@ export function TeamsStep({
                 label="Nome do novo time"
                 value={newTeamName}
                 onChange={(event) => setNewTeamName(event.target.value)}
-                placeholder={`Time ${teamOptions.length + 1}`}
+                placeholder={defaultTeamName(nextTeamColor, teamOptions.length)}
               />
               <Button type="submit" fullWidth>
                 <Plus size={16} />
@@ -200,6 +204,7 @@ export function TeamsStep({
                 onMovePlayer={onMovePlayer}
                 onNameChange={onTeamNameChange}
                 onCaptainChange={onCaptainChange}
+                onColorChange={onTeamColorChange}
               />
             ))}
           </div>

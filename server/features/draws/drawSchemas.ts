@@ -5,11 +5,14 @@ const teamPlayerSchema = playerSchema.extend({
   isGoalkeeper: z.boolean().default(false),
 });
 
+export const teamColorSchema = z.enum(["branco", "amarelo", "azul", "preto"]);
+
 export const drawTeamSchema = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(1).max(80),
   captainPlayerKey: z.string().trim().min(1).max(160).nullable().optional(),
   totalStars: z.number().int().min(0),
+  color: teamColorSchema.nullable().optional(),
   players: z.array(teamPlayerSchema).max(30),
 }).superRefine((team, context) => {
   if (team.captainPlayerKey && !team.players.some((player) => player.key === team.captainPlayerKey)) {

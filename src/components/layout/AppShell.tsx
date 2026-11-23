@@ -2,6 +2,7 @@ import { ClipboardList, Radio, Trophy, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { Tabs, type TabItem } from "../ui/Tabs";
 import { AppHeader } from "./AppHeader";
+import { VersionFooter } from "./VersionFooter";
 
 export type AppScreen = "prepare" | "teams" | "match" | "tournament";
 
@@ -76,7 +77,10 @@ export function AppShell({
             })}
           </nav>
 
-          <div className="min-w-0 flex-1 pb-28 sm:pb-0">{children}</div>
+          <div className="min-w-0 flex-1 pb-28 sm:pb-0">
+            {children}
+            <VersionFooter />
+          </div>
         </div>
       </div>
 

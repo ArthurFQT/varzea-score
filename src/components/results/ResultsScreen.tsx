@@ -2,6 +2,7 @@ import { Medal } from "lucide-react";
 import { useState } from "react";
 import type { MatchRecord, SavedDraw } from "../../types/player";
 import { calculateDayAssists, calculateDayScorers, calculateDayStandings } from "../../utils/dayResults";
+import { defaultTeamName } from "../../utils/teamColors";
 import { drawMatchScoreCard } from "../../utils/storyCard";
 import { Modal } from "../ui/Modal";
 import { Podium } from "../ui/Podium";
@@ -55,8 +56,8 @@ export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
               shareText={`${shareHomeTeam?.name || "Time"} ${shareMatch.homeScore} x ${shareMatch.awayScore} ${shareAwayTeam?.name || "Time"} — ${drawTitle}`}
               draw={(canvas) =>
                 drawMatchScoreCard(canvas, {
-                  homeTeamName: shareHomeTeam?.name || "Time 1",
-                  awayTeamName: shareAwayTeam?.name || "Time 2",
+                  homeTeamName: shareHomeTeam?.name || defaultTeamName(shareHomeTeam?.color, 0),
+                  awayTeamName: shareAwayTeam?.name || defaultTeamName(shareAwayTeam?.color, 1),
                   homeScore: shareMatch.homeScore,
                   awayScore: shareMatch.awayScore,
                   finished: shareMatch.status === "finished",

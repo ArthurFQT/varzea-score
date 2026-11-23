@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Logo } from "../ui/Logo";
+import { VersionFooter } from "./VersionFooter";
 
 interface PublicShellProps {
   children: ReactNode;
@@ -28,6 +29,8 @@ export function PublicShell({ children }: PublicShellProps) {
         </header>
 
         {children}
+
+        <VersionFooter />
       </div>
     </div>
   );

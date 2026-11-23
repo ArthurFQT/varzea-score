@@ -1,7 +1,7 @@
-import { Captions, Shield } from "lucide-react";
-import type { Team } from "../../types/player";
+import { Captions, Shield, Shirt } from "lucide-react";
+import type { Team, TeamColorKey } from "../../types/player";
 import { starString } from "../../utils/shareText";
-import { teamBandBackground, teamBandBorder, teamColorForIndex } from "../../utils/teamColors";
+import { TEAM_COLOR_KEYS, teamBandBackground, teamBandBorder, teamColorFor } from "../../utils/teamColors";
 import { SelectField } from "../ui/SelectField";
 
 interface TeamCardProps {
@@ -12,11 +12,12 @@ interface TeamCardProps {
   onMovePlayer?: (fromTeamIndex: number, playerId: string, toTeamIndex: number) => void;
   onNameChange: (teamIndex: number, name: string) => void;
   onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
+  onColorChange: (teamIndex: number, color: TeamColorKey) => void;
 }
 
-export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange }: TeamCardProps) {
-  const color = teamColorForIndex(index);
-  const teamName = team.name || `Time ${index + 1}`;
+export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange, onColorChange }: TeamCardProps) {
+  const color = teamColorFor(team.color, index);
+  const teamName = team.name || `Time ${color.label}`;
   const moveOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
   const roster = [...team.players, ...(team.goalkeeper ? [team.goalkeeper] : [])];
   const captainOptions = roster.map((player) => ({ label: player.name, value: player.key }));
@@ -25,14 +26,18 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
     <div className="anim-fade-up overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-transform duration-200 sm:hover:-translate-y-0.5">
       <div
         className="flex items-center justify-between gap-3 border-b px-4 py-3"
-        style={{ background: teamBandBackground(color.cssVar), borderColor: teamBandBorder(color.cssVar) }}
+        style={{ background: teamBandBackground(color.hex), borderColor: teamBandBorder(color.hex) }}
       >
         <label className="min-w-0 flex-1">
-          <span className={`mb-1 block text-[10px] font-bold uppercase tracking-wider ${color.text}`}>{color.dot} · Nome do time</span>
+          <span className={`mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${color.text}`}>
+            <Shirt size={12} className={`shrink-0 rounded-full p-[1px] ${color.chipBg} ${color.chipRing}`} />
+            {color.label} · Nome do time
+          </span>
           <input
-            aria-label={`Nome do ${color.dot}`}
-            value={teamName}
+            aria-label={`Nome do time ${color.label}`}
+            value={team.name ?? ""}
             onChange={(event) => onNameChange(index, event.target.value)}
+            placeholder={`Time ${color.label}`}
             maxLength={80}
             className="w-full bg-transparent font-[var(--font-display)] text-lg font-bold uppercase tracking-tight text-[var(--ink)] focus:outline-none"
           />
@@ -41,6 +46,31 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
       </div>
 
       <div className="p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--ink-soft)]">Camisa</span>
+          <div className="flex items-center gap-1.5">
+            {TEAM_COLOR_KEYS.map((key) => {
+              const swatch = teamColorFor(key);
+              const isSelected = color.key === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={`Camisa ${swatch.label}`}
+                  aria-pressed={isSelected}
+                  title={swatch.label}
+                  onClick={() => onColorChange(index, key)}
+                  className={`grid size-7 place-items-center rounded-full ${swatch.chipBg} ${swatch.chipRing} transition-transform ${
+                    isSelected ? "scale-110 ring-2 ring-offset-2 ring-offset-[var(--surface)] ring-[var(--accent)]" : "opacity-70 hover:opacity-100"
+                  }`}
+                >
+                  <Shirt size={14} className={swatch.chipText} />
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <label className="mb-3 block">
           <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
             <Captions size={13} /> Capitão
