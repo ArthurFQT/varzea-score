@@ -1,4 +1,5 @@
 import type { RatedPlayer, Team } from "../types/player";
+import { TEAM_COLOR_KEYS } from "./teamColors";
 
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
@@ -27,10 +28,11 @@ export function balanceOutfieldPlayers(players: RatedPlayer[], playersPerTeam: n
 
   const ordered = shuffle(players).sort((a, b) => (b.stars ?? 1) - (a.stars ?? 1));
 
-  const teams: Team[] = Array.from({ length: numTeams }, () => ({
+  const teams: Team[] = Array.from({ length: numTeams }, (_, index) => ({
     players: [],
     totalStars: 0,
     goalkeeper: null,
+    color: TEAM_COLOR_KEYS[index % TEAM_COLOR_KEYS.length],
   }));
 
   for (const player of ordered) {

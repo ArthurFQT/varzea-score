@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { AppScreen } from "../components/layout/AppShell";
-import type { ParsedEntry, PlayerDatabase, RatedPlayer, SignupRow, SignupWindow, Stars, Step, Team } from "../types/player";
+import type { ParsedEntry, PlayerDatabase, RatedPlayer, SignupRow, SignupWindow, Stars, Step, Team, TeamColorKey } from "../types/player";
 import { assignGoalkeepers, balanceOutfieldPlayers } from "../utils/balanceTeams";
+import { TEAM_COLOR_KEYS, defaultTeamName } from "../utils/teamColors";
 import { loadCurrentDraw, saveDraw as persistDraw, replaceDrawTeams } from "../utils/drawApi";
 import { loadCurrentMatch } from "../utils/matchApi";
 import { normalize } from "../utils/normalize";
@@ -27,7 +28,7 @@ function recalculateTeam(team: Team): Team {
 }
 
 function nameTeams(teams: Team[]): Team[] {
-  return teams.map((team, index) => ({ ...team, name: team.name || `Time ${index + 1}` }));
+  return teams.map((team, index) => ({ ...team, name: team.name || defaultTeamName(team.color, index) }));
 }
 
 function signupRowToEntry(row: SignupRow): ParsedEntry {
@@ -344,6 +345,10 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     );
   }
 
+  function handleTeamColorChange(teamIndex: number, color: TeamColorKey) {
+    setTeams((current) => current?.map((team, index) => (index === teamIndex ? { ...team, color } : team)) || current);
+  }
+
   async function handleSaveTeamEdits() {
     if (!drawEventId || !teams) {
       flashStatus("Sorteie e salve os times antes de gravar edicoes.", 3500);
@@ -355,7 +360,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
         drawEventId,
         teams.map((team, index) => ({
           ...recalculateTeam(team),
-          name: team.name?.trim() || `Time ${index + 1}`,
+          name: team.name?.trim() || defaultTeamName(team.color, index),
         }))
       );
       setTeams(saved.teams);
@@ -419,11 +424,13 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
       return;
     }
 
+    const nextColor = TEAM_COLOR_KEYS[teams.length % TEAM_COLOR_KEYS.length];
     const nextTeam: Team = {
-      name: name.trim() || `Time ${teams.length + 1}`,
+      name: name.trim() || defaultTeamName(nextColor, teams.length),
       players: [],
       totalStars: 0,
       goalkeeper: null,
+      color: nextColor,
     };
     const nextTeams = [...teams, nextTeam];
 
@@ -499,6 +506,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     handleMovePlayer,
     handleTeamNameChange,
     handleCaptainChange,
+    handleTeamColorChange,
     handleSaveTeamEdits,
     handleAddPlayerToTeam,
     handleAddTeam,

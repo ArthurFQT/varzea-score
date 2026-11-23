@@ -17,6 +17,7 @@ export const signupWindowStatus = pgEnum("signup_window_status", ["open", "close
 export const signupStatus = pgEnum("signup_status", ["confirmed", "waiting"]);
 export const playerPosition = pgEnum("player_position", ["line", "goalkeeper"]);
 export const signupEventType = pgEnum("signup_event_type", ["pelada", "tournament"]);
+export const teamColor = pgEnum("team_color", ["branco", "amarelo", "azul", "preto"]);
 
 export const users = pgTable(
   "users",
@@ -67,6 +68,7 @@ export const teams = pgTable("teams", {
   captainPlayerKey: varchar("captain_player_key", { length: 160 }).references(() => players.key, { onDelete: "set null" }),
   totalStars: integer("total_stars").notNull().default(0),
   sortOrder: integer("sort_order").notNull(),
+  color: teamColor("color"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

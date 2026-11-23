@@ -3,10 +3,12 @@ import type { SuggestedMatch } from "../components/match/NextMatchSuggestion";
 import type { MatchRecord, Team } from "../types/player";
 import { addExtraTime, addGoal, createMatch, finishMatch, loadCurrentMatch, loadMatches, removeGoal, startMatch } from "../utils/matchApi";
 import { getNextWaitingTeams, getWinnerTeamId } from "../utils/matchQueue";
-import { playMatchEndSound } from "../utils/sounds";
+import { playCountdownTick, playMatchEndSound, unlockAudio } from "../utils/sounds";
 import { useMatchStats } from "./useMatchStats";
 
 export type MatchTab = "setup" | "live" | "history" | "stats" | "tournament";
+
+const ANNOYING_VIBRATION_PATTERN = [300, 100, 300, 100, 300, 100, 300, 100, 300, 100, 600];
 
 type ConfirmFn = (options: { title: string; message: string; confirmLabel?: string; destructive?: boolean }) => Promise<boolean>;
 
@@ -37,6 +39,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
   const [isStarting, setIsStarting] = useState(false);
   const [isTimeUp, setIsTimeUp] = useState(false);
   const timeEndSoundPlayedRef = useRef<string | null>(null);
+  const countdownTickRef = useRef<string | null>(null);
 
   function changeTab(nextTab: MatchTab) {
     setTab(nextTab);
@@ -172,11 +175,22 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
   }, [match]);
 
   useEffect(() => {
-    if (!match || match.status !== "running" || remainingSeconds !== 0) return;
+    if (!match || match.status !== "running") return;
+
+    if (remainingSeconds > 0 && remainingSeconds <= 5) {
+      const tickKey = `${match.id}-${remainingSeconds}`;
+      if (countdownTickRef.current !== tickKey) {
+        countdownTickRef.current = tickKey;
+        playCountdownTick();
+      }
+      return;
+    }
+
+    if (remainingSeconds !== 0) return;
     if (timeEndSoundPlayedRef.current !== match.id) {
       timeEndSoundPlayedRef.current = match.id;
       playMatchEndSound();
-      navigator.vibrate?.([250, 120, 250]);
+      navigator.vibrate?.(ANNOYING_VIBRATION_PATTERN);
     }
     setIsTimeUp(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -193,6 +207,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
   async function createAndStartMatch(nextHomeTeamId: string, nextAwayTeamId: string) {
     if (!drawEventId || !nextHomeTeamId || !nextAwayTeamId || nextHomeTeamId === nextAwayTeamId) return;
 
+    unlockAudio();
     setIsStarting(true);
     setMessage("");
     try {
@@ -226,6 +241,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
       return null;
     }
 
+    unlockAudio();
     setIsStarting(true);
     setMessage("");
     try {
@@ -294,7 +310,7 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
       hydrateUpdatedMatch(result.match);
       if (result.match.status === "finished") {
         playMatchEndSound();
-        navigator.vibrate?.([250, 120, 250]);
+        navigator.vibrate?.(ANNOYING_VIBRATION_PATTERN);
       }
       setScorerKey("");
       await refreshMatchHistory();
