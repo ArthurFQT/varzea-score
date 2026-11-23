@@ -15,14 +15,19 @@ interface LoginScreenProps {
 
 const NOT_LISTED = "__not_listed__";
 
+// Pré-preenche o login com uma conta admin local só em dev, pra agilizar o fluxo.
+// Credenciais vêm do .env (VITE_DEV_ADMIN_EMAIL / VITE_DEV_ADMIN_PASSWORD), nunca hardcoded.
+const DEV_EMAIL = import.meta.env.DEV ? import.meta.env.VITE_DEV_ADMIN_EMAIL || "" : "";
+const DEV_PASSWORD = import.meta.env.DEV ? import.meta.env.VITE_DEV_ADMIN_PASSWORD || "" : "";
+
 export function LoginScreen({ onBack }: LoginScreenProps) {
   const { login, register } = useAuth();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [claimablePlayers, setClaimablePlayers] = useState<ClaimablePlayer[]>([]);
   const [playerKey, setPlayerKey] = useState("");
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState(DEV_EMAIL);
+  const [password, setPassword] = useState(DEV_PASSWORD);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
