@@ -70,9 +70,6 @@ export default function Landing({ onEnter }: LandingProps) {
 
         <section className="grid gap-10 py-10 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-14">
           <div>
-            <span className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand)]">
-              Futebol de comunidade
-            </span>
             <h1 className="font-[var(--font-display)] text-[clamp(2.75rem,8vw,4.5rem)] font-bold leading-[0.95] text-balance">
               Marca presença.
               <br />A gente cuida do resto.
@@ -168,7 +165,7 @@ export default function Landing({ onEnter }: LandingProps) {
         </section>
 
         <footer className="border-t border-[var(--border)] py-6 text-center text-xs text-[var(--ink-soft)]">
-          VárzeaScore — futebol de comunidade.
+          VárzeaScore
         </footer>
       </div>
     </div>

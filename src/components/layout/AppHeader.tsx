@@ -24,9 +24,6 @@ export function AppHeader({ showDbPanel, onToggleDatabase, showUsersPanel, onTog
             <Logo size={30} strokeWidth={2.4} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--brand)] sm:tracking-[0.3em]">
-              Futebol de comunidade
-            </p>
             <h1 className="truncate font-[var(--font-display)] text-4xl font-bold uppercase leading-[0.9] tracking-tight sm:text-6xl">
               VárzeaScore
             </h1>
