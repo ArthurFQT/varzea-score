@@ -4,6 +4,7 @@
   "buildCommand": "npm run build:web",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
     { "source": "/resultados", "destination": "/index.html" },
     { "source": "/resultados/(.*)", "destination": "/index.html" }
   ]
