@@ -2,9 +2,10 @@
 
 ## Current Direction
 
-- Work on feature branches only. Current branch: `feature/neon-game-flow`.
-- Keep `main` stable; do not merge until build, lint, and the core manual flow pass.
+- v2 is the integration branch. Work on feature branches off `v2` and merge back into it by PR.
+- `main` still holds what is in production. Do not merge `v2` into `main` until build, lint, and the core manual flow pass.
 - Prefer small modules over large files. A file should usually stay under 250 lines; split earlier when a second responsibility appears.
+  - Known debt: `src/hooks/useDrawFlow.ts` and `src/hooks/useMatchController.ts` are both well past that line.
 
 ## Stack Decision
 
@@ -24,6 +25,9 @@
 - Domain logic such as team balancing, match selection, scoring, and stats aggregation should live outside React components.
 - Production deploy runs the compiled Express server, which serves both `/api/*` and the static frontend from `dist/`.
 - Do not depend on `tsx` for production runtime.
+- On Vercel the whole API is one function: `api/index.ts`, reached by the `/api/(.*)` rewrite in `vercel.json`. Do not add a file per route — catch-alls only match a single path segment here, which 404s nested routes before Express sees them, and the Hobby plan caps the project at 12 functions.
+- Authentication is a session cookie signed with `JWT_SECRET`. Every environment needs `DATABASE_URL` and `JWT_SECRET`, because `server/db/client.ts` requires the database URL at module import — a missing one takes down every route, `/api/health` included.
+- Saving a draw upserts `players.name` and `players.stars` from the request payload. Anything that posts a draw owns those values, so never send a partial or stale player there.
 
 ## Mobile UX Rules
 
@@ -67,14 +71,31 @@
 
 ## Implementation Order
 
-1. Finish Neon schema and migrations.
-2. Convert the backend to TypeScript modules.
-3. Add API routes for draw events and saved teams.
-4. Refactor frontend flow into feature folders.
-5. Add team editor after sorting.
-6. Add match setup and timer/goal-limit match screen.
-7. Add scoring and match finalization.
-8. Add stats views.
+Done and merged into `v2`:
+
+1. ~~Finish Neon schema and migrations.~~
+2. ~~Convert the backend to TypeScript modules.~~
+3. ~~Add API routes for draw events and saved teams.~~
+4. ~~Refactor frontend flow into feature folders.~~
+5. ~~Add team editor after sorting.~~
+6. ~~Add match setup and timer/goal-limit match screen.~~
+7. ~~Add scoring and match finalization.~~
+8. ~~Add stats views.~~
+9. ~~Accounts, roles and session cookie; claim-your-profile for preexisting players.~~
+10. ~~Player self-signup with line/goalkeeper capacity and waiting list.~~
+11. ~~Player app: list, profile with history, roster.~~
+12. ~~Public results pages under `/resultados`.~~
+
+## Remaining Before `v2` Reaches Production
+
+- Set `JWT_SECRET` in every Vercel environment; it does not exist in any of them yet.
+- Run `npm run db:push` against the production Neon. It has never had the `users`, `signup_windows` or `signups` tables.
+- Register the organizer account immediately after the deploy — the first signup becomes admin.
+- Merge `v2` into `main` and delete the stale feature branches.
+
+## Known Issues
+
+- Vercel's build type-checks `api/` with the root `tsconfig.json`, which has `"files": []` and never sees `server/types/express.d.ts`. That logs 13 type errors per build. They are not fatal today (esbuild strips types and the build completes), and `npm run build` is clean locally because `build:api` uses `tsconfig.server.json`.
 
 ## Definition of Done
 
