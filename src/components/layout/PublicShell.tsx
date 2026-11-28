@@ -16,7 +16,7 @@ export function PublicShell({ children }: PublicShellProps) {
             className="shape-pennant grid size-11 shrink-0 place-items-center border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-14"
             style={{ ["--pennant-notch" as string]: "10px" }}
           >
-            <Logo size={27} strokeWidth={2.4} />
+            <Logo size={27} />
           </div>
           <div className="min-w-0">
             <h1 className="truncate font-[var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">

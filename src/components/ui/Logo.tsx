@@ -1,31 +1,31 @@
 interface LogoProps {
   size?: number;
-  strokeWidth?: number;
   className?: string;
+  title?: string;
 }
 
-export function Logo({ size = 24, strokeWidth = 2, className }: LogoProps) {
+/**
+ * A marca é uma flâmula de escanteio: mastro e galhardete com rabo de
+ * andorinha, cujo entalhe forma o V de Várzea.
+ *
+ * Preenchimento sólido em `currentColor`, sem traço e sem gradiente, por três
+ * motivos: sobrevive a 16px no favicon, herda a cor de onde for usada (claro e
+ * escuro), e é rasterizada nos cards de compartilhamento, onde gradiente de
+ * SVG não acompanha a escala do canvas.
+ */
+export function Logo({ size = 24, className, title = "VárzeaScore" }: LogoProps) {
   return (
     <svg
       width={size}
       height={size}
       viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={strokeWidth}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      fill="currentColor"
       className={className}
       role="img"
-      aria-label="VárzeaScore"
+      aria-label={title}
     >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8.7 15.14 10.98 13.94 14.67 10.06 14.67 8.86 10.98 Z" />
-      <path d="M12 8.7 12 3" />
-      <path d="M15.14 10.98 20.56 9.22" />
-      <path d="M13.94 14.67 17.29 19.28" />
-      <path d="M10.06 14.67 6.71 19.28" />
-      <path d="M8.86 10.98 3.44 9.22" />
+      <rect x="4.2" y="2.4" width="2.1" height="19.2" rx="1.05" />
+      <path d="M6.9 3.8 20.4 6.7 14.8 9.6 20.4 12.5 6.9 15.4 Z" />
     </svg>
   );
 }
