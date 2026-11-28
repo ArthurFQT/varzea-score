@@ -19,10 +19,7 @@ export function PublicShell({ children }: PublicShellProps) {
             <Logo size={27} strokeWidth={2.4} />
           </div>
           <div className="min-w-0">
-            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand)] sm:tracking-[0.22em]">
-              Futebol de comunidade
-            </p>
-            <h1 className="mt-0.5 truncate font-[var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="truncate font-[var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
               Resultados da Pelada
             </h1>
           </div>

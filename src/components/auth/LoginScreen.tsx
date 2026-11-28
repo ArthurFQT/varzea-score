@@ -84,10 +84,7 @@ export function LoginScreen({ onBack }: LoginScreenProps) {
           <div className="grid size-14 shrink-0 place-items-center rounded-xl border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]">
             <Logo size={27} strokeWidth={2.4} />
           </div>
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--brand)]">
-            Futebol de comunidade
-          </p>
-          <h1 className="mt-1 font-[var(--font-display)] text-3xl font-semibold tracking-tight">VárzeaScore</h1>
+          <h1 className="mt-3 font-[var(--font-display)] text-3xl font-semibold tracking-tight">VárzeaScore</h1>
         </div>
 
         <Card as="form" onSubmit={handleSubmit} className="flex flex-col gap-4">
