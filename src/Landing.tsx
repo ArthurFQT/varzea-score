@@ -55,7 +55,7 @@ export default function Landing({ onEnter }: LandingProps) {
         <nav className="flex items-center justify-between py-5 sm:py-6">
           <div className="flex items-center gap-2.5">
             <div className="grid size-9 shrink-0 place-items-center rounded-lg border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]">
-              <Logo size={19} strokeWidth={2.4} />
+              <Logo size={19} />
             </div>
             <span className="font-[var(--font-display)] text-xl font-semibold tracking-tight">VárzeaScore</span>
           </div>

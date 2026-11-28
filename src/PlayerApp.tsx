@@ -105,7 +105,7 @@ export default function PlayerApp() {
               className="shape-pennant grid size-11 shrink-0 place-items-center border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)]"
               style={{ ["--pennant-notch" as string]: "10px" }}
             >
-              <Logo size={23} strokeWidth={2.4} />
+              <Logo size={23} />
             </div>
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--brand)]">VárzeaScore</p>

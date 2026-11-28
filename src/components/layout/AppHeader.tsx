@@ -21,7 +21,7 @@ export function AppHeader({ showDbPanel, onToggleDatabase, showUsersPanel, onTog
             className="shape-pennant grid size-12 shrink-0 place-items-center border border-[var(--brand)]/20 bg-[var(--brand)]/10 text-[var(--brand)] sm:size-16"
             style={{ ["--pennant-notch" as string]: "12px" }}
           >
-            <Logo size={30} strokeWidth={2.4} />
+            <Logo size={30} />
           </div>
           <div className="min-w-0">
             <h1 className="truncate font-[var(--font-display)] text-4xl font-bold uppercase leading-[0.9] tracking-tight sm:text-6xl">
