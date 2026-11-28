@@ -96,6 +96,7 @@ Done and merged into `v2`:
 ## Known Issues
 
 - Vercel's build type-checks `api/` with the root `tsconfig.json`, which has `"files": []` and never sees `server/types/express.d.ts`. That logs 13 type errors per build. They are not fatal today (esbuild strips types and the build completes), and `npm run build` is clean locally because `build:api` uses `tsconfig.server.json`.
+- `calculateTournamentStandings` breaks ties by head-to-head only for a group of exactly two teams (`src/utils/tournament.ts:102`). Three teams level on points, goal difference and goals scored all share the same position even when they played each other. Pinned by a test so the behaviour is deliberate, not a surprise; revisit when Stage 6 generalises the format.
 
 ## Definition of Done
 
