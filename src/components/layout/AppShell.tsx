@@ -1,12 +1,13 @@
-import { ClipboardList, Radio, Trophy, UsersRound } from "lucide-react";
+import { CalendarDays, ClipboardList, Radio, Trophy, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { Tabs, type TabItem } from "../ui/Tabs";
 import { AppHeader } from "./AppHeader";
 import { VersionFooter } from "./VersionFooter";
 
-export type AppScreen = "prepare" | "teams" | "match" | "tournament";
+export type AppScreen = "agenda" | "prepare" | "teams" | "match" | "tournament";
 
 const NAV_ITEMS: TabItem<AppScreen>[] = [
+  { key: "agenda", label: "Agenda", icon: CalendarDays },
   { key: "prepare", label: "Preparar", icon: ClipboardList },
   { key: "teams", label: "Times", icon: UsersRound },
   { key: "match", label: "Jogo", icon: Radio },
