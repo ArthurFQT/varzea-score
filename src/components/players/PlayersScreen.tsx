@@ -1,9 +1,11 @@
-import { Search } from "lucide-react";
+import { Search, Shield, Trash2, User } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import type { PlayerAggregate, Stars } from "../../types/player";
+import type { PlayerAggregate, PlayerPosition, Stars } from "../../types/player";
 import { rankPlayers, winRate, type PlayerSort } from "../../utils/playerRanking";
-import { loadPlayerStats, savePlayerStars } from "../../utils/playerStorage";
+import { deletePlayer, loadPlayerStats, savePlayerPosition, savePlayerStars } from "../../utils/playerStorage";
+import { useConfirmDialog } from "../../hooks/useConfirmDialog";
 import { StarPicker } from "../StarPicker";
+import { Button } from "../ui/Button";
 import { Alert } from "../ui/Alert";
 import { Card } from "../ui/Card";
 import { ScreenHeadline } from "../ui/ScreenHeadline";
@@ -26,8 +28,8 @@ export function PlayersScreen() {
   const [sortBy, setSortBy] = useState<PlayerSort>("name");
   const [selected, setSelected] = useState<PlayerAggregate | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const [reloadToken, setReloadToken] = useState(0);
+  const { confirm, dialog } = useConfirmDialog();
 
   useEffect(() => {
     let active = true;
@@ -48,6 +50,41 @@ export function PlayersScreen() {
       await savePlayerStars(key, stars);
     } catch {
       setError("Não deu para salvar a nota. Recarregue a página.");
+    }
+  }
+
+  /** Linha e goleiro alternam no mesmo botão: só existem esses dois estados. */
+  async function togglePosition(player: PlayerAggregate) {
+    const next: PlayerPosition = player.preferredPosition === "goalkeeper" ? "line" : "goalkeeper";
+    setPlayers(
+      (current) => current?.map((p) => (p.key === player.key ? { ...p, preferredPosition: next } : p)) ?? null
+    );
+    try {
+      await savePlayerPosition(player.key, next);
+    } catch {
+      setError("Não deu para salvar a posição. Recarregue a página.");
+    }
+  }
+
+  /**
+   * Remover só esconde do banco: `in_player_database` vira falso e o histórico,
+   * os times salvos e as estatísticas continuam de pé. Importar ou cadastrar o
+   * mesmo jogador de novo o traz de volta.
+   */
+  async function remove(player: PlayerAggregate) {
+    const ok = await confirm({
+      title: `Remover ${player.name}?`,
+      message:
+        "Ele sai da lista do elenco, mas o histórico, os times salvos e as estatísticas continuam preservados. Cadastrar de novo o traz de volta.",
+      confirmLabel: "Remover",
+      destructive: true,
+    });
+    if (!ok) return;
+    try {
+      await deletePlayer(player.key);
+      setReloadToken((token) => token + 1);
+    } catch {
+      setError("Não deu para remover o jogador.");
     }
   }
 
@@ -123,6 +160,20 @@ export function PlayersScreen() {
                     </span>
                   </button>
                   <StarPicker value={player.stars} onChange={(stars) => void changeStars(player.key, stars)} />
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    icon={player.preferredPosition === "goalkeeper" ? <Shield size={14} /> : <User size={14} />}
+                    onClick={() => void togglePosition(player)}
+                    title={player.preferredPosition === "goalkeeper" ? "Passar para linha" : "Passar para goleiro"}
+                  >
+                    <span className="hidden sm:inline">
+                      {player.preferredPosition === "goalkeeper" ? "Goleiro" : "Linha"}
+                    </span>
+                  </Button>
+                  <Button size="sm" variant="ghost" icon={<Trash2 size={14} />} onClick={() => void remove(player)}>
+                    <span className="sr-only">Remover {player.name}</span>
+                  </Button>
                 </li>
               ))}
               {visible.length === 0 && (
@@ -136,6 +187,7 @@ export function PlayersScreen() {
       )}
 
       {selected && <PlayerDetail player={selected} onClose={() => setSelected(null)} />}
+      {dialog}
     </>
   );
 }
