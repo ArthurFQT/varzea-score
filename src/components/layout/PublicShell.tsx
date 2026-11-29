@@ -4,9 +4,11 @@ import { VersionFooter } from "./VersionFooter";
 
 interface PublicShellProps {
   children: ReactNode;
+  /** O shell serve resultados e também a página de convite do evento. */
+  title?: string;
 }
 
-export function PublicShell({ children }: PublicShellProps) {
+export function PublicShell({ children, title = "Resultados da Pelada" }: PublicShellProps) {
   return (
     <div className="relative min-h-screen w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
@@ -20,7 +22,7 @@ export function PublicShell({ children }: PublicShellProps) {
           </div>
           <div className="min-w-0">
             <h1 className="truncate font-[var(--font-display)] text-2xl font-semibold tracking-tight sm:text-3xl">
-              Resultados da Pelada
+              {title}
             </h1>
           </div>
         </header>

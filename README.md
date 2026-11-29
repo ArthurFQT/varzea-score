@@ -73,7 +73,9 @@ flowchart LR
 | 🎟️ **Vagas e lista de espera** | Limite separado de linha e goleiro; quem passa do limite entra na fila com a posição visível. |
 | 🗓️ **Rodadas e torneios** | O admin abre a lista como pelada ou torneio, com data, formato e link pronto pra compartilhar. |
 | 📈 **Perfil e histórico** | Peladas, jogos, vitórias, gols e assistências de cada jogador, além do elenco do grupo. |
-| 🌐 **Resultados públicos** | `/resultados` mostra campeão do dia, artilharia e placares sem exigir login. |
+| 🌐 **Resultados públicos** | `/resultados` mostra campeão, vice, artilharia e placares sem exigir login, com o escudo de cada clube. |
+| 🔗 **Link do evento** | `/evento/<id>` é a página de convite: qualquer um abre e vê data, formato e vagas; quem tem conta confirma presença ali mesmo. |
+| 🖼️ **Cards de divulgação** | Campeão, vice, artilheiro, garçom e classificação, em Story (1080×1920) ou feed (1080×1350), prontos para baixar ou compartilhar. |
 
 ## 📸 Capturas de tela
 

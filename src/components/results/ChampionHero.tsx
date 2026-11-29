@@ -1,7 +1,12 @@
+import type { Club } from "../../types/club";
+import type { Team } from "../../types/player";
 import type { DayStanding } from "../../utils/dayResults";
+import { ClubCrest } from "../clubs/ClubCrest";
 
 interface ChampionHeroProps {
   standings: DayStanding[];
+  teams?: Team[];
+  clubs?: Club[];
 }
 
 function StatBlock({ value, label }: { value: number; label: string }) {
@@ -13,8 +18,14 @@ function StatBlock({ value, label }: { value: number; label: string }) {
   );
 }
 
-export function ChampionHero({ standings }: ChampionHeroProps) {
+export function ChampionHero({ standings, teams = [], clubs = [] }: ChampionHeroProps) {
   const champion = standings[0];
+  const runnerUp = standings[1];
+
+  const clubOf = (teamId?: string) => {
+    const clubId = teams.find((team) => team.id === teamId)?.clubId;
+    return clubs.find((club) => club.id === clubId) ?? null;
+  };
 
   if (!champion) {
     return (
@@ -43,13 +54,31 @@ export function ChampionHero({ standings }: ChampionHeroProps) {
         <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--brand-ink)]">Campeão do dia</p>
       </div>
       <div className="p-5 sm:p-6">
-        <h2 className="font-[var(--font-display)] text-4xl font-bold tracking-tight text-[var(--ink)] sm:text-5xl">{champion.team.name}</h2>
+        <div className="flex items-center gap-4">
+          <ClubCrest club={clubOf(champion.team.id)} size={64} />
+          <h2 className="min-w-0 font-[var(--font-display)] text-4xl font-bold tracking-tight text-[var(--ink)] sm:text-5xl">
+            {champion.team.name}
+          </h2>
+        </div>
         <div className="mt-2 h-1 w-16 rounded-full bg-[var(--brand)]" />
         <div className="mt-5 grid grid-cols-3 gap-2">
           <StatBlock value={champion.wins} label="Vitórias" />
           <StatBlock value={champion.draws} label="Empates" />
           <StatBlock value={champion.losses} label="Derrotas" />
         </div>
+
+        {runnerUp && (
+          <div className="chalk-divider mt-5 flex items-center gap-3 pt-4">
+            <ClubCrest club={clubOf(runnerUp.team.id)} size={32} />
+            <span className="min-w-0 flex-1 truncate">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-[var(--ink-soft)]">Vice-campeão</span>
+              <span className="block truncate font-semibold text-[var(--ink)]">{runnerUp.team.name}</span>
+            </span>
+            <span className="shrink-0 font-[var(--font-mono)] text-sm text-[var(--ink-soft)]">
+              {runnerUp.wins}V {runnerUp.draws}E {runnerUp.losses}D
+            </span>
+          </div>
+        )}
       </div>
     </section>
   );
