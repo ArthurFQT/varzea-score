@@ -1,8 +1,27 @@
 import { Router } from "express";
+import { getPlayerHistory, listPlayerAggregates } from "./playerHistoryRepository.js";
 import { bulkPlayersSchema, importPlayersSchema, playerSchema, updatePositionSchema, updateStarsSchema } from "./playerSchemas.js";
 import { listPlayers, removePlayer, updatePlayerPosition, updatePlayerStars, upsertPlayers } from "./playerRepository.js";
 
 export const playerRoutes = Router();
+
+/** Elenco com desempenho acumulado: alimenta a tela de banco de jogadores. */
+playerRoutes.get("/stats", async (_request, response, next) => {
+  try {
+    response.json(await listPlayerAggregates());
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Histórico de um jogador qualquer; o jogador logado vê o próprio em /auth/me/history. */
+playerRoutes.get("/:key/history", async (request, response, next) => {
+  try {
+    response.json(await getPlayerHistory(request.params.key));
+  } catch (error) {
+    next(error);
+  }
+});
 
 playerRoutes.get("/", async (_request, response, next) => {
   try {

@@ -1,13 +1,14 @@
-import { CalendarDays, ClipboardList, Radio, Trophy, UsersRound } from "lucide-react";
+import { CalendarDays, ClipboardList, Contact, Radio, Trophy, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { Tabs, type TabItem } from "../ui/Tabs";
 import { AppHeader } from "./AppHeader";
 import { VersionFooter } from "./VersionFooter";
 
-export type AppScreen = "agenda" | "prepare" | "teams" | "match" | "tournament";
+export type AppScreen = "agenda" | "players" | "prepare" | "teams" | "match" | "tournament";
 
 const NAV_ITEMS: TabItem<AppScreen>[] = [
   { key: "agenda", label: "Agenda", icon: CalendarDays },
+  { key: "players", label: "Elenco", icon: Contact },
   { key: "prepare", label: "Preparar", icon: ClipboardList },
   { key: "teams", label: "Times", icon: UsersRound },
   { key: "match", label: "Jogo", icon: Radio },
@@ -18,8 +19,6 @@ interface AppShellProps {
   screen: AppScreen;
   onNavigate: (screen: AppScreen) => void;
   onPrepare: () => void;
-  showDbPanel: boolean;
-  onToggleDatabase: () => void;
   showUsersPanel: boolean;
   onToggleUsers: () => void;
   children: ReactNode;
@@ -29,8 +28,6 @@ export function AppShell({
   screen,
   onNavigate,
   onPrepare,
-  showDbPanel,
-  onToggleDatabase,
   showUsersPanel,
   onToggleUsers,
   children,
@@ -48,8 +45,6 @@ export function AppShell({
       <div className="pitch-backdrop pointer-events-none absolute inset-x-0 top-0 h-[560px]" />
       <div className="relative">
         <AppHeader
-          showDbPanel={showDbPanel}
-          onToggleDatabase={onToggleDatabase}
           showUsersPanel={showUsersPanel}
           onToggleUsers={onToggleUsers}
         />

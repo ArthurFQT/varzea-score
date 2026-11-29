@@ -173,6 +173,21 @@ export interface SignupWindow {
   formatNotes: string | null;
 }
 
+/** Jogador do banco com o desempenho acumulado, para a tela de elenco. */
+export interface PlayerAggregate {
+  key: string;
+  name: string;
+  stars: Stars;
+  preferredPosition: PlayerPosition;
+  peladas: number;
+  matches: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goals: number;
+  assists: number;
+}
+
 export type SignupStatus = "confirmed" | "waiting";
 
 export interface SignupRow {
