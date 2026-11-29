@@ -4,6 +4,7 @@ import path from "node:path";
 import { requireAdmin } from "./features/auth/authMiddleware.js";
 import { authRoutes } from "./features/auth/authRoutes.js";
 import { drawRoutes } from "./features/draws/drawRoutes.js";
+import { eventRoutes } from "./features/events/eventRoutes.js";
 import { matchRoutes } from "./features/matches/matchRoutes.js";
 import { playerRoutes } from "./features/players/playerRoutes.js";
 import { rosterRoutes } from "./features/players/rosterRoutes.js";
@@ -22,6 +23,7 @@ export function createApp(options: { serveFrontend?: boolean } = {}) {
   });
 
   app.use("/api/auth", authRoutes);
+  app.use("/api/events", eventRoutes);
   app.use("/api/signups", signupRoutes);
   app.use("/api/players", requireAdmin, playerRoutes);
   app.use("/api/roster", rosterRoutes);

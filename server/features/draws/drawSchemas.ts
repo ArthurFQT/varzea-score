@@ -26,6 +26,8 @@ export const drawTeamSchema = z.object({
 
 export const saveDrawSchema = z.object({
   title: z.string().trim().min(1).max(160),
+  /** Evento dono do sorteio. Opcional: sorteio avulso segue válido, como os legados. */
+  eventId: z.string().uuid().nullable().optional(),
   playersPerTeam: z.number().int().min(2).max(11),
   useGoalkeepers: z.boolean(),
   teams: z.array(drawTeamSchema).min(1).max(20),
