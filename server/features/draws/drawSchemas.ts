@@ -13,6 +13,8 @@ export const drawTeamSchema = z.object({
   captainPlayerKey: z.string().trim().min(1).max(160).nullable().optional(),
   totalStars: z.number().int().min(0),
   color: teamColorSchema.nullable().optional(),
+  /** Clube que o time representa; nulo em pelada. */
+  clubId: z.string().uuid().nullable().optional(),
   players: z.array(teamPlayerSchema).max(30),
 }).superRefine((team, context) => {
   if (team.captainPlayerKey && !team.players.some((player) => player.key === team.captainPlayerKey)) {

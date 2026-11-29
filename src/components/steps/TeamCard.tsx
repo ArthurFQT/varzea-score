@@ -1,5 +1,7 @@
 import { Captions, Shield, Shirt } from "lucide-react";
+import type { Club } from "../../types/club";
 import type { Team, TeamColorKey } from "../../types/player";
+import { ClubCrest } from "../clubs/ClubCrest";
 import { starString } from "../../utils/shareText";
 import { TEAM_COLOR_KEYS, teamBandBackground, teamBandBorder, teamColorFor } from "../../utils/teamColors";
 import { SelectField } from "../ui/SelectField";
@@ -13,14 +15,18 @@ interface TeamCardProps {
   onNameChange: (teamIndex: number, name: string) => void;
   onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
   onColorChange: (teamIndex: number, color: TeamColorKey) => void;
+  /** Clubes disponíveis; vazio esconde o seletor, que é o caso da pelada comum. */
+  clubs?: Club[];
+  onClubChange?: (teamIndex: number, clubId: string | null) => void;
 }
 
-export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange, onColorChange }: TeamCardProps) {
+export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMovePlayer, onNameChange, onCaptainChange, onColorChange, clubs = [], onClubChange }: TeamCardProps) {
   const color = teamColorFor(team.color, index);
   const teamName = team.name || `Time ${color.label}`;
   const moveOptions = teamOptions.map((option) => ({ label: option.name, value: option.index }));
   const roster = [...team.players, ...(team.goalkeeper ? [team.goalkeeper] : [])];
   const captainOptions = roster.map((player) => ({ label: player.name, value: player.key }));
+  const club = clubs.find((candidate) => candidate.id === team.clubId) ?? null;
 
   return (
     <div className="anim-fade-up overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-transform duration-200 sm:hover:-translate-y-0.5">
@@ -28,6 +34,7 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
         className="flex items-center justify-between gap-3 border-b px-4 py-3"
         style={{ background: teamBandBackground(color.hex), borderColor: teamBandBorder(color.hex) }}
       >
+        {clubs.length > 0 && <ClubCrest club={club} size={34} />}
         <label className="min-w-0 flex-1">
           <span className={`mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${color.text}`}>
             <Shirt size={12} className={`shrink-0 rounded-full p-[1px] ${color.chipBg} ${color.chipRing}`} />
@@ -85,6 +92,27 @@ export function TeamCard({ team, index, showGoalkeeper, teamOptions = [], onMove
             {captainOptions.map((player) => <option key={player.value} value={player.value}>{player.label}</option>)}
           </select>
         </label>
+
+        {clubs.length > 0 && onClubChange && (
+          <label className="mb-3 block">
+            <span className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[var(--ink-soft)]">
+              <Shield size={13} /> Clube
+            </span>
+            <select
+              aria-label={`Clube do ${teamName}`}
+              value={team.clubId ?? ""}
+              onChange={(event) => onClubChange(index, event.target.value || null)}
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)]/80 px-2.5 py-2 text-sm text-[var(--ink)]"
+            >
+              <option value="">Sem clube</option>
+              {clubs.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {candidate.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
 
         {team.players.length === 0 ? (
           <p className="text-sm text-[var(--ink-soft)]">Sem jogadores ainda.</p>

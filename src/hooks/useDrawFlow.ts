@@ -6,6 +6,8 @@ import { TEAM_COLOR_KEYS, defaultTeamName } from "../utils/teamColors";
 import { loadCurrentDraw, loadDraw, saveDraw as persistDraw, replaceDrawTeams } from "../utils/drawApi";
 import { getCurrentDrawForEvent } from "../utils/eventApi";
 import type { EventSummary } from "../types/event";
+import type { Club } from "../types/club";
+import { listClubs } from "../utils/clubApi";
 import { loadCurrentMatch } from "../utils/matchApi";
 import { normalize } from "../utils/normalize";
 import { makeManualEntry, parseWhatsappList } from "../utils/parseWhatsappList";
@@ -69,6 +71,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [drawEventId, setDrawEventId] = useState<string | null>(null);
   const [activeEvent, setActiveEvent] = useState<EventSummary | null>(null);
+  const [clubs, setClubs] = useState<Club[]>([]);
   const [goalkeeperLeftover, setGoalkeeperLeftover] = useState<RatedPlayer[]>([]);
   const [saveStatus, setSaveStatus] = useState("");
   const [drawLoadStatus, setDrawLoadStatus] = useState("Buscando ultimo sorteio salvo...");
@@ -121,6 +124,16 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
    * aberta — o comportamento de antes da agenda, que ainda serve para quem
    * entra direto em Preparar.
    */
+  useEffect(() => {
+    let active = true;
+    listClubs()
+      .then((list) => active && setClubs(list))
+      .catch(() => active && setClubs([]));
+    return () => {
+      active = false;
+    };
+  }, []);
+
   async function refreshSignups(eventId?: string | null) {
     try {
       const target = eventId ?? activeEvent?.id ?? null;
@@ -391,6 +404,13 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     );
   }
 
+  /** Troca o clube que um time representa; persiste junto com as demais edições. */
+  function handleTeamClubChange(teamIndex: number, clubId: string | null) {
+    setTeams((current) =>
+      current?.map((team, index) => (index === teamIndex ? { ...team, clubId } : team)) ?? current
+    );
+  }
+
   function handleTeamColorChange(teamIndex: number, color: TeamColorKey) {
     setTeams((current) => current?.map((team, index) => (index === teamIndex ? { ...team, color } : team)) || current);
   }
@@ -555,6 +575,8 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     handleTeamNameChange,
     handleCaptainChange,
     handleTeamColorChange,
+    clubs,
+    handleTeamClubChange,
     handleSaveTeamEdits,
     handleAddPlayerToTeam,
     handleAddTeam,

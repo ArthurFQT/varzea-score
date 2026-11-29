@@ -19,6 +19,7 @@ function toPayloadTeam(team: Team, index: number) {
     captainPlayerKey: team.captainPlayerKey || null,
     totalStars: team.totalStars,
     color: team.color ?? null,
+    clubId: team.clubId ?? null,
     players,
   };
 }

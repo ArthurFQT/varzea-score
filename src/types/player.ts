@@ -94,6 +94,8 @@ export interface Team {
   name?: string;
   captainPlayerKey?: string | null;
   color?: TeamColorKey | null;
+  /** Clube que esta escalação representa; nulo em pelada, onde o time é do dia. */
+  clubId?: string | null;
   players: RatedPlayer[];
   totalStars: number;
   goalkeeper: RatedPlayer | null;

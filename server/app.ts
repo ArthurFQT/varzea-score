@@ -3,6 +3,7 @@ import express from "express";
 import path from "node:path";
 import { requireAdmin } from "./features/auth/authMiddleware.js";
 import { authRoutes } from "./features/auth/authRoutes.js";
+import { clubRoutes } from "./features/clubs/clubRoutes.js";
 import { drawRoutes } from "./features/draws/drawRoutes.js";
 import { eventRoutes } from "./features/events/eventRoutes.js";
 import { matchRoutes } from "./features/matches/matchRoutes.js";
@@ -23,6 +24,7 @@ export function createApp(options: { serveFrontend?: boolean } = {}) {
   });
 
   app.use("/api/auth", authRoutes);
+  app.use("/api/clubs", clubRoutes);
   app.use("/api/events", eventRoutes);
   app.use("/api/signups", signupRoutes);
   app.use("/api/players", requireAdmin, playerRoutes);
