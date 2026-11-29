@@ -2,7 +2,7 @@ import { useState } from "react";
 import { AppShell, type AppScreen } from "./components/layout/AppShell";
 import { AdminUsersPanel } from "./components/admin/AdminUsersPanel";
 import { DashboardScreen } from "./components/events/DashboardScreen";
-import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
+import { PlayersScreen } from "./components/players/PlayersScreen";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
 import { RatingsStep } from "./components/steps/RatingsStep";
@@ -20,7 +20,6 @@ import { buildShareText } from "./utils/shareText";
 
 export default function App() {
   const [screen, setScreen] = useState<AppScreen>("agenda");
-  const [showDbPanel, setShowDbPanel] = useState(false);
   const [showUsersPanel, setShowUsersPanel] = useState(false);
 
   const {
@@ -28,10 +27,6 @@ export default function App() {
     loaded: dbLoaded,
     error: dbError,
     rateMany,
-    updateStars,
-    updatePosition,
-    removePlayer,
-    importDatabase,
   } = usePlayerDatabase();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const { prompt, dialog: promptDialog } = usePromptDialog();
@@ -47,23 +42,11 @@ export default function App() {
         setScreen(nextScreen);
       }}
       onPrepare={drawFlow.openPrepareScreen}
-      showDbPanel={showDbPanel}
-      onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
       showUsersPanel={showUsersPanel}
       onToggleUsers={() => setShowUsersPanel((visible) => !visible)}
     >
       {drawFlow.drawLoadStatus && <Alert className="mb-4">{drawFlow.drawLoadStatus}</Alert>}
 
-      {showDbPanel && (
-        <PlayerDatabasePanel
-          db={db}
-          onUpdateStars={updateStars}
-          onUpdatePosition={updatePosition}
-          onRemove={removePlayer}
-          onImport={importDatabase}
-          onClose={() => setShowDbPanel(false)}
-        />
-      )}
 
       {showUsersPanel && <AdminUsersPanel onClose={() => setShowUsersPanel(false)} />}
 
@@ -81,6 +64,8 @@ export default function App() {
           }}
         />
       )}
+
+      {screen === "players" && <PlayersScreen />}
 
       {screen === "prepare" && (
         <>

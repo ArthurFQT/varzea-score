@@ -1,5 +1,15 @@
-import type { PlayerDatabase } from "../types/player";
+import type { PlayerAggregate, PlayerDatabase, PlayerHistoryEntry } from "../types/player";
 import { apiRequest } from "./apiClient";
+
+/** Elenco com desempenho acumulado, para a tela de banco de jogadores. */
+export function loadPlayerStats(): Promise<PlayerAggregate[]> {
+  return apiRequest<PlayerAggregate[]>("/players/stats");
+}
+
+/** Histórico por pelada de um jogador qualquer. */
+export function loadPlayerHistory(key: string): Promise<PlayerHistoryEntry[]> {
+  return apiRequest<PlayerHistoryEntry[]>(`/players/${encodeURIComponent(key)}/history`);
+}
 
 export function loadPlayerDatabase(): Promise<PlayerDatabase> {
   return apiRequest<PlayerDatabase>("/players");
