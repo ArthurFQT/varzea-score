@@ -8,6 +8,7 @@ import {
   primaryKey,
   timestamp,
   uniqueIndex,
+  text,
   uuid,
   varchar,
 } from "drizzle-orm/pg-core";
@@ -80,6 +81,27 @@ export const events = pgTable("events", {
   cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
 });
 
+/**
+ * Clube: time que atravessa eventos, com identidade visual própria.
+ *
+ * Diferente de `teams`, que é a escalação de um sorteio e morre com ele.
+ * Separar preserva todo o histórico de partida, que aponta para `teams.id`:
+ * pelada continua gerando time sem clube, e torneio amarra cada time a um.
+ *
+ * O escudo é um data URI em `text` — ver `crest.pure.ts` para o porquê e para
+ * o teto de 64 KB.
+ */
+export const clubs = pgTable("clubs", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: varchar("name", { length: 80 }).notNull(),
+  shortName: varchar("short_name", { length: 12 }),
+  crest: text("crest"),
+  primaryColor: varchar("primary_color", { length: 9 }),
+  secondaryColor: varchar("secondary_color", { length: 9 }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const drawEvents = pgTable("draw_events", {
   id: uuid("id").defaultRandom().primaryKey(),
   /** Evento ao qual este sorteio pertence. Um evento comporta vários (peladas preparatórias). */
@@ -100,6 +122,8 @@ export const teams = pgTable("teams", {
   totalStars: integer("total_stars").notNull().default(0),
   sortOrder: integer("sort_order").notNull(),
   color: teamColor("color"),
+  /** Clube que esta escalação representa. Nulo em pelada, onde o time é do dia. */
+  clubId: uuid("club_id").references(() => clubs.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

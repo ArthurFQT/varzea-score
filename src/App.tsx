@@ -3,6 +3,7 @@ import { AppShell, type AppScreen } from "./components/layout/AppShell";
 import { AdminUsersPanel } from "./components/admin/AdminUsersPanel";
 import { DashboardScreen } from "./components/events/DashboardScreen";
 import { PlayersScreen } from "./components/players/PlayersScreen";
+import { ClubsScreen } from "./components/clubs/ClubsScreen";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
 import { RatingsStep } from "./components/steps/RatingsStep";
@@ -66,6 +67,8 @@ export default function App() {
       )}
 
       {screen === "players" && <PlayersScreen />}
+
+      {screen === "clubs" && <ClubsScreen />}
 
       {screen === "prepare" && (
         <>
@@ -138,6 +141,8 @@ export default function App() {
           onTeamNameChange={drawFlow.handleTeamNameChange}
           onCaptainChange={drawFlow.handleCaptainChange}
           onTeamColorChange={drawFlow.handleTeamColorChange}
+          clubs={drawFlow.clubs}
+          onTeamClubChange={drawFlow.handleTeamClubChange}
           onAddPlayerToTeam={drawFlow.handleAddPlayerToTeam}
           onAddTeam={drawFlow.handleAddTeam}
           onSaveEdits={drawFlow.handleSaveTeamEdits}
