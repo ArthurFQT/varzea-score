@@ -10,6 +10,7 @@ import { matchRoutes } from "./features/matches/matchRoutes.js";
 import { playerRoutes } from "./features/players/playerRoutes.js";
 import { rosterRoutes } from "./features/players/rosterRoutes.js";
 import { signupRoutes } from "./features/signups/signupRoutes.js";
+import { tournamentRoutes } from "./features/tournaments/tournamentRoutes.js";
 import { statsRoutes } from "./features/stats/statsRoutes.js";
 import { errorHandler } from "./http/errorHandler.js";
 
@@ -31,6 +32,7 @@ export function createApp(options: { serveFrontend?: boolean } = {}) {
   app.use("/api/roster", rosterRoutes);
   app.use("/api/draws", drawRoutes);
   app.use("/api/matches", matchRoutes);
+  app.use("/api/tournaments", tournamentRoutes);
   app.use("/api/stats", requireAdmin, statsRoutes);
 
   const serveFrontend = options.serveFrontend ?? process.env.NODE_ENV === "production";
