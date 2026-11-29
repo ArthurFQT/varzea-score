@@ -1,3 +1,4 @@
+import type { EventStatus } from "./event";
 /** Estrelas de habilidade, de 1 (mais fraco) a 5 (mais forte). */
 export type Stars = 1 | 2 | 3 | 4 | 5;
 
@@ -159,6 +160,8 @@ export type SignupEventType = "pelada" | "tournament";
 export interface SignupWindow {
   id: string;
   title: string;
+  /** Estado do evento dono da lista; só "signups_open" aceita confirmação. */
+  status: EventStatus;
   lineLimit: number | null;
   goalkeeperLimit: number | null;
   lineConfirmed: number;

@@ -3,7 +3,9 @@ import type { AppScreen } from "../components/layout/AppShell";
 import type { ParsedEntry, PlayerDatabase, RatedPlayer, SignupRow, SignupWindow, Stars, Step, Team, TeamColorKey } from "../types/player";
 import { assignGoalkeepers, balanceOutfieldPlayers } from "../utils/balanceTeams";
 import { TEAM_COLOR_KEYS, defaultTeamName } from "../utils/teamColors";
-import { loadCurrentDraw, saveDraw as persistDraw, replaceDrawTeams } from "../utils/drawApi";
+import { loadCurrentDraw, loadDraw, saveDraw as persistDraw, replaceDrawTeams } from "../utils/drawApi";
+import { getCurrentDrawForEvent } from "../utils/eventApi";
+import type { EventSummary } from "../types/event";
 import { loadCurrentMatch } from "../utils/matchApi";
 import { normalize } from "../utils/normalize";
 import { makeManualEntry, parseWhatsappList } from "../utils/parseWhatsappList";
@@ -66,6 +68,7 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
   const [useGoalkeepers, setUseGoalkeepers] = useState(true);
   const [teams, setTeams] = useState<Team[] | null>(null);
   const [drawEventId, setDrawEventId] = useState<string | null>(null);
+  const [activeEvent, setActiveEvent] = useState<EventSummary | null>(null);
   const [goalkeeperLeftover, setGoalkeeperLeftover] = useState<RatedPlayer[]>([]);
   const [saveStatus, setSaveStatus] = useState("");
   const [drawLoadStatus, setDrawLoadStatus] = useState("Buscando ultimo sorteio salvo...");
@@ -85,9 +88,11 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
           setPlayersPerTeam(saved.playersPerTeam || 5);
           setUseGoalkeepers(Boolean(saved.useGoalkeepers));
           setStep("teams");
-          navigateTo("teams");
           setDrawLoadStatus("Sorteio salvo carregado do Neon.");
 
+          // A tela inicial agora é a agenda, então carregar um sorteio não
+          // arranca mais o admin de onde ele está. A única exceção é partida
+          // rolando: aí a urgência justifica a interrupção.
           const currentMatch = await loadCurrentMatch(saved.drawEventId);
           if (!active) return;
           if (currentMatch?.status === "running") {
@@ -111,9 +116,15 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function refreshSignups() {
+  /**
+   * Carrega a lista do evento selecionado. Sem evento escolhido, cai na lista
+   * aberta — o comportamento de antes da agenda, que ainda serve para quem
+   * entra direto em Preparar.
+   */
+  async function refreshSignups(eventId?: string | null) {
     try {
-      const window = await signupApi.getOpenWindow();
+      const target = eventId ?? activeEvent?.id ?? null;
+      const window = target ? await signupApi.getWindowForEvent(target) : await signupApi.getOpenWindow();
       setSignupWindow(window);
 
       if (!window) {
@@ -236,6 +247,39 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     window.setTimeout(() => setSaveStatus(""), timeout);
   }
 
+  /**
+   * Entra num evento: carrega o sorteio dele, se houver, e deixa o fluxo
+   * pronto para criar o primeiro, se não houver. É isto que substituiu a
+   * janela de 48 horas — o recorte é o evento escolhido, não o relógio.
+   */
+  async function openEvent(event: EventSummary) {
+    setActiveEvent(event);
+    setDrawLoadStatus(`Evento: ${event.title}`);
+    void refreshSignups(event.id);
+    try {
+      const { drawEventId: currentDrawId } = await getCurrentDrawForEvent(event.id);
+      if (!currentDrawId) {
+        setTeams(null);
+        setDrawEventId(null);
+        setStep("paste");
+        setDrawLoadStatus(`${event.title}: ainda sem sorteio. Monte os times.`);
+        return;
+      }
+
+      const saved = await loadDraw(currentDrawId);
+      if (!saved) return;
+      setTeams(saved.teams);
+      setDrawEventId(saved.drawEventId);
+      setPlayersPerTeam(saved.playersPerTeam || 5);
+      setUseGoalkeepers(Boolean(saved.useGoalkeepers));
+      setStep("teams");
+      setDrawLoadStatus(`${event.title}: sorteio carregado.`);
+    } catch (error) {
+      console.error("Nao foi possivel abrir o evento", error);
+      setDrawLoadStatus("Nao foi possivel abrir o evento.");
+    }
+  }
+
   function openPrepareScreen() {
     if (step === "teams") {
       setStep(players.length > 0 || goalkeepers.length > 0 ? "ratings" : "paste");
@@ -300,7 +344,9 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
 
     try {
       const saved = await persistDraw({
-        title: `Pelada ${new Date().toLocaleDateString("pt-BR")}`,
+        // Dentro de um evento, o sorteio herda o nome dele; fora, cai na data.
+        title: activeEvent?.title ?? `Pelada ${new Date().toLocaleDateString("pt-BR")}`,
+        eventId: activeEvent?.id ?? null,
         playersPerTeam,
         useGoalkeepers,
         teams: nextTeams,
@@ -493,6 +539,8 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     ratedOutfield,
     ratedGoalkeepers,
     roster,
+    activeEvent,
+    openEvent,
     openPrepareScreen,
     handleParse,
     handleOpenSignupWindow,

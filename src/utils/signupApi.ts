@@ -10,6 +10,11 @@ export interface OpenWindowInput {
   formatNotes?: string | null;
 }
 
+/** A lista de um evento específico, aberta ou não. */
+export function getWindowForEvent(eventId: string): Promise<SignupWindow | null> {
+  return apiRequest<SignupWindow | null>(`/signups/window/${eventId}`);
+}
+
 export function getOpenWindow(): Promise<SignupWindow | null> {
   return apiRequest<SignupWindow | null>("/signups/window");
 }

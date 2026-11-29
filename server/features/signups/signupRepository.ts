@@ -76,6 +76,19 @@ export async function getOpenSignupWindow() {
   return window ?? null;
 }
 
+/**
+ * Lista de um evento específico, aberta ou não.
+ *
+ * `getOpenSignupWindow` responde "qual é a lista aberta", que era a pergunta
+ * certa quando só podia existir uma. Com agenda, a pergunta passou a ser
+ * "qual é a lista deste evento" — senão o admin entra no evento A e vê a
+ * lista do B.
+ */
+export async function getSignupWindowById(eventId: string) {
+  const [window] = await db.select().from(events).where(eq(events.id, eventId));
+  return window ?? null;
+}
+
 /** Conta vagas confirmadas e na espera por posição (linha/goleiro) para uma lista. */
 export async function getWindowCounts(windowId: string) {
   const rows = await db

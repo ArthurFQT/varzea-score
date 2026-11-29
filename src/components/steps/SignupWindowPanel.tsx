@@ -138,7 +138,27 @@ export function SignupWindowPanel({
         Auto-confirmação dos jogadores
       </div>
 
-      {signupWindow ? (
+      {signupWindow && signupWindow.status !== "signups_open" ? (
+        // O evento existe mas não está recebendo confirmação. Antes da agenda
+        // isso não acontecia, porque só havia "a lista aberta"; agora o admin
+        // pode entrar num evento agendado ou já encerrado.
+        <div className="chalk-divider space-y-2 pt-3">
+          <div className="flex items-center gap-2">
+            <p className="text-sm text-[var(--ink)]">
+              <span className="font-semibold">{signupWindow.title}</span>
+            </p>
+            <EventTypeBadge eventType={signupWindow.eventType} />
+          </div>
+          <p className="text-xs text-[var(--ink-soft)]">
+            {signupWindow.status === "scheduled"
+              ? "Este evento ainda não está recebendo confirmação. Abra as inscrições pela Agenda."
+              : "Este evento não está mais recebendo confirmação."}
+          </p>
+          <p className="text-xs text-[var(--ink-soft)]">
+            Confirmados até aqui — linha: {signupWindow.lineConfirmed} · goleiros: {signupWindow.goalkeeperConfirmed}
+          </p>
+        </div>
+      ) : signupWindow ? (
         <div className="chalk-divider space-y-3 pt-3">
           <div className="flex items-center gap-2">
             <p className="text-sm text-[var(--ink)]">

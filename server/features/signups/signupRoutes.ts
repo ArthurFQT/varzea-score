@@ -5,6 +5,7 @@ import {
   closeSignupWindow,
   getMySignup,
   getOpenSignupWindow,
+  getSignupWindowById,
   getWindowCounts,
   linkSignupToPlayer,
   listSignupsForWindow,
@@ -79,25 +80,35 @@ signupRoutes.post("/window/close", requireAdmin, async (_request, response, next
   }
 });
 
+/** Monta o recorte que a tela consome: limites do evento mais a contagem de vagas. */
+async function toWindowPayload(window: Awaited<ReturnType<typeof getOpenSignupWindow>>) {
+  if (!window) return null;
+  return {
+    id: window.id,
+    title: window.title,
+    status: window.status,
+    lineLimit: window.lineLimit,
+    goalkeeperLimit: window.goalkeeperLimit,
+    eventType: window.eventType,
+    scheduledAt: window.scheduledAt,
+    formatNotes: window.formatNotes,
+    ...(await getWindowCounts(window.id)),
+  };
+}
+
 signupRoutes.get("/window", requireAuth, async (_request, response, next) => {
   try {
-    const window = await getOpenSignupWindow();
-    if (!window) {
-      response.json(null);
-      return;
-    }
+    response.json(await toWindowPayload(await getOpenSignupWindow()));
+  } catch (error) {
+    next(error);
+  }
+});
 
-    const counts = await getWindowCounts(window.id);
-    response.json({
-      id: window.id,
-      title: window.title,
-      lineLimit: window.lineLimit,
-      goalkeeperLimit: window.goalkeeperLimit,
-      eventType: window.eventType,
-      scheduledAt: window.scheduledAt,
-      formatNotes: window.formatNotes,
-      ...counts,
-    });
+/** A lista de um evento específico, esteja aberta ou não. */
+signupRoutes.get("/window/:windowId", requireAuth, async (request, response, next) => {
+  try {
+    const { windowId } = uuidParams("windowId").parse(request.params);
+    response.json(await toWindowPayload(await getSignupWindowById(windowId)));
   } catch (error) {
     next(error);
   }

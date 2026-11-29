@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AppShell, type AppScreen } from "./components/layout/AppShell";
 import { AdminUsersPanel } from "./components/admin/AdminUsersPanel";
+import { DashboardScreen } from "./components/events/DashboardScreen";
 import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
@@ -18,7 +19,7 @@ import { usePromptDialog } from "./hooks/usePromptDialog";
 import { buildShareText } from "./utils/shareText";
 
 export default function App() {
-  const [screen, setScreen] = useState<AppScreen>("prepare");
+  const [screen, setScreen] = useState<AppScreen>("agenda");
   const [showDbPanel, setShowDbPanel] = useState(false);
   const [showUsersPanel, setShowUsersPanel] = useState(false);
 
@@ -70,6 +71,15 @@ export default function App() {
         <Alert tone="warning" className="mb-4">
           {dbError} Rode a API com npm run dev.
         </Alert>
+      )}
+
+      {screen === "agenda" && (
+        <DashboardScreen
+          onOpenEvent={(event) => {
+            drawFlow.openEvent(event);
+            setScreen("prepare");
+          }}
+        />
       )}
 
       {screen === "prepare" && (

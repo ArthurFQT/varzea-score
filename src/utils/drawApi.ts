@@ -38,6 +38,8 @@ function fromSavedDraw(saved: SavedDraw, currentTeams: Team[]): SavedDraw {
 
 export async function saveDraw(params: {
   title: string;
+  /** Evento dono do sorteio. Nulo gera sorteio avulso, como os legados. */
+  eventId?: string | null;
   playersPerTeam: number;
   useGoalkeepers: boolean;
   teams: Team[];
@@ -46,6 +48,7 @@ export async function saveDraw(params: {
     method: "POST",
     body: JSON.stringify({
       title: params.title,
+      eventId: params.eventId ?? null,
       playersPerTeam: params.playersPerTeam,
       useGoalkeepers: params.useGoalkeepers,
       teams: params.teams.map(toPayloadTeam),
