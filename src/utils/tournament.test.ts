@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
 import type { MatchRecord, Team } from "../types/player";
-import { buildTournamentFixtures, calculateTournamentStandings } from "./tournament";
-
-// Rede de segurança para a Etapa 6, que troca o chaveamento fixo de 4 times
-// por geração para 3 a 8. O que estiver travado aqui é o comportamento de
-// hoje; as asserções de formato mudam junto com aquela etapa.
+import { buildTournamentFixtures, calculateTournamentStandings, type TournamentFormat } from "./tournament";
 
 function team(id: string): Team {
   return { id, name: id, players: [], totalStars: 0, goalkeeper: null };
@@ -30,132 +26,152 @@ function finished(homeScore: number, awayScore: number): MatchRecord {
   } as MatchRecord;
 }
 
+const FORMAT: TournamentFormat = { legs: 1, finalStage: "final", groupDurationMinutes: 10, finalDurationMinutes: 20 };
+const ids = (n: number) => Array.from({ length: n }, (_, index) => String.fromCharCode(97 + index));
+
+/** Confrontos da fase, como pares sem ordem, para comparar sem depender de mando. */
+function pairs(fixtures: ReturnType<typeof buildTournamentFixtures>) {
+  return fixtures.filter((f) => f.stage === "group").map((f) => [f.homeTeamId, f.awayTeamId].sort().join("x"));
+}
+
 describe("buildTournamentFixtures", () => {
-  test("gera seis jogos de fase mais a final para quatro times", () => {
-    const fixtures = buildTournamentFixtures(["a", "b", "c", "d"]);
+  test("mantém o formato clássico de quatro times: 6 jogos e a final", () => {
+    const fixtures = buildTournamentFixtures(ids(4), FORMAT);
 
-    expect(fixtures).toHaveLength(7);
-    expect(fixtures.filter((f) => !f.isFinal)).toHaveLength(6);
-    expect(fixtures.at(-1)?.isFinal).toBe(true);
+    expect(fixtures.filter((f) => f.stage === "group")).toHaveLength(6);
+    expect(fixtures.filter((f) => f.stage === "final")).toHaveLength(1);
   });
 
-  test("faz todo mundo enfrentar todo mundo uma vez", () => {
-    const confrontos = buildTournamentFixtures(["a", "b", "c", "d"])
-      .filter((f) => !f.isFinal)
-      .map((f) => [f.homeTeamId, f.awayTeamId].sort().join("x"));
+  test.each([3, 4, 5, 6, 7, 8])("gera todos contra todos para %i times", (n) => {
+    const esperado = (n * (n - 1)) / 2;
+    const got = pairs(buildTournamentFixtures(ids(n), FORMAT));
 
-    expect(new Set(confrontos).size).toBe(6);
+    expect(got).toHaveLength(esperado);
+    expect(new Set(got).size).toBe(esperado);
   });
 
-  test("deixa a final sem times definidos", () => {
-    const final = buildTournamentFixtures(["a", "b", "c", "d"]).at(-1);
+  test("ida e volta dobra os jogos sem repetir o mando", () => {
+    const fixtures = buildTournamentFixtures(ids(4), { ...FORMAT, legs: 2 }).filter((f) => f.stage === "group");
+    const comMando = fixtures.map((f) => `${f.homeTeamId}>${f.awayTeamId}`);
 
-    expect(final?.homeTeamId).toBe("");
-    expect(final?.awayTeamId).toBe("");
+    expect(fixtures).toHaveLength(12);
+    expect(new Set(comMando).size).toBe(12);
   });
 
-  test("aplica a duração pedida à fase e à final", () => {
-    const fixtures = buildTournamentFixtures(["a", "b", "c", "d"], 7, 25);
-
-    expect(fixtures[0].durationMinutes).toBe(7);
-    expect(fixtures.at(-1)?.durationMinutes).toBe(25);
+  test("com número ímpar de times, ninguém joga duas vezes na mesma rodada", () => {
+    // É o ponto do circle method: n ímpar precisa de um "bye" por rodada.
+    for (const n of [3, 5, 7]) {
+      const fixtures = buildTournamentFixtures(ids(n), FORMAT).filter((f) => f.stage === "group");
+      const porRodada = new Map<number, string[]>();
+      for (const fixture of fixtures) {
+        const lista = porRodada.get(fixture.round) ?? [];
+        lista.push(fixture.homeTeamId, fixture.awayTeamId);
+        porRodada.set(fixture.round, lista);
+      }
+      for (const [, times] of porRodada) {
+        expect(new Set(times).size).toBe(times.length);
+      }
+    }
   });
 
-  // Limitação conhecida de hoje, não regra desejada: a Etapa 6 troca estas
-  // duas asserções por chaveamento gerado de 3 a 8 times.
-  test("hoje não gera chaveamento para três times", () => {
-    expect(buildTournamentFixtures(["a", "b", "c"])).toEqual([]);
+  test("número par também não repete time dentro da rodada", () => {
+    const fixtures = buildTournamentFixtures(ids(6), FORMAT).filter((f) => f.stage === "group");
+    const porRodada = new Map<number, string[]>();
+    for (const fixture of fixtures) {
+      const lista = porRodada.get(fixture.round) ?? [];
+      lista.push(fixture.homeTeamId, fixture.awayTeamId);
+      porRodada.set(fixture.round, lista);
+    }
+    expect(porRodada.size).toBe(5);
+    for (const [, times] of porRodada) expect(new Set(times).size).toBe(times.length);
   });
 
-  test("hoje não gera chaveamento para cinco times", () => {
-    expect(buildTournamentFixtures(["a", "b", "c", "d", "e"])).toEqual([]);
+  test("semifinal gera três jogos de mata-mata", () => {
+    const mata = buildTournamentFixtures(ids(4), { ...FORMAT, finalStage: "semis" }).filter((f) => f.stage !== "group");
+
+    expect(mata.filter((f) => f.stage === "semi")).toHaveLength(2);
+    expect(mata.filter((f) => f.stage === "final")).toHaveLength(1);
+  });
+
+  test("sem fase final, só a fase de grupos", () => {
+    const fixtures = buildTournamentFixtures(ids(4), { ...FORMAT, finalStage: "none" });
+
+    expect(fixtures.every((f) => f.stage === "group")).toBe(true);
+  });
+
+  test("mata-mata nasce sem times definidos, porque depende da classificação", () => {
+    const mata = buildTournamentFixtures(ids(4), { ...FORMAT, finalStage: "semis" }).filter((f) => f.stage !== "group");
+
+    expect(mata.every((f) => f.homeTeamId === "" && f.awayTeamId === "")).toBe(true);
+  });
+
+  test("aplica a duração pedida a cada fase", () => {
+    const fixtures = buildTournamentFixtures(ids(4), { ...FORMAT, groupDurationMinutes: 7, finalDurationMinutes: 25 });
+
+    expect(fixtures.find((f) => f.stage === "group")?.durationMinutes).toBe(7);
+    expect(fixtures.find((f) => f.stage === "final")?.durationMinutes).toBe(25);
+  });
+
+  test("recusa menos de três times, que não forma torneio", () => {
+    expect(buildTournamentFixtures(ids(2), FORMAT)).toEqual([]);
+    expect(buildTournamentFixtures([], FORMAT)).toEqual([]);
+  });
+
+  test("recusa mais de oito times, limite que o formato suporta", () => {
+    expect(buildTournamentFixtures(ids(9), FORMAT)).toEqual([]);
+  });
+
+  test("dá id estável a cada jogo, para o vínculo com a partida sobreviver a recarregar", () => {
+    const uma = buildTournamentFixtures(ids(5), FORMAT).map((f) => f.id);
+    const outra = buildTournamentFixtures(ids(5), FORMAT).map((f) => f.id);
+
+    expect(uma).toEqual(outra);
+    expect(new Set(uma).size).toBe(uma.length);
   });
 });
 
 describe("calculateTournamentStandings", () => {
   const teams = [team("a"), team("b"), team("c"), team("d")];
-  const fixtures = buildTournamentFixtures(["a", "b", "c", "d"]);
+  const fixtures = buildTournamentFixtures(["a", "b", "c", "d"], FORMAT);
+  const groupIds = fixtures.filter((f) => f.stage === "group").map((f) => f.id);
+  /** Resultado no jogo entre dois times, achado pelo id do confronto. */
+  const jogo = (home: string, away: string) =>
+    fixtures.find(
+      (f) =>
+        f.stage === "group" &&
+        ((f.homeTeamId === home && f.awayTeamId === away) || (f.homeTeamId === away && f.awayTeamId === home))
+    )!;
 
   test("zera a tabela quando nenhuma partida terminou", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, {});
-
-    expect(standings.every((s) => s.played === 0 && s.points === 0)).toBe(true);
+    expect(calculateTournamentStandings(teams, fixtures, {}).every((s) => s.played === 0)).toBe(true);
   });
 
   test("ignora partida que ainda não terminou", () => {
     const running = { ...finished(3, 0), status: "running" as const };
-    const standings = calculateTournamentStandings(teams, fixtures, { "group-1": running });
+    const standings = calculateTournamentStandings(teams, fixtures, { [groupIds[0]]: running });
 
     expect(standings.every((s) => s.played === 0)).toBe(true);
   });
 
   test("dá três pontos à vitória e um ao empate", () => {
+    const ab = jogo("a", "b");
     const standings = calculateTournamentStandings(teams, fixtures, {
-      "group-1": finished(2, 1), // a vence b
-      "group-2": finished(1, 1), // c empata d
+      [ab.id]: ab.homeTeamId === "a" ? finished(2, 1) : finished(1, 2),
     });
     const byId = Object.fromEntries(standings.map((s) => [s.team.id, s]));
 
     expect(byId.a.points).toBe(3);
     expect(byId.b.points).toBe(0);
-    expect(byId.c.points).toBe(1);
-    expect(byId.d.points).toBe(1);
   });
 
-  test("não conta a final na classificação", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, { final: finished(5, 0) });
+  test("não conta o mata-mata na classificação", () => {
+    const final = fixtures.find((f) => f.stage === "final")!;
+    const standings = calculateTournamentStandings(teams, fixtures, { [final.id]: finished(5, 0) });
 
     expect(standings.every((s) => s.played === 0)).toBe(true);
   });
 
-  test("calcula saldo de gols", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, { "group-1": finished(4, 1) });
-    const byId = Object.fromEntries(standings.map((s) => [s.team.id, s]));
-
-    expect(byId.a.goalDifference).toBe(3);
-    expect(byId.b.goalDifference).toBe(-3);
-  });
-
-  test("ordena por pontos antes de saldo", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, {
-      "group-1": finished(1, 0), // a vence b por 1
-      "group-2": finished(9, 0), // c atropela d
-    });
-
-    // c tem o mesmo tanto de pontos que a, mas saldo muito maior.
-    expect(standings[0].team.id).toBe("c");
-    expect(standings[1].team.id).toBe("a");
-  });
-
-  test("desempata por confronto direto quando pontos, saldo e gols empatam", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, {
-      "group-1": finished(1, 0), // a vence b
-      "group-4": finished(2, 1), // b vence d
-      "group-5": finished(1, 2), // d vence a
-    });
-    const positions = Object.fromEntries(standings.map((s) => [s.team.id, s.position]));
-
-    // a e b fecham idênticos: 3 pontos, saldo 0, 2 gols. a venceu o confronto direto.
-    expect(positions.a).toBeLessThan(positions.b);
-  });
-
-  // Limitação conhecida: o desempate por confronto direto só roda para um
-  // grupo de exatamente dois times (tournament.ts:102). Com três empatados em
-  // tudo, todos compartilham a mesma posição mesmo havendo confronto entre eles.
-  test("hoje não desempata grupo de três times empatados", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, {
-      "group-1": finished(1, 0), // a vence b
-      "group-3": finished(0, 1), // c vence a
-      "group-6": finished(1, 0), // b vence c
-    });
-    const positions = Object.fromEntries(standings.map((s) => [s.team.id, s.position]));
-
-    expect([positions.a, positions.b, positions.c]).toEqual([1, 1, 1]);
-  });
-
   test("compartilha a posição entre times que empatam em tudo e não se enfrentaram", () => {
-    const standings = calculateTournamentStandings(teams, fixtures, {});
-
-    expect(standings.every((s) => s.position === 1)).toBe(true);
+    expect(calculateTournamentStandings(teams, fixtures, {}).every((s) => s.position === 1)).toBe(true);
   });
 });

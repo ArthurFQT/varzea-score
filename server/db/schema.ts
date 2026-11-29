@@ -198,6 +198,51 @@ export const signupWindows = pgTable("signup_windows", {
   closedAt: timestamp("closed_at", { withTimezone: true }),
 });
 
+export const tournamentLegs = pgEnum("tournament_legs", ["single", "double"]);
+export const tournamentFinalStage = pgEnum("tournament_final_stage", ["none", "final", "semis"]);
+
+/**
+ * Configuração do torneio de um sorteio.
+ *
+ * Isto vivia no `localStorage`, então trocar de celular perdia o chaveamento
+ * e nada disso aparecia na página pública. O chaveamento em si não é
+ * guardado: é derivado de `teamIds` + formato por `buildTournamentFixtures`,
+ * que é determinística. O que precisa de banco é a escolha, não o cálculo.
+ */
+export const tournaments = pgTable("tournaments", {
+  drawEventId: uuid("draw_event_id")
+    .primaryKey()
+    .references(() => drawEvents.id, { onDelete: "cascade" }),
+  /** Times participantes, na ordem escolhida — a ordem define o chaveamento. */
+  teamIds: text("team_ids").array().notNull(),
+  legs: tournamentLegs("legs").notNull().default("single"),
+  finalStage: tournamentFinalStage("final_stage").notNull().default("final"),
+  groupDurationMinutes: integer("group_duration_minutes").notNull().default(10),
+  finalDurationMinutes: integer("final_duration_minutes").notNull().default(20),
+  goalLimit: integer("goal_limit").notNull().default(30),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * Liga um jogo do chaveamento à partida que o realizou.
+ *
+ * `fixture_id` é o id determinístico que `buildTournamentFixtures` gera
+ * ("g-1-2", "final"), e não um uuid: é ele que sobrevive a recarregar a tela.
+ */
+export const tournamentFixtures = pgTable(
+  "tournament_fixtures",
+  {
+    drawEventId: uuid("draw_event_id")
+      .notNull()
+      .references(() => tournaments.drawEventId, { onDelete: "cascade" }),
+    fixtureId: varchar("fixture_id", { length: 40 }).notNull(),
+    matchId: uuid("match_id")
+      .notNull()
+      .references(() => matches.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.drawEventId, table.fixtureId] })]
+);
+
 export const signups = pgTable(
   "signups",
   {

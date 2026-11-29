@@ -11,6 +11,7 @@ import { LiveMatchScreen } from "./LiveMatchScreen";
 import { TournamentFixtureList } from "./TournamentFixtureList";
 import { TournamentHeader } from "./TournamentHeader";
 import { TournamentStandings } from "./TournamentStandings";
+import { MAX_TOURNAMENT_TEAMS, MIN_TOURNAMENT_TEAMS } from "../../utils/tournament";
 
 type LiveMatchActions = Omit<ComponentProps<typeof LiveMatchScreen>, "match">;
 
@@ -38,14 +39,22 @@ export function TournamentScreen({
   return (
     <div className="anim-fade-up space-y-4">
       <TournamentHeader
-        durationMinutes={t.tournament.durationMinutes}
+        durationMinutes={t.tournament.groupDurationMinutes}
         finalDurationMinutes={t.tournament.finalDurationMinutes}
+        teamCount={t.selectedTeams.length}
+        legs={t.tournament.legs}
+        finalStage={t.tournament.finalStage}
       />
 
       {!drawEventId && <Alert tone="warning">Salve os times do dia antes de configurar o torneio.</Alert>}
-      {t.validTeams.length < 4 && (
+      {t.validTeams.length < MIN_TOURNAMENT_TEAMS && (
         <Alert tone="warning">
-          O torneio precisa de 4 times com exatamente 5 jogadores cada. No momento, {t.validTeams.length} time(s) atendem a regra.
+          O torneio precisa de pelo menos {MIN_TOURNAMENT_TEAMS} times com jogadores. No momento há {t.validTeams.length}.
+        </Alert>
+      )}
+      {t.validTeams.length >= MIN_TOURNAMENT_TEAMS && t.selectedTeams.length < MIN_TOURNAMENT_TEAMS && (
+        <Alert tone="warning">
+          Escolha de {MIN_TOURNAMENT_TEAMS} a {MAX_TOURNAMENT_TEAMS} times abaixo para montar o chaveamento.
         </Alert>
       )}
       {t.storageError && <Alert tone="warning">{t.storageError}</Alert>}
@@ -56,11 +65,11 @@ export function TournamentScreen({
         <div className="mt-3 grid grid-cols-2 gap-3">
           <NumberField
             label="Classificatorias (min)"
-            value={t.tournament.durationMinutes}
+            value={t.tournament.groupDurationMinutes}
             min={1}
             max={120}
             disabled={t.hasStarted}
-            onChange={(value) => t.updateRule("durationMinutes", Math.min(120, Math.max(1, value || 1)))}
+            onChange={(value) => t.updateRule("groupDurationMinutes", Math.min(120, Math.max(1, value || 1)))}
           />
           <NumberField
             label="Final (minutos totais)"
@@ -100,7 +109,7 @@ export function TournamentScreen({
                 <input
                   type="checkbox"
                   checked={selected}
-                  disabled={!drawEventId || (t.hasStarted && !selected) || (t.tournament.teamIds.length === 4 && !selected)}
+                  disabled={!drawEventId || (t.hasStarted && !selected) || (t.tournament.teamIds.length >= MAX_TOURNAMENT_TEAMS && !selected)}
                   onChange={() => t.toggleTeam(team.id || "")}
                   className="h-5 w-5 accent-[var(--brand)]"
                 />
@@ -120,7 +129,7 @@ export function TournamentScreen({
         </section>
       )}
 
-      {t.selectedTeams.length === 4 && (
+      {t.fixtures.length > 0 && (
         <>
           <TournamentStandings standings={t.standings} />
           <TournamentFixtureList
