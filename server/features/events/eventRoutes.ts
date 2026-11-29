@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireAdmin, requireAuth } from "../auth/authMiddleware.js";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { nextStatuses } from "./eventLifecycle.pure.js";
+import { getWindowCounts } from "../signups/signupRepository.js";
 import {
   createEvent,
   getActiveEvent,
@@ -42,7 +43,12 @@ eventRoutes.post("/", requireAdmin, async (request, response, next) => {
   }
 });
 
-eventRoutes.get("/:eventId", requireAuth, async (request, response, next) => {
+/**
+ * Leitura pública: o link do evento é um convite, e quem recebe precisa ver
+ * do que se trata antes de ter conta. Traz as contagens de vaga, mas nunca a
+ * lista de nomes — essa segue em /signups, restrita a admin.
+ */
+eventRoutes.get("/:eventId", async (request, response, next) => {
   try {
     const { eventId } = uuidParams("eventId").parse(request.params);
     const event = await getEventById(eventId);
@@ -50,7 +56,11 @@ eventRoutes.get("/:eventId", requireAuth, async (request, response, next) => {
       response.status(404).json({ error: "Event not found" });
       return;
     }
-    response.json({ ...event, nextStatuses: nextStatuses(event.status) });
+    response.json({
+      ...event,
+      nextStatuses: nextStatuses(event.status),
+      ...(await getWindowCounts(eventId)),
+    });
   } catch (error) {
     next(error);
   }

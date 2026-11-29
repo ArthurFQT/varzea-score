@@ -1,13 +1,17 @@
 import { Router } from "express";
-import { requireAdmin, requireAuth } from "../auth/authMiddleware.js";
+import { requireAdmin } from "../auth/authMiddleware.js";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { createClub, deleteClub, getClubById, listClubs, updateClub } from "./clubRepository.js";
 import { createClubSchema, updateClubSchema } from "./clubSchemas.js";
 
 export const clubRoutes = Router();
 
-/** Qualquer logado vê os clubes; o escudo aparece em tabela e placar. */
-clubRoutes.get("/", requireAuth, async (_request, response, next) => {
+/**
+ * Leitura pública: a página de resultados em /resultados não exige login e
+ * precisa do escudo e do nome do clube, que são exatamente o que ela existe
+ * para mostrar. Escrita segue restrita a admin.
+ */
+clubRoutes.get("/", async (_request, response, next) => {
   try {
     response.json(await listClubs());
   } catch (error) {
@@ -23,7 +27,7 @@ clubRoutes.post("/", requireAdmin, async (request, response, next) => {
   }
 });
 
-clubRoutes.get("/:clubId", requireAuth, async (request, response, next) => {
+clubRoutes.get("/:clubId", async (request, response, next) => {
   try {
     const { clubId } = uuidParams("clubId").parse(request.params);
     const club = await getClubById(clubId);

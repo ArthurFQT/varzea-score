@@ -1,5 +1,5 @@
 import { Medal } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { MatchRecord, SavedDraw } from "../../types/player";
 import { calculateDayAssists, calculateDayScorers, calculateDayStandings } from "../../utils/dayResults";
 import { defaultTeamName } from "../../utils/teamColors";
@@ -11,6 +11,8 @@ import { DayStandingsTable } from "./DayStandingsTable";
 import { MatchResultsList } from "./MatchResultsList";
 import { ShareCard } from "./ShareCard";
 import { ShareWidgets } from "./ShareWidgets";
+import type { Club } from "../../types/club";
+import { listClubs } from "../../utils/clubApi";
 
 interface ResultsScreenProps {
   draw: SavedDraw;
@@ -19,6 +21,21 @@ interface ResultsScreenProps {
 
 export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
   const [shareMatch, setShareMatch] = useState<MatchRecord | null>(null);
+  // Leitura pública: a página de resultados não exige login.
+  const [clubs, setClubs] = useState<Club[]>([]);
+  useEffect(() => {
+    let active = true;
+    listClubs()
+      .then((list) => active && setClubs(list))
+      .catch(() => active && setClubs([]));
+    return () => {
+      active = false;
+    };
+  }, []);
+  const crestOf = (teamId?: string | null) => {
+    const clubId = draw.teams.find((team) => team.id === teamId)?.clubId;
+    return clubs.find((club) => club.id === clubId)?.crest ?? null;
+  };
   const standings = calculateDayStandings(draw.teams, matches);
   const scorers = calculateDayScorers(matches);
   const assists = calculateDayAssists(matches);
@@ -39,9 +56,9 @@ export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
         </p>
       </div>
 
-      <ChampionHero standings={standings} />
-      <ShareWidgets drawTitle={drawTitle} teams={draw.teams} standings={standings} topScorer={scorers[0]} topAssist={assists[0]} />
-      <DayStandingsTable standings={standings} teams={draw.teams} />
+      <ChampionHero standings={standings} clubs={clubs} teams={draw.teams} />
+      <ShareWidgets drawTitle={drawTitle} teams={draw.teams} standings={standings} topScorer={scorers[0]} topAssist={assists[0]} clubs={clubs} />
+      <DayStandingsTable standings={standings} teams={draw.teams} clubs={clubs} />
       <Podium icon={Medal} title="Artilharia do dia" unit="gols" entries={scorers} emptyMessage="Ainda não há gols registrados." />
       <Podium icon={Medal} title="Assistências do dia" unit="assist." entries={assists} emptyMessage="Ainda não há assistências registradas." />
       <MatchResultsList matches={matches} teams={draw.teams} onShare={setShareMatch} />
@@ -62,6 +79,8 @@ export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
                   awayScore: shareMatch.awayScore,
                   finished: shareMatch.status === "finished",
                   drawTitle,
+                  homeCrest: crestOf(shareMatch.homeTeamId),
+                  awayCrest: crestOf(shareMatch.awayTeamId),
                 })
               }
             />
