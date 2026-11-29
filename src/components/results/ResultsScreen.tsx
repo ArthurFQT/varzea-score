@@ -57,7 +57,7 @@ export function ResultsScreen({ draw, matches }: ResultsScreenProps) {
       </div>
 
       <ChampionHero standings={standings} clubs={clubs} teams={draw.teams} />
-      <ShareWidgets drawTitle={drawTitle} teams={draw.teams} standings={standings} topScorer={scorers[0]} topAssist={assists[0]} clubs={clubs} />
+      <ShareWidgets drawTitle={drawTitle} teams={draw.teams} standings={standings} topScorer={scorers[0]} topAssist={assists[0]} clubs={clubs} matches={matches} />
       <DayStandingsTable standings={standings} teams={draw.teams} clubs={clubs} />
       <Podium icon={Medal} title="Artilharia do dia" unit="gols" entries={scorers} emptyMessage="Ainda não há gols registrados." />
       <Podium icon={Medal} title="Assistências do dia" unit="assist." entries={assists} emptyMessage="Ainda não há assistências registradas." />

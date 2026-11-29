@@ -541,6 +541,106 @@ export function drawRunnerUpCard(
   });
 }
 
+/**
+ * Melhor jogador por participação em gols.
+ *
+ * Os três blocos mostram gols, assistências e o total — a régua fica à vista
+ * no próprio card, para ninguém ter que confiar num número que o app inventou.
+ */
+export function drawBestPlayerCard(
+  canvas: HTMLCanvasElement,
+  {
+    playerName,
+    goals,
+    assists,
+    drawTitle,
+    format,
+  }: { playerName: string; goals: number; assists: number; drawTitle: string } & CardOptions
+) {
+  return drawStatCard(canvas, {
+    tagLabel: "Melhor em campo",
+    title: playerName,
+    segments: [
+      { value: goals, label: "Gols" },
+      { value: assists, label: "Assist." },
+      { value: goals + assists, label: "Participações" },
+    ],
+    footerLabel: drawTitle,
+    accentColor: PALETTE.accent,
+    format,
+  });
+}
+
+/**
+ * Resumo do torneio numa peça só: campeão, vice e artilheiro.
+ *
+ * É o card de fechamento — o que se publica quando acabou, em vez de pedir
+ * para o seguidor juntar três imagens para entender o que aconteceu.
+ */
+export async function drawRecapCard(
+  canvas: HTMLCanvasElement,
+  {
+    championName,
+    runnerUpName,
+    topScorerName,
+    topScorerGoals,
+    drawTitle,
+    format = "story",
+    championCrest,
+    runnerUpCrest,
+  }: {
+    championName: string;
+    runnerUpName: string | null;
+    topScorerName: string | null;
+    topScorerGoals: number;
+    drawTitle: string;
+    format?: CardFormat;
+    championCrest?: string | null;
+    runnerUpCrest?: string | null;
+  }
+) {
+  const l = layoutFor(format);
+  const ctx = initCanvas(canvas, l);
+  if (!ctx) return;
+
+  const [championImage, runnerUpImage] = await Promise.all([loadCrest(championCrest), loadCrest(runnerUpCrest)]);
+
+  drawCardShell(ctx, l);
+  const afterTag = drawAccentTag(ctx, l, "Como terminou", PALETTE.brand);
+
+  let cursor = afterTag + (l.roomy ? 70 : 46);
+  const crestSize = l.roomy ? 72 : 54;
+
+  const row = (label: string, name: string, image: HTMLImageElement | null, color: string, detail?: string) => {
+    drawCrest(ctx, image, l.contentLeft + crestSize / 2, cursor + crestSize / 2, crestSize, color);
+
+    const textLeft = l.contentLeft + crestSize + 18;
+    ctx.textAlign = "left";
+    ctx.font = `700 13px ${FONT}`;
+    ctx.fillStyle = color;
+    ctx.fillText(label.toUpperCase(), textLeft, cursor + 18);
+
+    ctx.font = `900 ${l.roomy ? 30 : 25}px ${FONT}`;
+    ctx.fillStyle = PALETTE.ink;
+    ctx.fillText(name, textLeft, cursor + (l.roomy ? 50 : 44));
+
+    if (detail) {
+      ctx.textAlign = "right";
+      ctx.font = `900 ${l.roomy ? 34 : 28}px ${FONT}`;
+      ctx.fillStyle = color;
+      ctx.fillText(detail, l.contentRight, cursor + (l.roomy ? 46 : 40));
+    }
+
+    cursor += crestSize + (l.roomy ? 40 : 26);
+  };
+
+  row("Campeão", championName, championImage, PALETTE.brand);
+  if (runnerUpName) row("Vice-campeão", runnerUpName, runnerUpImage, PALETTE.silver);
+  if (topScorerName) row("Artilheiro", topScorerName, null, PALETTE.info, String(topScorerGoals));
+
+  drawFooter(ctx, l, drawTitle);
+}
+
 export function drawTopScorerCard(
   canvas: HTMLCanvasElement,
   { playerName, goals, drawTitle, format }: { playerName: string; goals: number; drawTitle: string } & CardOptions
