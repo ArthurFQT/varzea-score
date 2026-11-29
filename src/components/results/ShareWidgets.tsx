@@ -2,10 +2,14 @@ import { Share2 } from "lucide-react";
 import { useState } from "react";
 import type { Club } from "../../types/club";
 import type { Team } from "../../types/player";
+import type { MatchRecord } from "../../types/player";
+import { calculateBestPlayers } from "../../utils/bestPlayer";
 import type { DayLeaderboardEntry, DayStanding } from "../../utils/dayResults";
 import { teamColorHex } from "../../utils/teamColors";
 import {
+  drawBestPlayerCard,
   drawChampionCard,
+  drawRecapCard,
   drawRunnerUpCard,
   drawStandingsCard,
   drawTopAssistCard,
@@ -23,6 +27,7 @@ interface ShareWidgetsProps {
   topScorer?: DayLeaderboardEntry;
   topAssist?: DayLeaderboardEntry;
   clubs?: Club[];
+  matches?: MatchRecord[];
 }
 
 const FORMATS: { key: CardFormat; label: string; hint: string }[] = [
@@ -30,11 +35,12 @@ const FORMATS: { key: CardFormat; label: string; hint: string }[] = [
   { key: "feed", label: "Feed", hint: "4:5" },
 ];
 
-export function ShareWidgets({ drawTitle, teams, standings, topScorer, topAssist, clubs = [] }: ShareWidgetsProps) {
+export function ShareWidgets({ drawTitle, teams, standings, topScorer, topAssist, clubs = [], matches = [] }: ShareWidgetsProps) {
   const [format, setFormat] = useState<CardFormat>("story");
 
   const champion = standings[0];
   const runnerUp = standings[1];
+  const bestPlayer = calculateBestPlayers(matches)[0];
   if (!champion && !topScorer && !topAssist) return null;
 
   const crestOf = (teamId?: string) => {
@@ -123,6 +129,24 @@ export function ShareWidgets({ drawTitle, teams, standings, topScorer, topAssist
             }
           />
         )}
+        {bestPlayer && bestPlayer.value > (topScorer?.value ?? 0) && (
+          <ShareCard
+            label="Melhor em campo"
+            format={format}
+            filename={`melhor-${drawTitle}.png`}
+            shareTitle="Melhor em campo"
+            shareText={`${bestPlayer.name} participou de ${bestPlayer.value} gol(s) na ${drawTitle}: ${bestPlayer.goals}G e ${bestPlayer.assists}A.`}
+            draw={(canvas) =>
+              drawBestPlayerCard(canvas, {
+                playerName: bestPlayer.name || "Jogador",
+                goals: bestPlayer.goals,
+                assists: bestPlayer.assists,
+                drawTitle,
+                format,
+              })
+            }
+          />
+        )}
         {topAssist && (
           <ShareCard
             label="Garçom"
@@ -132,6 +156,27 @@ export function ShareWidgets({ drawTitle, teams, standings, topScorer, topAssist
             shareText={`${topAssist.name} lidera as assistências na ${drawTitle} com ${topAssist.value}!`}
             draw={(canvas) =>
               drawTopAssistCard(canvas, { playerName: topAssist.name || "Jogador", assists: topAssist.value, drawTitle, format })
+            }
+          />
+        )}
+        {champion && (
+          <ShareCard
+            label="Como terminou"
+            format={format}
+            filename={`resumo-${drawTitle}.png`}
+            shareTitle="Como terminou"
+            shareText={`${champion.team.name} campeão da ${drawTitle}!`}
+            draw={(canvas) =>
+              drawRecapCard(canvas, {
+                championName: champion.team.name || "Time",
+                runnerUpName: runnerUp?.team.name ?? null,
+                topScorerName: topScorer?.name ?? null,
+                topScorerGoals: topScorer?.value ?? 0,
+                drawTitle,
+                format,
+                championCrest: crestOf(champion.team.id),
+                runnerUpCrest: crestOf(runnerUp?.team.id),
+              })
             }
           />
         )}
