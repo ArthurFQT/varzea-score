@@ -259,7 +259,9 @@ A tela **Torneio** exige quatro times com cinco jogadores cada. Ela organiza os 
 
 Na tela **Times**, edite o nome de cada equipe e escolha um capitão entre os jogadores daquele time — use **Salvar** para persistir as alterações. Remover um jogador do banco apenas o oculta da lista, preservando vínculos e histórico de partidas; importar ou cadastrar o jogador novamente o reativa. No placar ao vivo, o registro de gol guia o usuário pela seleção do time, autor do gol e, opcionalmente, assistente. As estatísticas aceitam um intervalo de datas, destacam os três primeiros da artilharia e do ranking de assistências e permitem expandir as colocações restantes.
 
-O app retoma automaticamente o sorteio mais recente salvo no Neon, desde que tenha sido criado nas últimas 48 horas. Gerar outro sorteio cria um novo registro e passa a ser o atual; os anteriores continuam preservados.
+Cada pelada ou torneio é um **evento**, com data própria e ciclo de vida próprio: agendado, inscrições abertas, em andamento, finalizado ou cancelado. Um evento comporta vários sorteios, então dá para marcar um torneio para dezembro e rodar peladas preparatórias antes, sem que nada se perca pelo caminho. Cancelar um evento não apaga o que já foi jogado: placares, gols e times continuam consultáveis.
+
+Até a versão anterior, o app só sabia retomar o sorteio mais recente, e apenas se tivesse menos de 48 horas — nada era apagado, mas um torneio marcado para semanas à frente ficava invisível. O recorte agora é o evento escolhido, não o relógio.
 
 ---
 

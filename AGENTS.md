@@ -20,6 +20,9 @@
 - `src/` is frontend only.
 - `server/` is backend only.
 - `server/db/schema.ts` owns database tables and relations.
+- `events` is the root entity: a pelada or a tournament with its own date and its own lifecycle. A draw belongs to an event (`draw_events.event_id`, nullable for the legacy ones that predate it), and signups hang off it too. `signup_windows` is dead -- same rows, same ids, kept only until Stage 3 renames `signups.signup_window_id`.
+- Event status transitions go through `canTransition` in `eventLifecycle.pure.ts`, never a bare UPDATE. `finished` and `cancelled` are terminal, and cancelling never touches the matches an event already produced.
+- There is no time window deciding what the app opens. `pickActiveEvent` decides, by a rule that is total and stable, because two events can legitimately be live at once.
 - Each backend feature gets its own folder under `server/features/<feature>/`.
 - Components should orchestrate UI, not own persistence or domain rules.
 - Domain logic such as team balancing, match selection, scoring, and stats aggregation should live outside React components.
@@ -102,6 +105,7 @@ Done and merged into `v2`:
 
 - `npm run build` passes.
 - `npm run lint` passes.
+- `npm test` passes.
 - New API endpoints have schema validation.
 - No new feature is implemented only in component state if it must appear in stats later.
 - README reflects how to configure and run the app.

@@ -64,6 +64,13 @@
       "when": 1795468019499,
       "tag": "0008_add_team_color",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795968463146,
+      "tag": "0009_events",
+      "breakpoints": true
     }
   ]
 }

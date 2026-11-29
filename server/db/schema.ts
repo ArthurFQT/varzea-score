@@ -14,6 +14,7 @@ import {
 export const matchStatus = pgEnum("match_status", ["scheduled", "running", "finished"]);
 export const userRole = pgEnum("user_role", ["admin", "player"]);
 export const signupWindowStatus = pgEnum("signup_window_status", ["open", "closed"]);
+export const eventStatus = pgEnum("event_status", ["scheduled", "signups_open", "in_progress", "finished", "cancelled"]);
 export const signupStatus = pgEnum("signup_status", ["confirmed", "waiting"]);
 export const playerPosition = pgEnum("player_position", ["line", "goalkeeper"]);
 export const signupEventType = pgEnum("signup_event_type", ["pelada", "tournament"]);
@@ -51,8 +52,38 @@ export const players = pgTable(
   ]
 );
 
+/**
+ * Evento é a raiz: uma pelada ou um torneio com data própria e ciclo de vida
+ * próprio. Nasceu de `signup_windows`, que já carregava título, tipo, data e
+ * limites — promovê-la evita duplicar o conceito.
+ *
+ * A cópia preservou os uuids originais, então `signups.signup_window_id` já
+ * aponta para o evento correspondente. A tabela antiga segue no banco, sem uso
+ * no código, até a Etapa 3 repontar a FK e derrubá-la.
+ */
+export const events = pgTable("events", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: varchar("title", { length: 160 }).notNull(),
+  status: eventStatus("status").notNull().default("scheduled"),
+  eventType: signupEventType("event_type").notNull().default("pelada"),
+  scheduledAt: timestamp("scheduled_at", { withTimezone: true }),
+  description: varchar("description", { length: 1000 }),
+  formatNotes: varchar("format_notes", { length: 500 }),
+  lineLimit: integer("line_limit"),
+  goalkeeperLimit: integer("goalkeeper_limit"),
+  createdByUserId: uuid("created_by_user_id")
+    .notNull()
+    .references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }),
+  finishedAt: timestamp("finished_at", { withTimezone: true }),
+  cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+});
+
 export const drawEvents = pgTable("draw_events", {
   id: uuid("id").defaultRandom().primaryKey(),
+  /** Evento ao qual este sorteio pertence. Um evento comporta vários (peladas preparatórias). */
+  eventId: uuid("event_id").references(() => events.id, { onDelete: "set null" }),
   title: varchar("title", { length: 160 }).notNull(),
   playersPerTeam: integer("players_per_team").notNull(),
   useGoalkeepers: integer("use_goalkeepers").notNull().default(1),
@@ -125,6 +156,7 @@ export const goals = pgTable("goals", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/** @deprecated Substituída por `events`. Mantida só até a Etapa 3 repontar `signups`. */
 export const signupWindows = pgTable("signup_windows", {
   id: uuid("id").defaultRandom().primaryKey(),
   title: varchar("title", { length: 160 }).notNull(),
@@ -146,9 +178,12 @@ export const signups = pgTable(
   "signups",
   {
     id: uuid("id").defaultRandom().primaryKey(),
+    // Nome herdado de signup_windows; aponta para `events` desde a Etapa 2,
+    // o que funciona porque a promoção preservou os uuids. Renomear para
+    // event_id fica para a Etapa 3, junto com a derrubada da tabela antiga.
     signupWindowId: uuid("signup_window_id")
       .notNull()
-      .references(() => signupWindows.id, { onDelete: "cascade" }),
+      .references(() => events.id, { onDelete: "cascade" }),
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id),

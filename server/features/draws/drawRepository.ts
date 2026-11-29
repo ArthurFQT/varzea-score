@@ -30,6 +30,7 @@ export async function saveDraw(input: SaveDrawInput) {
     .insert(drawEvents)
     .values({
       title: input.title,
+      eventId: input.eventId ?? null,
       playersPerTeam: input.playersPerTeam,
       useGoalkeepers: input.useGoalkeepers ? 1 : 0,
     })
@@ -70,11 +71,20 @@ export async function listDraws(limit = 60) {
   }));
 }
 
+/**
+ * Sorteio que a aplicação retoma quando nenhum evento foi escolhido.
+ *
+ * Havia aqui um `where created_at >= now() - interval '48 hours'`. Ele não
+ * apagava nada — decidia só o que a tela abria sozinha —, mas tornava
+ * invisível qualquer sorteio mais velho que dois dias, inclusive o de um
+ * torneio marcado para semanas à frente. O recorte certo é o evento, via
+ * `getCurrentDrawIdForEvent`; aqui ficou apenas o fallback de quem ainda não
+ * escolheu um, e os sorteios legados, que nasceram sem evento.
+ */
 export async function getLatestDraw() {
   const drawRows = await db.execute<{ id: string }>(sql`
     select id
     from draw_events
-    where created_at >= now() - interval '48 hours'
     order by created_at desc
     limit 1
   `);

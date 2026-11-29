@@ -1,6 +1,6 @@
 import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
-import { players, signupWindows, signups, users } from "../../db/schema.js";
+import { events, players, signups, users } from "../../db/schema.js";
 
 export interface OpenSignupWindowOptions {
   lineLimit?: number | null;
@@ -11,16 +11,20 @@ export interface OpenSignupWindowOptions {
 }
 
 export async function openSignupWindow(title: string, createdByUserId: string, options: OpenSignupWindowOptions = {}) {
+  // Abrir uma lista nova encerra a inscrição da anterior. Encerrar inscrição
+  // não é encerrar o evento: ele segue para in_progress, que é onde a pelada
+  // de fato acontece.
   await db
-    .update(signupWindows)
-    .set({ status: "closed", closedAt: new Date() })
-    .where(eq(signupWindows.status, "open"));
+    .update(events)
+    .set({ status: "in_progress", startedAt: new Date() })
+    .where(eq(events.status, "signups_open"));
 
   const [window] = await db
-    .insert(signupWindows)
+    .insert(events)
     .values({
       title,
       createdByUserId,
+      status: "signups_open",
       lineLimit: options.lineLimit ?? null,
       goalkeeperLimit: options.goalkeeperLimit ?? null,
       eventType: options.eventType ?? "pelada",
@@ -42,20 +46,20 @@ export async function updateSignupWindowDetails(
   if (details.formatNotes !== undefined) patch.formatNotes = details.formatNotes;
 
   if (Object.keys(patch).length === 0) {
-    const [current] = await db.select().from(signupWindows).where(eq(signupWindows.id, windowId));
+    const [current] = await db.select().from(events).where(eq(events.id, windowId));
     return current ?? null;
   }
 
-  const [window] = await db.update(signupWindows).set(patch).where(eq(signupWindows.id, windowId)).returning();
+  const [window] = await db.update(events).set(patch).where(eq(events.id, windowId)).returning();
 
   return window ?? null;
 }
 
 export async function closeSignupWindow(id: string) {
   const [window] = await db
-    .update(signupWindows)
-    .set({ status: "closed", closedAt: new Date() })
-    .where(eq(signupWindows.id, id))
+    .update(events)
+    .set({ status: "in_progress", startedAt: new Date() })
+    .where(eq(events.id, id))
     .returning();
 
   return window ?? null;
@@ -64,9 +68,9 @@ export async function closeSignupWindow(id: string) {
 export async function getOpenSignupWindow() {
   const [window] = await db
     .select()
-    .from(signupWindows)
-    .where(eq(signupWindows.status, "open"))
-    .orderBy(desc(signupWindows.createdAt))
+    .from(events)
+    .where(eq(events.status, "signups_open"))
+    .orderBy(desc(events.createdAt))
     .limit(1);
 
   return window ?? null;
@@ -162,12 +166,12 @@ export async function updateSignupWindowLimits(
   goalkeeperLimit: number | null | undefined
 ) {
   const [window] = await db
-    .update(signupWindows)
+    .update(events)
     .set({
       ...(lineLimit !== undefined ? { lineLimit } : {}),
       ...(goalkeeperLimit !== undefined ? { goalkeeperLimit } : {}),
     })
-    .where(eq(signupWindows.id, windowId))
+    .where(eq(events.id, windowId))
     .returning();
 
   if (!window) return null;
@@ -179,8 +183,8 @@ export async function updateSignupWindowLimits(
 }
 
 export async function upsertSignup(windowId: string, userId: string, wantsGoalkeeper: boolean) {
-  const [window] = await db.select().from(signupWindows).where(eq(signupWindows.id, windowId));
-  if (!window || window.status !== "open") {
+  const [window] = await db.select().from(events).where(eq(events.id, windowId));
+  if (!window || window.status !== "signups_open") {
     throw Object.assign(new Error("Signup window is not open"), { statusCode: 409 });
   }
 

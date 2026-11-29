@@ -8,3 +8,4 @@ dist-server
 # Cache de tooling de agente, nao faz parte do projeto
 .agents
 skills-lock.json
+.superpowers
