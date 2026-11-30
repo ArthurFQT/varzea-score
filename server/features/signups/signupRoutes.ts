@@ -4,7 +4,9 @@ import { uuidParams } from "../../http/paramSchemas.js";
 import {
   closeSignupWindow,
   getMySignup,
+  addGuestSignup,
   getOpenSignupWindow,
+  removeSignup,
   getSignupWindowById,
   getWindowCounts,
   linkSignupToPlayer,
@@ -15,13 +17,7 @@ import {
   upsertSignup,
   withdrawSignup,
 } from "./signupRepository.js";
-import {
-  confirmSchema,
-  linkPlayerSchema,
-  openWindowSchema,
-  updateLimitsSchema,
-  updateWindowDetailsSchema,
-} from "./signupSchemas.js";
+import { confirmSchema, guestSignupSchema, linkPlayerSchema, openWindowSchema, updateLimitsSchema, updateWindowDetailsSchema } from "./signupSchemas.js";
 
 export const signupRoutes = Router();
 
@@ -146,6 +142,28 @@ signupRoutes.get("/window/:windowId/me", requireAuth, async (request, response, 
   try {
     const { windowId } = uuidParams("windowId").parse(request.params);
     response.json(await getMySignup(windowId, request.user!.id));
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Admin adiciona alguém na mão, de quem confirmou pelo WhatsApp. */
+signupRoutes.post("/window/:windowId/guests", requireAdmin, async (request, response, next) => {
+  try {
+    const { windowId } = uuidParams("windowId").parse(request.params);
+    const { name, wantsGoalkeeper } = guestSignupSchema.parse(request.body);
+    response.status(201).json(await addGuestSignup(windowId, name, wantsGoalkeeper));
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Remove uma inscrição qualquer, inclusive a de convidado. */
+signupRoutes.delete("/signups/:signupId", requireAdmin, async (request, response, next) => {
+  try {
+    const { signupId } = uuidParams("signupId").parse(request.params);
+    await removeSignup(signupId);
+    response.status(204).end();
   } catch (error) {
     next(error);
   }

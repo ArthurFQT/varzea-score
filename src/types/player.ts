@@ -194,8 +194,10 @@ export type SignupStatus = "confirmed" | "waiting";
 
 export interface SignupRow {
   signupId: string;
-  userId: string;
-  userName: string;
+  /** Nulo quando o admin adicionou a pessoa na mão, sem conta. */
+  userId: string | null;
+  userName: string | null;
+  guestName: string | null;
   wantsGoalkeeper: boolean;
   status: SignupStatus;
   confirmedAt: string;

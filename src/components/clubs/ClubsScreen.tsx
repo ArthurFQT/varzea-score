@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2, UsersRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import type { Club, ClubInput } from "../../types/club";
 import { createClub, deleteClub, listClubs, updateClub } from "../../utils/clubApi";
@@ -9,11 +9,13 @@ import { Card } from "../ui/Card";
 import { ScreenHeadline } from "../ui/ScreenHeadline";
 import { ClubCrest } from "./ClubCrest";
 import { ClubFormModal } from "./ClubFormModal";
+import { ClubRosterModal } from "./ClubRosterModal";
 
 export function ClubsScreen() {
   const [clubs, setClubs] = useState<Club[] | null>(null);
   const [editing, setEditing] = useState<Club | null>(null);
   const [creating, setCreating] = useState(false);
+  const [rosterOf, setRosterOf] = useState<Club | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { confirm, dialog } = useConfirmDialog();
 
@@ -94,8 +96,11 @@ export function ClubsScreen() {
                     <span className="block font-[var(--font-mono)] text-xs text-[var(--ink-soft)]">{club.shortName}</span>
                   )}
                 </span>
+                <Button size="sm" variant="secondary" icon={<UsersRound size={14} />} onClick={() => setRosterOf(club)}>
+                  <span className="hidden sm:inline">Plantel</span>
+                </Button>
                 <Button size="sm" variant="secondary" icon={<Pencil size={14} />} onClick={() => setEditing(club)}>
-                  Editar
+                  <span className="hidden sm:inline">Editar</span>
                 </Button>
                 <Button size="sm" variant="ghost" icon={<Trash2 size={14} />} onClick={() => void remove(club)}>
                   <span className="sr-only">Apagar {club.name}</span>
@@ -116,6 +121,7 @@ export function ClubsScreen() {
           }}
         />
       )}
+      {rosterOf && <ClubRosterModal club={rosterOf} onClose={() => setRosterOf(null)} />}
       {dialog}
     </>
   );
