@@ -12,8 +12,8 @@ interface SignupWindowPanelProps {
   signupStatus: string;
   confirmedCount: number;
   onOpen: (input: OpenWindowInput) => void;
-  onUpdateDetails: (input: Partial<OpenWindowInput>) => void;
-  onUpdateLimits: (lineLimit: number | null, goalkeeperLimit: number | null) => void;
+  onUpdateDetails: (input: Partial<OpenWindowInput>) => Promise<void>;
+  onUpdateLimits: (lineLimit: number | null, goalkeeperLimit: number | null) => Promise<void>;
   onClose: () => void;
   onRefresh: () => void;
 }
@@ -103,7 +103,8 @@ export function SignupWindowPanel({
 
   async function handleCopyLink() {
     if (!signupWindow) return;
-    const text = buildSignupShareText(signupWindow, window.location.origin);
+    // A página do evento, não a raiz: quem recebe o link precisa cair na lista.
+    const text = buildSignupShareText(signupWindow, `${window.location.origin}/evento/${signupWindow.id}`);
     await navigator.clipboard.writeText(text);
     setLinkCopied(true);
     setTimeout(() => setLinkCopied(false), 2000);
@@ -120,14 +121,19 @@ export function SignupWindowPanel({
     setEditing(true);
   }
 
-  function saveEdits() {
-    onUpdateDetails({
+  /**
+   * Em sequência, não em paralelo: as duas chamadas guardam a resposta no
+   * mesmo estado, e disparadas juntas vencia a que chegasse por último —
+   * então salvar detalhe e limite ao mesmo tempo descartava um dos dois.
+   */
+  async function saveEdits() {
+    await onUpdateDetails({
       title: title.trim(),
       eventType,
       scheduledAt: datetimeLocalToIso(scheduledAt),
       formatNotes: formatNotes.trim() || null,
     });
-    onUpdateLimits(parseLimit(lineLimit), parseLimit(goalkeeperLimit));
+    await onUpdateLimits(parseLimit(lineLimit), parseLimit(goalkeeperLimit));
     setEditing(false);
   }
 
@@ -215,7 +221,7 @@ export function SignupWindowPanel({
                 />
               </div>
               <div className="flex gap-2">
-                <Button size="sm" disabled={!title.trim()} onClick={saveEdits}>
+                <Button size="sm" disabled={!title.trim()} onClick={() => void saveEdits()}>
                   Salvar
                 </Button>
                 <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>

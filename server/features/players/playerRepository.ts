@@ -20,22 +20,54 @@ export async function listPlayers() {
   );
 }
 
+/**
+ * Grava jogadores em lote.
+ *
+ * A posição só é sobrescrita quando o payload de fato a informa. Antes o
+ * UPDATE aplicava `excluded.preferred_position` sempre, e como `savePlayers`
+ * manda só chave, nome e nota, confirmar as notas de um sorteio zerava a
+ * posição de todo mundo para "line" — apagando em silêncio quem era goleiro,
+ * que é o que alimenta o elenco, o seletor do cadastro e o plantel do clube.
+ *
+ * Por isso os dois lotes: a cláusula do ON CONFLICT vale para a instrução
+ * inteira, então quem traz posição e quem não traz não podem ir juntos.
+ */
 export async function upsertPlayers(records: PlayerDto[]) {
   if (records.length === 0) return;
 
-  await db
-    .insert(players)
-    .values(records.map((record) => ({ ...record, preferredPosition: record.preferredPosition ?? "line" })))
-    .onConflictDoUpdate({
-      target: players.key,
-      set: {
-        name: sql`excluded.name`,
-        stars: sql`excluded.stars`,
-        preferredPosition: sql`excluded.preferred_position`,
-        inPlayerDatabase: true,
-        updatedAt: sql`now()`,
-      },
-    });
+  const comPosicao = records.filter((record) => record.preferredPosition !== undefined);
+  const semPosicao = records.filter((record) => record.preferredPosition === undefined);
+
+  if (comPosicao.length > 0) {
+    await db
+      .insert(players)
+      .values(comPosicao)
+      .onConflictDoUpdate({
+        target: players.key,
+        set: {
+          name: sql`excluded.name`,
+          stars: sql`excluded.stars`,
+          preferredPosition: sql`excluded.preferred_position`,
+          inPlayerDatabase: true,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
+
+  if (semPosicao.length > 0) {
+    await db
+      .insert(players)
+      .values(semPosicao)
+      .onConflictDoUpdate({
+        target: players.key,
+        set: {
+          name: sql`excluded.name`,
+          stars: sql`excluded.stars`,
+          inPlayerDatabase: true,
+          updatedAt: sql`now()`,
+        },
+      });
+  }
 }
 
 export async function updatePlayerStars(key: string, stars: PlayerDto["stars"]) {

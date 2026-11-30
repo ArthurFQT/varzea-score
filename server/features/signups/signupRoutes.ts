@@ -41,7 +41,9 @@ signupRoutes.patch("/window/:windowId/limits", requireAdmin, async (request, res
       response.status(404).json({ error: "Signup window not found" });
       return;
     }
-    response.json(window);
+    // Com a linha crua a tela perde as contagens de vaga e passa a mostrar
+    // "Linha: /20" até alguém recarregar.
+    response.json(await toWindowPayload(window));
   } catch (error) {
     next(error);
   }
@@ -56,7 +58,22 @@ signupRoutes.patch("/window/:windowId", requireAdmin, async (request, response, 
       response.status(404).json({ error: "Signup window not found" });
       return;
     }
-    response.json(window);
+    response.json(await toWindowPayload(window));
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Encerra a inscrição de um evento específico.
+ *
+ * Recebia nada e resolvia pela "lista aberta mais recente" do sistema, o que
+ * com agenda fecha o evento errado: o admin olhando o evento A fechava o B.
+ */
+signupRoutes.post("/window/:windowId/close", requireAdmin, async (request, response, next) => {
+  try {
+    const { windowId } = uuidParams("windowId").parse(request.params);
+    response.json(await toWindowPayload(await closeSignupWindow(windowId)));
   } catch (error) {
     next(error);
   }
