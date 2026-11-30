@@ -32,6 +32,8 @@
 - Authentication is a session cookie signed with `JWT_SECRET`. Every environment needs `DATABASE_URL` and `JWT_SECRET`, because `server/db/client.ts` requires the database URL at module import — a missing one takes down every route, `/api/health` included.
 - A club crest is a WebP data URI in a `text` column, capped at 64 KB and resized to 256px by the browser before upload. No object storage: the deploy is a serverless function with no disk, and a blob service would be new infrastructure for one small image. SVG is refused -- it is an executable document and a crest is a drawing.
 - Tournament state lives in the database, not the browser. `tournaments` holds the choice (teams, legs, final stage, durations); the bracket itself is not stored, because `buildTournamentFixtures` derives it deterministically from those. `tournament_fixtures` links a fixture id to the match that played it, which is why those ids must stay stable.
+- `club_players` is the club's standing squad; `team_players` is who actually played in one draw. Editing a squad never touches a result, which is why they are separate tables.
+- A signup's `user_id` is nullable: the admin can add someone from the WhatsApp list who has no account, and `guest_name` carries the name. Guests go through the same capacity and waiting-list rules as anyone else -- a list with two sets of rules by origin would be worse than no list.
 - `clubs` persists across events; `teams` is one draw's line-up and dies with it. `teams.club_id` is `on delete set null`, so deleting a club never takes a match result with it.
 - Saving a draw upserts `players.name` and `players.stars` from the request payload. Anything that posts a draw owns those values, so never send a partial or stale player there.
 

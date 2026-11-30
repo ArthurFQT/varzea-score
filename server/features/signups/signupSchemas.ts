@@ -48,3 +48,9 @@ export const linkPlayerSchema = z.object({
   playerKey: z.string().trim().min(1).max(160).nullable(),
 });
 export type LinkPlayerInput = z.infer<typeof linkPlayerSchema>;
+
+/** Convidado: o admin digita o nome de quem confirmou por fora. */
+export const guestSignupSchema = z.object({
+  name: z.string().trim().min(1).max(160),
+  wantsGoalkeeper: z.boolean().default(false),
+});

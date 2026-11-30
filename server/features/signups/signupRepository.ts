@@ -230,6 +230,31 @@ export async function upsertSignup(windowId: string, userId: string, wantsGoalke
   return signup;
 }
 
+/**
+ * Adiciona alguém na mão, sem conta: o caso de quem confirmou pelo WhatsApp.
+ *
+ * Entra pela mesma porta das demais inscrições — inclusive o limite de vagas
+ * e a fila de espera —, porque uma lista com duas regras diferentes conforme
+ * a origem seria pior do que não ter lista.
+ */
+export async function addGuestSignup(windowId: string, guestName: string, wantsGoalkeeper: boolean) {
+  const [window] = await db.select().from(events).where(eq(events.id, windowId));
+  if (!window || window.status !== "signups_open") {
+    throw Object.assign(new Error("Signup window is not open"), { statusCode: 409 });
+  }
+
+  const limit = wantsGoalkeeper ? window.goalkeeperLimit : window.lineLimit;
+  const confirmedAhead = await countConfirmed(windowId, wantsGoalkeeper);
+  const status = limit !== null && confirmedAhead >= limit ? "waiting" : "confirmed";
+
+  const [signup] = await db
+    .insert(signups)
+    .values({ signupWindowId: windowId, userId: null, guestName, wantsGoalkeeper, status })
+    .returning();
+
+  return signup;
+}
+
 export async function withdrawSignup(windowId: string, userId: string) {
   const [existing] = await db
     .select()
@@ -249,6 +274,25 @@ export async function withdrawSignup(windowId: string, userId: string) {
   }
 
   return signup ?? null;
+}
+
+/**
+ * Remove uma inscrição de vez, pelo admin.
+ *
+ * Difere de `withdrawSignup`, que é o próprio jogador desistindo e deixa
+ * rastro em `withdrawnAt`. Aqui a linha sai, porque é correção de lista: o
+ * admin adicionou errado ou a pessoa nunca deveria estar ali. Se quem saiu
+ * estava confirmado, o primeiro da fila sobe, como em qualquer vaga que abre.
+ */
+export async function removeSignup(signupId: string) {
+  const [existing] = await db.select().from(signups).where(eq(signups.id, signupId));
+  if (!existing) throw Object.assign(new Error("Signup not found"), { statusCode: 404 });
+
+  await db.delete(signups).where(eq(signups.id, signupId));
+
+  if (existing.status === "confirmed" && !existing.withdrawnAt) {
+    await promoteNextFromWaitlist(existing.signupWindowId, existing.wantsGoalkeeper);
+  }
 }
 
 export async function getMySignup(windowId: string, userId: string) {
@@ -285,6 +329,7 @@ export async function listSignupsForWindow(windowId: string) {
       signupId: signups.id,
       userId: signups.userId,
       userName: users.name,
+      guestName: signups.guestName,
       wantsGoalkeeper: signups.wantsGoalkeeper,
       status: signups.status,
       confirmedAt: signups.confirmedAt,
@@ -292,7 +337,7 @@ export async function listSignupsForWindow(windowId: string) {
       linkedPlayerName: players.name,
     })
     .from(signups)
-    .innerJoin(users, eq(signups.userId, users.id))
+    .leftJoin(users, eq(signups.userId, users.id))
     .leftJoin(players, eq(signups.playerKey, players.key))
     .where(and(eq(signups.signupWindowId, windowId), isNull(signups.withdrawnAt)))
     .orderBy(signups.confirmedAt);
@@ -316,20 +361,24 @@ export async function linkSignupToPlayer(signupId: string, playerKey: string | n
     }
   }
 
+  const { userId } = existingSignup;
+
   // Release the previous link first so a different player can't collide with players_user_id_unique below.
-  if (existingSignup.playerKey && existingSignup.playerKey !== playerKey) {
+  // Convidado não tem conta, então não há vínculo de perfil para soltar nem criar:
+  // a inscrição dele aponta para o jogador, e o jogador segue sem dono.
+  if (userId && existingSignup.playerKey && existingSignup.playerKey !== playerKey) {
     await db
       .update(players)
       .set({ userId: null })
-      .where(and(eq(players.key, existingSignup.playerKey), eq(players.userId, existingSignup.userId)));
+      .where(and(eq(players.key, existingSignup.playerKey), eq(players.userId, userId)));
   }
 
   const [signup] = await db.update(signups).set({ playerKey }).where(eq(signups.id, signupId)).returning();
 
-  if (playerKey) {
+  if (userId && playerKey) {
     await db
       .update(players)
-      .set({ userId: existingSignup.userId })
+      .set({ userId })
       .where(and(eq(players.key, playerKey), isNull(players.userId)));
   }
 

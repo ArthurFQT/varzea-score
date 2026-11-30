@@ -63,6 +63,19 @@ export function withdrawSignup(windowId: string): Promise<void> {
   return apiRequest<void>(`/signups/window/${windowId}/withdraw`, { method: "POST" });
 }
 
+/** Admin adiciona quem confirmou pelo WhatsApp, sem conta. */
+export function addGuest(windowId: string, name: string, wantsGoalkeeper: boolean): Promise<void> {
+  return apiRequest<void>(`/signups/window/${windowId}/guests`, {
+    method: "POST",
+    body: JSON.stringify({ name, wantsGoalkeeper }),
+  });
+}
+
+/** Tira alguém da lista de vez; o primeiro da fila sobe se abriu vaga. */
+export function removeSignup(signupId: string): Promise<void> {
+  return apiRequest<void>(`/signups/signups/${signupId}`, { method: "DELETE" });
+}
+
 export function getMySignup(windowId: string) {
   return apiRequest<MySignup | null>(`/signups/window/${windowId}/me`);
 }

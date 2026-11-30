@@ -1,5 +1,6 @@
 import { CalendarDays, Check, Users, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
+import { EventParticipants } from "./components/events/EventParticipants";
 import { PublicShell } from "./components/layout/PublicShell";
 import { Alert } from "./components/ui/Alert";
 import { Badge } from "./components/ui/Badge";
@@ -44,7 +45,7 @@ function Vacancies({ label, confirmed, limit, waiting }: { label: string; confir
 
 export default function EventApp({ eventId }: { eventId: string }) {
   const [event, setEvent] = useState<PublicEvent | null>(null);
-  const [user, setUser] = useState<{ id: string } | null>(null);
+  const [user, setUser] = useState<{ id: string; role?: string } | null>(null);
   const [mySignup, setMySignup] = useState<MySignup | null>(null);
   const [wantsGoalkeeper, setWantsGoalkeeper] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -186,6 +187,13 @@ export default function EventApp({ eventId }: { eventId: string }) {
             </Button>
           </Card>
         )}
+
+        <EventParticipants
+          eventId={eventId}
+          canManage={user?.role === "admin"}
+          open={open}
+          onChanged={() => void refresh()}
+        />
 
         {open && user && !mySignup && (
           <Card className="space-y-3">

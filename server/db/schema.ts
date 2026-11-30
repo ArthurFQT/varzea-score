@@ -102,6 +102,27 @@ export const clubs = pgTable("clubs", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/**
+ * Plantel do clube: quem pertence ao time, atravessando eventos.
+ *
+ * Diferente de `team_players`, que é quem jogou numa escalação daquele
+ * sorteio. O plantel é o elenco fixo — serve para montar o time do torneio
+ * sem resortear, e para o clube ter identidade além do escudo.
+ */
+export const clubPlayers = pgTable(
+  "club_players",
+  {
+    clubId: uuid("club_id")
+      .notNull()
+      .references(() => clubs.id, { onDelete: "cascade" }),
+    playerKey: varchar("player_key", { length: 160 })
+      .notNull()
+      .references(() => players.key, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.clubId, table.playerKey] })]
+);
+
 export const drawEvents = pgTable("draw_events", {
   id: uuid("id").defaultRandom().primaryKey(),
   /** Evento ao qual este sorteio pertence. Um evento comporta vários (peladas preparatórias). */
@@ -253,9 +274,14 @@ export const signups = pgTable(
     signupWindowId: uuid("signup_window_id")
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
-    userId: uuid("user_id")
-      .notNull()
-      .references(() => users.id),
+    /**
+     * Nulo quando o admin adicionou a pessoa na mão, pela lista do WhatsApp.
+     * Nem todo mundo da pelada tem conta, e exigir uma só para constar na
+     * lista deixaria o organizador sem como registrar quem confirmou por fora.
+     */
+    userId: uuid("user_id").references(() => users.id),
+    /** Nome digitado pelo admin; só vale quando não há conta vinculada. */
+    guestName: varchar("guest_name", { length: 160 }),
     playerKey: varchar("player_key", { length: 160 }).references(() => players.key, { onDelete: "set null" }),
     wantsGoalkeeper: boolean("wants_goalkeeper").notNull().default(false),
     status: signupStatus("status").notNull().default("confirmed"),

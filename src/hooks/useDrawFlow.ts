@@ -38,7 +38,8 @@ function nameTeams(teams: Team[]): Team[] {
 function signupRowToEntry(row: SignupRow): ParsedEntry {
   return {
     id: row.signupId,
-    name: row.linkedPlayerName || row.userName,
+    // Convidado não tem conta: o nome digitado pelo admin é o que sobra.
+    name: row.linkedPlayerName || row.userName || row.guestName || "Sem nome",
     isPago: false,
     hasCheck: true,
     include: true,

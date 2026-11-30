@@ -14,6 +14,11 @@ export const createClubSchema = z.object({
 });
 export type CreateClubInput = z.infer<typeof createClubSchema>;
 
+/** Plantel: a ordem da lista é a ordem guardada. */
+export const clubPlayersSchema = z.object({
+  playerKeys: z.array(z.string().trim().min(1).max(160)).max(60),
+});
+
 export const updateClubSchema = createClubSchema
   .partial()
   .refine((patch) => Object.keys(patch).length > 0, { message: "Informe ao menos um campo." });
