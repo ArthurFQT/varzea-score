@@ -1,4 +1,4 @@
-import { CalendarDays, ClipboardList, Contact, Radio, Shield, Trophy, UsersRound } from "lucide-react";
+import { CalendarDays, ClipboardList, Contact, Radio, Shield, Trophy } from "lucide-react";
 import type { ReactNode } from "react";
 import { Tabs, type TabItem } from "../ui/Tabs";
 import { AppHeader } from "./AppHeader";
@@ -11,7 +11,6 @@ const NAV_ITEMS: TabItem<AppScreen>[] = [
   { key: "players", label: "Elenco", icon: Contact },
   { key: "clubs", label: "Clubes", icon: Shield },
   { key: "prepare", label: "Preparar", icon: ClipboardList },
-  { key: "teams", label: "Times", icon: UsersRound },
   { key: "match", label: "Jogo", icon: Radio },
   { key: "tournament", label: "Torneio", icon: Trophy },
 ];
@@ -33,6 +32,9 @@ export function AppShell({
   onToggleUsers,
   children,
 }: AppShellProps) {
+  // "Times" continua existindo como tela, mas saiu da navegação: é a etapa 4
+  // de um sorteio, não uma seção do app. Como um evento comporta vários
+  // sorteios, um atalho global não saberia de qual deles falar.
   function handleTabChange(next: AppScreen) {
     if (next === "prepare") {
       onPrepare();

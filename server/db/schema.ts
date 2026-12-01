@@ -7,6 +7,7 @@ import {
   pgTable,
   primaryKey,
   timestamp,
+  unique,
   uniqueIndex,
   text,
   uuid,
@@ -146,7 +147,12 @@ export const teams = pgTable("teams", {
   /** Clube que esta escalação representa. Nulo em pelada, onde o time é do dia. */
   clubId: uuid("club_id").references(() => clubs.id, { onDelete: "set null" }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
+}, (table) => [
+  // Duas gravações concorrentes da mesma escalação duplicavam os times:
+  // updateTeamsForDraw lê e só depois decide entre UPDATE e INSERT. A
+  // restrição faz a corrida virar erro em vez de dado duplicado.
+  unique("teams_draw_event_id_sort_order_unique").on(table.drawEventId, table.sortOrder),
+]);
 
 export const teamPlayers = pgTable(
   "team_players",

@@ -288,6 +288,10 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
       setPlayersPerTeam(saved.playersPerTeam || 5);
       setUseGoalkeepers(Boolean(saved.useGoalkeepers));
       setStep("teams");
+      // Marcar o passo não basta: a tela "preparar" só desenha colar, conferir
+      // e notas. Sem navegar, o indicador acendia o passo 4 e o corpo ficava
+      // vazio — que era o sintoma de entrar num evento com sorteio pronto.
+      navigateTo("teams");
       setDrawLoadStatus(`${event.title}: sorteio carregado.`);
     } catch (error) {
       console.error("Nao foi possivel abrir o evento", error);
