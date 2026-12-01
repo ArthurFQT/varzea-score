@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   EVENT_STATUSES,
   canTransition,
+  canAdminAddParticipant,
   isTerminal,
   nextStatuses,
   pickActiveEvent,
@@ -154,5 +155,20 @@ describe("pickActiveEvent", () => {
     const a = ev("a", "signups_open", "2026-12-02", "2026-11-01");
     const b = ev("b", "signups_open", "2026-12-02", "2026-11-05");
     expect(pickActiveEvent([a, b])?.id).toBe(pickActiveEvent([b, a])?.id);
+  });
+});
+
+describe("canAdminAddParticipant", () => {
+  test("deixa o admin lançar nome de WhatsApp antes e durante a pelada", () => {
+    // Fechar a lista encerra a inscrição pelo link, não o direito do admin de
+    // anotar quem apareceu: em pelada chega gente depois do prazo.
+    expect(canAdminAddParticipant("scheduled")).toBe(true);
+    expect(canAdminAddParticipant("signups_open")).toBe(true);
+    expect(canAdminAddParticipant("in_progress")).toBe(true);
+  });
+
+  test("não deixa mexer na lista de evento encerrado", () => {
+    expect(canAdminAddParticipant("finished")).toBe(false);
+    expect(canAdminAddParticipant("cancelled")).toBe(false);
   });
 });

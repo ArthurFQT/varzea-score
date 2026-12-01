@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { events, players, signups, users } from "../../db/schema.js";
+import { canAdminAddParticipant } from "../events/eventLifecycle.pure.js";
 
 export interface OpenSignupWindowOptions {
   lineLimit?: number | null;
@@ -236,8 +237,8 @@ export async function upsertSignup(windowId: string, userId: string, wantsGoalke
  */
 export async function addGuestSignup(windowId: string, guestName: string, wantsGoalkeeper: boolean) {
   const [window] = await db.select().from(events).where(eq(events.id, windowId));
-  if (!window || window.status !== "signups_open") {
-    throw Object.assign(new Error("Signup window is not open"), { statusCode: 409 });
+  if (!window || !canAdminAddParticipant(window.status)) {
+    throw Object.assign(new Error("Event no longer accepts participants"), { statusCode: 409 });
   }
 
   const limit = wantsGoalkeeper ? window.goalkeeperLimit : window.lineLimit;

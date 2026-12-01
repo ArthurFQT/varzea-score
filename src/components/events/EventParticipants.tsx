@@ -13,7 +13,8 @@ interface EventParticipantsProps {
   eventId: string;
   /** Só admin enxerga nomes e mexe na lista. */
   canManage: boolean;
-  open: boolean;
+  /** Se o formulário de lançar nome na mão aparece. Ver `canAdminAddParticipant`. */
+  canAdd: boolean;
   onChanged: () => void;
 }
 
@@ -25,7 +26,7 @@ interface EventParticipantsProps {
  * porta das demais inscrições, inclusive limite de vaga e fila de espera —
  * uma lista com duas regras conforme a origem seria pior que não ter lista.
  */
-export function EventParticipants({ eventId, canManage, open, onChanged }: EventParticipantsProps) {
+export function EventParticipants({ eventId, canManage, canAdd, onChanged }: EventParticipantsProps) {
   const [rows, setRows] = useState<SignupRow[] | null>(null);
   const [name, setName] = useState("");
   const [wantsGoalkeeper, setWantsGoalkeeper] = useState(false);
@@ -139,7 +140,7 @@ export function EventParticipants({ eventId, canManage, open, onChanged }: Event
         </>
       )}
 
-      {open && (
+      {canAdd && (
         <form onSubmit={addGuest} className="chalk-divider space-y-3 pt-4">
           <TextField
             label="Adicionar quem confirmou pelo WhatsApp"
