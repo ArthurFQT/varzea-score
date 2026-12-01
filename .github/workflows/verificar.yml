@@ -1,0 +1,51 @@
+# O Definition of Done do AGENTS.md, rodando sozinho.
+#
+# Build, lint e teste já eram a régua combinada, mas a única automação do repo
+# era a de migrar banco: a régua dependia de alguém lembrar de passar os três
+# na máquina dele antes de abrir o PR. Aqui é o PR que responde.
+#
+# Sem segredo nenhum de propósito. Nada nestes três comandos toca o banco:
+# `build:web` é tsc + vite, `build:api` é tsc, o lint é estático e os testes
+# cobrem só lógica de domínio (ver o comentário do vitest.config.ts). Se algum
+# passo um dia precisar de DATABASE_URL, é sinal de que vazou integração para
+# dentro da verificação, não de que falta variável aqui.
+name: Verificar
+
+on:
+  push:
+    branches: [main, v2]
+  pull_request:
+  # Permite rodar na mão numa branch qualquer, sem precisar abrir PR.
+  workflow_dispatch:
+
+concurrency:
+  # Push novo na mesma branch cancela a verificação anterior: o resultado que
+  # importa é o do último commit, e deixar as duas correndo só gasta fila.
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Os três na ordem do AGENTS.md. Sem `continue-on-error`: a régua é
+      # passar, e um verde parcial esconderia exatamente o que ela mede.
+      - name: Build
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testes
+        run: npm test

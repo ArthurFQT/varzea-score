@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, isNull } from "drizzle-orm";
 import { db } from "../../db/client.js";
 import { events, players, signups, users } from "../../db/schema.js";
 import { canAdminAddParticipant } from "../events/eventLifecycle.pure.js";
+import { updateEventStatus } from "../events/eventRepository.js";
 
 export interface OpenSignupWindowOptions {
   lineLimit?: number | null;
@@ -53,14 +54,22 @@ export async function updateSignupWindowDetails(
   return window ?? null;
 }
 
+/**
+ * Encerra a inscrição: o evento passa a `in_progress`.
+ *
+ * Delega para `updateEventStatus` em vez de escrever o status na mão. O
+ * UPDATE cru daqui não lia o status atual, então aceitava qualquer origem —
+ * inclusive `finished` e `cancelled`, que são terminais. Um evento cancelado
+ * voltava a andar, o `startedAt` original era sobrescrito e a linha ficava
+ * `in_progress` com `finishedAt` preenchido, que é de onde o painel infere o
+ * que aconteceu. Basta a tela de um admin estar velha — o outro já encerrou o
+ * evento — para o botão "encerrar inscrições" ressuscitar o que acabou.
+ *
+ * Agora a origem inválida vira `InvalidTransitionError` (409) e `scheduled ->
+ * in_progress` segue valendo, que é a pelada tocada só pela lista do WhatsApp.
+ */
 export async function closeSignupWindow(id: string) {
-  const [window] = await db
-    .update(events)
-    .set({ status: "in_progress", startedAt: new Date() })
-    .where(eq(events.id, id))
-    .returning();
-
-  return window ?? null;
+  return updateEventStatus(id, "in_progress");
 }
 
 export async function getOpenSignupWindow() {

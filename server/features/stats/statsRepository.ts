@@ -8,15 +8,21 @@ export async function getStats(start: string, end: string) {
     where created_at >= ${start}::timestamptz
       and created_at < ${end}::timestamptz
   `);
-  const scorerRows = await db.execute<{ player_key: string | null; player_name: string | null; goals: string }>(sql`
+  // Gol sem autor não entra na artilharia. Ele existe (conta no placar, e o
+  // histórico da partida o mostra como "Sem artilheiro"), mas agrupado aqui
+  // virava uma linha própria no ranking — e, como a ordem é por contagem,
+  // num dia de gols lançados sem autor essa linha liderava a artilharia.
+  // A consulta de assistências já filtrava; esta não, e era a assimetria.
+  const scorerRows = await db.execute<{ player_key: string; player_name: string | null; goals: string }>(sql`
     select g.player_key, p.name as player_name, count(*)::text as goals
     from goals g
     left join players p on p.key = g.player_key
     join matches m on m.id = g.match_id
-    where m.created_at >= ${start}::timestamptz
+    where g.player_key is not null
+      and m.created_at >= ${start}::timestamptz
       and m.created_at < ${end}::timestamptz
     group by g.player_key, p.name
-    order by count(*) desc, coalesce(p.name, 'Sem artilheiro') asc
+    order by count(*) desc, coalesce(p.name, g.player_key) asc
   `);
   const assistRows = await db.execute<{ player_key: string; player_name: string; assists: string }>(sql`
     select g.assist_player_key as player_key, p.name as player_name, count(*)::text as assists
@@ -36,7 +42,10 @@ export async function getStats(start: string, end: string) {
     totalMatches: Number(matchRows.rows[0]?.total_matches || 0),
     scorers: scorerRows.rows.map((row) => ({
       playerKey: row.player_key,
-      name: row.player_name || "Sem artilheiro",
+      // `removePlayer` só esconde a linha, então o nome sempre existe; a
+      // chave fica como rede, e não mais "Sem artilheiro", que agora seria
+      // mentira — gol sem autor não chega até aqui.
+      name: row.player_name || row.player_key,
       goals: Number(row.goals),
     })),
     assists: assistRows.rows.map((row) => ({

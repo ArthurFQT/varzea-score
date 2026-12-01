@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAdmin } from "../auth/authMiddleware.js";
+import { isAdminRequest, requireAdmin } from "../auth/authMiddleware.js";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { getDrawById, getLatestDraw, listDraws, replaceDrawTeams, saveDraw } from "./drawRepository.js";
 import { replaceDrawTeamsSchema, saveDrawSchema } from "./drawSchemas.js";
@@ -14,9 +14,14 @@ drawRoutes.get("/", async (_request, response, next) => {
   }
 });
 
-drawRoutes.get("/current", async (_request, response, next) => {
+/**
+ * Leitura pública: é esta rota que alimenta `/resultados`, que não exige
+ * login. As notas dos jogadores, porém, só vão para admin — ver
+ * `DrawDetailOptions` em `drawRepository.ts`.
+ */
+drawRoutes.get("/current", async (request, response, next) => {
   try {
-    response.json(await getLatestDraw());
+    response.json(await getLatestDraw({ includeRatings: await isAdminRequest(request) }));
   } catch (error) {
     next(error);
   }
@@ -25,7 +30,7 @@ drawRoutes.get("/current", async (_request, response, next) => {
 drawRoutes.get("/:drawEventId", async (request, response, next) => {
   try {
     const { drawEventId } = uuidParams("drawEventId").parse(request.params);
-    response.json(await getDrawById(drawEventId));
+    response.json(await getDrawById(drawEventId, { includeRatings: await isAdminRequest(request) }));
   } catch (error) {
     next(error);
   }

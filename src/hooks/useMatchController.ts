@@ -385,6 +385,11 @@ export function useMatchController({ drawEventId, teams, initialTab, confirm }: 
     const updated = await addExtraTime(match.id, minutes);
     hydrateUpdatedMatch(updated);
     setIsTimeUp(false);
+    // O ref guarda o id da partida para o apito não repetir a cada tick em
+    // zero. Só que com acréscimo o tempo acaba duas vezes na mesma partida, e
+    // sem zerar isto a segunda passava calada: `isTimeUp` acendia na tela, mas
+    // em campo ninguém ouve a tela — o som e a vibração são o aviso.
+    timeEndSoundPlayedRef.current = null;
     setMessage(`${minutes} minuto(s) de acrescimo adicionados.`);
   }
 

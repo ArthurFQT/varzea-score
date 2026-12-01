@@ -251,7 +251,10 @@ Veja [AGENTS.md](./AGENTS.md) para o planejamento técnico e as regras de evolu�
 ```bash
 npm run build
 npm run lint
+npm test
 ```
+
+Os três rodam sozinhos no GitHub Actions (`.github/workflows/verificar.yml`) a cada push em `main`/`v2` e em todo pull request.
 
 ## 🏆 Modo torneio
 
