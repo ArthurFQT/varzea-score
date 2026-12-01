@@ -9,7 +9,7 @@ export function TournamentStandings({ standings }: { standings: TournamentStandi
       <SectionHeader icon={ListOrdered} title="Classificacao" />
       <div className="mt-3 overflow-x-auto">
         <table className="w-full min-w-[460px] text-left text-xs">
-          <thead className="text-zinc-500">
+          <thead className="text-[var(--ink-soft)]">
             <tr>
               <th className="pb-2">#</th><th className="pb-2">Time</th><th className="pb-2 text-center">J</th>
               <th className="pb-2 text-center">V</th><th className="pb-2 text-center">E</th><th className="pb-2 text-center">D</th>
@@ -20,21 +20,21 @@ export function TournamentStandings({ standings }: { standings: TournamentStandi
             {standings.map((standing) => (
               <tr
                 key={standing.team.id}
-                className={`border-t border-zinc-800 ${standing.position <= 2 ? "bg-emerald-500/5" : ""}`}
+                className={`border-t border-[var(--border)] ${standing.position <= 2 ? "bg-[var(--brand)]/5" : ""}`}
               >
-                <td className="py-2 font-bold text-emerald-400">{standing.position}º</td>
+                <td className="py-2 font-[var(--font-mono)] font-bold text-[var(--brand)]">{standing.position}º</td>
                 <td className="max-w-28 truncate py-2 font-medium">{standing.team.name}</td>
-                <td className="py-2 text-center">{standing.played}</td><td className="py-2 text-center">{standing.wins}</td>
-                <td className="py-2 text-center">{standing.draws}</td><td className="py-2 text-center">{standing.losses}</td>
-                <td className="py-2 text-center">{standing.goalsFor}</td><td className="py-2 text-center">{standing.goalDifference}</td>
-                <td className="py-2 text-center font-bold">{standing.points}</td>
+                <td className="py-2 text-center font-[var(--font-mono)]">{standing.played}</td><td className="py-2 text-center font-[var(--font-mono)]">{standing.wins}</td>
+                <td className="py-2 text-center font-[var(--font-mono)]">{standing.draws}</td><td className="py-2 text-center font-[var(--font-mono)]">{standing.losses}</td>
+                <td className="py-2 text-center font-[var(--font-mono)]">{standing.goalsFor}</td><td className="py-2 text-center font-[var(--font-mono)]">{standing.goalDifference}</td>
+                <td className="py-2 text-center font-[var(--font-mono)] font-bold">{standing.points}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[10px] text-zinc-500">
-        <span className="text-emerald-400">●</span> classificado para a final · Desempate: saldo de gols, gols marcados e confronto direto.
+      <p className="mt-2 text-[10px] text-[var(--ink-soft)]">
+        <span className="text-[var(--brand)]">●</span> classificado para a final · Desempate: saldo de gols, gols marcados e confronto direto.
       </p>
     </Card>
   );

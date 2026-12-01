@@ -1,8 +1,27 @@
 import { Router } from "express";
-import { bulkPlayersSchema, importPlayersSchema, playerSchema, updateStarsSchema } from "./playerSchemas.js";
-import { listPlayers, removePlayer, updatePlayerStars, upsertPlayers } from "./playerRepository.js";
+import { getPlayerHistory, listPlayerAggregates } from "./playerHistoryRepository.js";
+import { bulkPlayersSchema, importPlayersSchema, playerSchema, updatePositionSchema, updateStarsSchema } from "./playerSchemas.js";
+import { listPlayers, removePlayer, updatePlayerPosition, updatePlayerStars, upsertPlayers } from "./playerRepository.js";
 
 export const playerRoutes = Router();
+
+/** Elenco com desempenho acumulado: alimenta a tela de banco de jogadores. */
+playerRoutes.get("/stats", async (_request, response, next) => {
+  try {
+    response.json(await listPlayerAggregates());
+  } catch (error) {
+    next(error);
+  }
+});
+
+/** Histórico de um jogador qualquer; o jogador logado vê o próprio em /auth/me/history. */
+playerRoutes.get("/:key/history", async (request, response, next) => {
+  try {
+    response.json(await getPlayerHistory(request.params.key));
+  } catch (error) {
+    next(error);
+  }
+});
 
 playerRoutes.get("/", async (_request, response, next) => {
   try {
@@ -36,6 +55,22 @@ playerRoutes.patch("/:key", async (request, response, next) => {
   try {
     const { stars } = updateStarsSchema.parse(request.body);
     const updated = await updatePlayerStars(request.params.key, stars);
+
+    if (!updated) {
+      response.status(404).json({ error: "Player not found" });
+      return;
+    }
+
+    response.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
+playerRoutes.patch("/:key/position", async (request, response, next) => {
+  try {
+    const { preferredPosition } = updatePositionSchema.parse(request.body);
+    const updated = await updatePlayerPosition(request.params.key, preferredPosition);
 
     if (!updated) {
       response.status(404).json({ error: "Player not found" });

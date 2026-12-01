@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { requireAdmin } from "../auth/authMiddleware.js";
 import { uuidParams } from "../../http/paramSchemas.js";
 import { getDrawById, getLatestDraw, listDraws, replaceDrawTeams, saveDraw } from "./drawRepository.js";
 import { replaceDrawTeamsSchema, saveDrawSchema } from "./drawSchemas.js";
@@ -30,7 +31,7 @@ drawRoutes.get("/:drawEventId", async (request, response, next) => {
   }
 });
 
-drawRoutes.post("/", async (request, response, next) => {
+drawRoutes.post("/", requireAdmin, async (request, response, next) => {
   try {
     const input = saveDrawSchema.parse(request.body);
     response.status(201).json(await saveDraw(input));
@@ -39,7 +40,7 @@ drawRoutes.post("/", async (request, response, next) => {
   }
 });
 
-drawRoutes.put("/:drawEventId/teams", async (request, response, next) => {
+drawRoutes.put("/:drawEventId/teams", requireAdmin, async (request, response, next) => {
   try {
     const { drawEventId } = uuidParams("drawEventId").parse(request.params);
     const { teams } = replaceDrawTeamsSchema.parse(request.body);

@@ -18,6 +18,7 @@ interface SavedTeamPlayerRow extends Record<string, unknown> {
   total_stars: number;
   team_order: number;
   team_color: string | null;
+  team_club_id: string | null;
   player_key: string | null;
   player_name: string | null;
   player_stars: 1 | 2 | 3 | 4 | 5 | null;
@@ -30,6 +31,7 @@ export async function saveDraw(input: SaveDrawInput) {
     .insert(drawEvents)
     .values({
       title: input.title,
+      eventId: input.eventId ?? null,
       playersPerTeam: input.playersPerTeam,
       useGoalkeepers: input.useGoalkeepers ? 1 : 0,
     })
@@ -70,11 +72,20 @@ export async function listDraws(limit = 60) {
   }));
 }
 
+/**
+ * Sorteio que a aplicação retoma quando nenhum evento foi escolhido.
+ *
+ * Havia aqui um `where created_at >= now() - interval '48 hours'`. Ele não
+ * apagava nada — decidia só o que a tela abria sozinha —, mas tornava
+ * invisível qualquer sorteio mais velho que dois dias, inclusive o de um
+ * torneio marcado para semanas à frente. O recorte certo é o evento, via
+ * `getCurrentDrawIdForEvent`; aqui ficou apenas o fallback de quem ainda não
+ * escolheu um, e os sorteios legados, que nasceram sem evento.
+ */
 export async function getLatestDraw() {
   const drawRows = await db.execute<{ id: string }>(sql`
     select id
     from draw_events
-    where created_at >= now() - interval '48 hours'
     order by created_at desc
     limit 1
   `);
@@ -101,6 +112,7 @@ async function getDrawDetailById(drawEventId: string) {
       t.total_stars,
       t.sort_order as team_order,
       t.color as team_color,
+      t.club_id as team_club_id,
       p.key as player_key,
       p.name as player_name,
       p.stars as player_stars,
@@ -123,6 +135,7 @@ async function getDrawDetailById(drawEventId: string) {
     totalStars: number;
     order: number;
     color: string | null;
+    clubId: string | null;
     players: unknown[];
     goalkeeper: unknown | null;
   }>();
@@ -136,6 +149,7 @@ async function getDrawDetailById(drawEventId: string) {
         totalStars: row.total_stars,
         order: row.team_order,
         color: row.team_color,
+        clubId: row.team_club_id,
         players: [],
         goalkeeper: null,
       });
@@ -188,6 +202,7 @@ async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]
         totalStars: team.totalStars,
         sortOrder: teamIndex,
         color: team.color || null,
+        clubId: team.clubId ?? null,
       }))
     )
     .returning();
@@ -216,6 +231,7 @@ async function saveTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput[]
       captainPlayerKey: savedTeam.captainPlayerKey,
       totalStars: savedTeam.totalStars,
       color: savedTeam.color,
+      clubId: savedTeam.clubId ?? null,
       players: team.players,
     };
   });
@@ -255,6 +271,7 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
       id: teams.id,
       sortOrder: teams.sortOrder,
       color: teams.color,
+      clubId: teams.clubId,
     })
     .from(teams)
     .where(eq(teams.drawEventId, drawEventId));
@@ -262,60 +279,55 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
   const teamById = new Map(existingTeams.map((team) => [team.id, team]));
   const teamByOrder = new Map(existingTeams.map((team) => [team.sortOrder, team]));
 
-  const savedTeams = await Promise.all(
-    inputTeams.map(async (team, teamIndex) => {
-      const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
-      const savedTeam = existingTeam
-        ? (
-            await db
-              .update(teams)
-              .set({
-                name: team.name,
-                captainPlayerKey: team.captainPlayerKey || null,
-                totalStars: team.totalStars,
-                sortOrder: teamIndex,
-                color: team.color || null,
-              })
-              .where(eq(teams.id, existingTeam.id))
-              .returning()
-          )[0]
-        : (
-            await db
-              .insert(teams)
-              .values({
-                drawEventId,
-                name: team.name,
-                captainPlayerKey: team.captainPlayerKey || null,
-                totalStars: team.totalStars,
-                sortOrder: teamIndex,
-                color: team.color || null,
-              })
-              .returning()
-          )[0];
+  // Em sequência, não em Promise.all: as gravações disputam a mesma restrição
+  // de (sorteio, ordem), e em paralelo uma derruba a outra por conflito.
+  const savedTeams: (Pick<
+    typeof teams.$inferSelect,
+    "id" | "name" | "captainPlayerKey" | "totalStars" | "color" | "clubId"
+  > & { players: DrawTeamInput["players"] })[] = [];
+  for (const [teamIndex, team] of inputTeams.entries()) {
+    const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
+    const values = {
+      drawEventId,
+      name: team.name,
+      captainPlayerKey: team.captainPlayerKey || null,
+      totalStars: team.totalStars,
+      sortOrder: teamIndex,
+      color: team.color || null,
+      clubId: team.clubId ?? null,
+    };
 
-      await db.delete(teamPlayers).where(eq(teamPlayers.teamId, savedTeam.id));
+    // Upsert pela posição no sorteio. Antes era "procura, senão insere", e
+    // entre procurar e inserir cabia uma segunda chamada fazendo o mesmo —
+    // foi assim que um sorteio de 4 times virou 8.
+    const [savedTeam] = existingTeam
+      ? await db.update(teams).set(values).where(eq(teams.id, existingTeam.id)).returning()
+      : await db
+          .insert(teams)
+          .values(values)
+          .onConflictDoUpdate({ target: [teams.drawEventId, teams.sortOrder], set: values })
+          .returning();
 
-      const rows = team.players.map((player, playerIndex) => ({
-        teamId: savedTeam.id,
-        playerKey: player.key,
-        sortOrder: playerIndex,
-        isGoalkeeper: player.isGoalkeeper ? 1 : 0,
-      }));
+    await db.delete(teamPlayers).where(eq(teamPlayers.teamId, savedTeam.id));
 
-      if (rows.length > 0) {
-        await db.insert(teamPlayers).values(rows);
-      }
+    const rows = team.players.map((player, playerIndex) => ({
+      teamId: savedTeam.id,
+      playerKey: player.key,
+      sortOrder: playerIndex,
+      isGoalkeeper: player.isGoalkeeper ? 1 : 0,
+    }));
+    if (rows.length > 0) await db.insert(teamPlayers).values(rows);
 
-      return {
-        id: savedTeam.id,
-        name: savedTeam.name,
-        captainPlayerKey: savedTeam.captainPlayerKey,
-        totalStars: savedTeam.totalStars,
-        color: savedTeam.color,
-        players: team.players,
-      };
-    })
-  );
+    savedTeams.push({
+      id: savedTeam.id,
+      name: savedTeam.name,
+      captainPlayerKey: savedTeam.captainPlayerKey,
+      totalStars: savedTeam.totalStars,
+      color: savedTeam.color,
+      clubId: savedTeam.clubId ?? null,
+      players: team.players,
+    });
+  }
 
   return { drawEventId, teams: savedTeams };
 }

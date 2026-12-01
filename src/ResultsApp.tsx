@@ -42,7 +42,7 @@ export default function ResultsApp({ drawEventId }: ResultsAppProps) {
 
   return (
     <PublicShell>
-      <a href="/resultados" className="mb-4 inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-zinc-200">
+      <a href="/resultados" className="mb-4 inline-flex items-center gap-1 text-sm text-[var(--ink-soft)] hover:text-[var(--ink)]">
         <ChevronLeft size={16} /> Todas as peladas
       </a>
       {status === "loading" && <Alert>Carregando resultados...</Alert>}

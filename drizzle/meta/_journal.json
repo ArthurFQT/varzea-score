@@ -40,8 +40,64 @@
     {
       "idx": 5,
       "version": "7",
-      "when": 1793842441578,
-      "tag": "0005_messy_virginia_dare",
+      "when": 1793251643902,
+      "tag": "0005_keen_ikaris",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1793253307211,
+      "tag": "0006_burly_natasha_romanoff",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1793323364397,
+      "tag": "0007_aberrant_silk_fever",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795468019499,
+      "tag": "0008_add_team_color",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795968463146,
+      "tag": "0009_events",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795973935535,
+      "tag": "0010_clubs",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795975855594,
+      "tag": "0011_tournaments",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796072380313,
+      "tag": "0012_club_players",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796072543025,
+      "tag": "0013_guest_signups",
       "breakpoints": true
     }
   ]

@@ -17,12 +17,12 @@ export function NextMatchSuggestion({ suggestion, onStart }: NextMatchSuggestion
   if (!suggestion) return null;
 
   return (
-    <div className="anim-fade-up space-y-3 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+    <div className="anim-fade-up space-y-3 rounded-xl border border-[var(--brand)]/40 bg-[var(--brand)]/10 p-4">
       <div>
-        <h3 className="text-sm font-semibold text-emerald-200">Proximo jogo sugerido</h3>
-        <p className="mt-1 text-xs text-emerald-100/70">{suggestion.reason}</p>
+        <h3 className="text-sm font-semibold text-[var(--brand)]">Proximo jogo sugerido</h3>
+        <p className="mt-1 text-xs text-[var(--ink-soft)]">{suggestion.reason}</p>
       </div>
-      <div className="rounded-lg border border-emerald-500/30 bg-zinc-950 px-3 py-3 text-center text-sm font-semibold text-zinc-100">
+      <div className="rounded-lg border border-[var(--brand)]/30 bg-[var(--bg)] px-3 py-3 text-center text-sm font-semibold text-[var(--ink)]">
         {suggestion.homeTeam.name} x {suggestion.awayTeam.name}
       </div>
       <Button fullWidth onClick={() => onStart(suggestion)}>

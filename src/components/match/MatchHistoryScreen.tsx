@@ -10,7 +10,7 @@ interface MatchHistoryScreenProps {
 
 export function MatchHistoryScreen({ matches, teams, selectedMatchId, onSelectMatch }: MatchHistoryScreenProps) {
   if (matches.length === 0) {
-    return <p className="text-sm text-zinc-500">Nenhuma partida registrada nesse sorteio.</p>;
+    return <p className="text-sm text-[var(--ink-soft)]">Nenhuma partida registrada nesse sorteio.</p>;
   }
 
   return (
@@ -26,16 +26,17 @@ export function MatchHistoryScreen({ matches, teams, selectedMatchId, onSelectMa
             type="button"
             onClick={() => onSelectMatch(match)}
             className={`w-full rounded-lg border px-3 py-3 text-left text-sm transition-colors ${
-              match.id === selectedMatchId ? "border-emerald-600 bg-emerald-500/10" : "border-zinc-800 bg-zinc-950 hover:bg-zinc-800"
+              match.id === selectedMatchId ? "border-[var(--brand)] bg-[var(--brand)]/10" : "border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--surface)]"
             }`}
           >
             <div className="flex items-center justify-between gap-3">
               <span className="font-medium">
-                #{matches.length - index} {home?.name || "Time"} {match.homeScore} x {match.awayScore} {away?.name || "Time"}
+                <span className="font-[var(--font-mono)] text-[var(--ink-soft)]">#{matches.length - index}</span> {home?.name || "Time"}{" "}
+                <span className="font-[var(--font-mono)]">{match.homeScore} x {match.awayScore}</span> {away?.name || "Time"}
               </span>
               <Badge tone={match.status === "running" ? "live" : "neutral"}>{finishLabel}</Badge>
             </div>
-            <span className="text-xs text-zinc-600">
+            <span className="text-xs text-[var(--ink-soft)]/70">
               {match.ruleLimit} min ou {match.goalLimit} gols
               {match.allowPenalties ? " - penaltis opcional" : ""}
             </span>

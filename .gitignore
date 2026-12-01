@@ -4,3 +4,8 @@ dist-server
 .vercel
 .DS_Store
 .env
+
+# Cache de tooling de agente, nao faz parte do projeto
+.agents
+skills-lock.json
+.superpowers

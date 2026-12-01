@@ -68,6 +68,19 @@ const TEAM_COLORS: Record<TeamColorKey, TeamColor> = {
   },
 };
 
+/**
+ * Light tint of a color mixed into --surface, for use as a background
+ * behind --ink text. Keeps contrast safe across themes instead of using
+ * the full-strength token as a text background.
+ */
+export function teamBandBackground(cssVar: string): string {
+  return `color-mix(in srgb, var(${cssVar}) 24%, var(--surface))`;
+}
+
+export function teamBandBorder(cssVar: string): string {
+  return `color-mix(in srgb, var(${cssVar}) 45%, var(--border))`;
+}
+
 /** Cor do time: usa a escolhida pelo usuário, ou roda entre as 4 pelo índice se ainda não escolheu. */
 export function teamColorFor(color: TeamColorKey | null | undefined, fallbackIndex = 0): TeamColor {
   const key = color ?? TEAM_COLOR_KEYS[((fallbackIndex % TEAM_COLOR_KEYS.length) + TEAM_COLOR_KEYS.length) % TEAM_COLOR_KEYS.length];

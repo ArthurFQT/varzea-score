@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { AppShell, type AppScreen } from "./components/layout/AppShell";
-import { PlayerDatabasePanel } from "./components/PlayerDatabasePanel";
+import { AdminUsersPanel } from "./components/admin/AdminUsersPanel";
+import { DashboardScreen } from "./components/events/DashboardScreen";
+import { PlayersScreen } from "./components/players/PlayersScreen";
+import { ClubsScreen } from "./components/clubs/ClubsScreen";
 import { StepIndicator } from "./components/StepIndicator";
 import { PasteStep } from "./components/steps/PasteStep";
 import { RatingsStep } from "./components/steps/RatingsStep";
@@ -8,6 +11,7 @@ import { ReviewStep } from "./components/steps/ReviewStep";
 import { TeamsStep } from "./components/steps/TeamsStep";
 import { MatchPanel } from "./components/steps/MatchPanel";
 import { Alert } from "./components/ui/Alert";
+import { ScreenHeadline } from "./components/ui/ScreenHeadline";
 import { useConfirmDialog } from "./hooks/useConfirmDialog";
 import { useCopyToClipboard } from "./hooks/useCopyToClipboard";
 import { useDrawFlow } from "./hooks/useDrawFlow";
@@ -16,10 +20,15 @@ import { usePromptDialog } from "./hooks/usePromptDialog";
 import { buildShareText } from "./utils/shareText";
 
 export default function App() {
-  const [screen, setScreen] = useState<AppScreen>("prepare");
-  const [showDbPanel, setShowDbPanel] = useState(false);
+  const [screen, setScreen] = useState<AppScreen>("agenda");
+  const [showUsersPanel, setShowUsersPanel] = useState(false);
 
-  const { db, loaded: dbLoaded, error: dbError, rateMany, updateStars, removePlayer, importDatabase } = usePlayerDatabase();
+  const {
+    db,
+    loaded: dbLoaded,
+    error: dbError,
+    rateMany,
+  } = usePlayerDatabase();
   const { confirm, dialog: confirmDialog } = useConfirmDialog();
   const { prompt, dialog: promptDialog } = usePromptDialog();
   const { copied, copy } = useCopyToClipboard();
@@ -29,25 +38,15 @@ export default function App() {
   return (
     <AppShell
       screen={screen}
-      onNavigate={(nextScreen) => {
-        if (nextScreen === "teams") drawFlow.setStep("teams");
-        setScreen(nextScreen);
-      }}
+      onNavigate={setScreen}
       onPrepare={drawFlow.openPrepareScreen}
-      showDbPanel={showDbPanel}
-      onToggleDatabase={() => setShowDbPanel((visible) => !visible)}
+      showUsersPanel={showUsersPanel}
+      onToggleUsers={() => setShowUsersPanel((visible) => !visible)}
     >
       {drawFlow.drawLoadStatus && <Alert className="mb-4">{drawFlow.drawLoadStatus}</Alert>}
 
-      {showDbPanel && (
-        <PlayerDatabasePanel
-          db={db}
-          onUpdateStars={updateStars}
-          onRemove={removePlayer}
-          onImport={importDatabase}
-          onClose={() => setShowDbPanel(false)}
-        />
-      )}
+
+      {showUsersPanel && <AdminUsersPanel onClose={() => setShowUsersPanel(false)} />}
 
       {dbError && (
         <Alert tone="warning" className="mb-4">
@@ -55,10 +54,40 @@ export default function App() {
         </Alert>
       )}
 
-      {screen === "prepare" && <StepIndicator current={drawFlow.step} />}
+      {screen === "agenda" && (
+        <DashboardScreen
+          onOpenEvent={(event) => {
+            drawFlow.openEvent(event);
+            setScreen("prepare");
+          }}
+        />
+      )}
+
+      {screen === "players" && <PlayersScreen />}
+
+      {screen === "clubs" && <ClubsScreen />}
+
+      {screen === "prepare" && (
+        <>
+          <ScreenHeadline eyebrow="Antes da bola rolar" title="Preparar" className="mb-5" />
+          <StepIndicator current={drawFlow.step} />
+        </>
+      )}
 
       {screen === "prepare" && drawFlow.step === "paste" && (
-        <PasteStep value={drawFlow.rawText} onChange={drawFlow.setRawText} onSubmit={drawFlow.handleParse} />
+        <PasteStep
+          value={drawFlow.rawText}
+          onChange={drawFlow.setRawText}
+          onSubmit={drawFlow.handleParse}
+          signupWindow={drawFlow.signupWindow}
+          signupStatus={drawFlow.signupStatus}
+          confirmedCount={drawFlow.players.filter((p) => p.signupId).length + drawFlow.goalkeepers.filter((g) => g.signupId).length}
+          onOpenSignupWindow={drawFlow.handleOpenSignupWindow}
+          onUpdateSignupWindow={drawFlow.handleUpdateSignupWindow}
+          onUpdateSignupWindowLimits={drawFlow.handleUpdateSignupWindowLimits}
+          onCloseSignupWindow={drawFlow.handleCloseSignupWindow}
+          onRefreshSignups={drawFlow.refreshSignups}
+        />
       )}
 
       {screen === "prepare" && drawFlow.step === "review" && (
@@ -71,6 +100,8 @@ export default function App() {
           onAddGoalkeeper={drawFlow.addManualGoalkeeper}
           onBack={() => drawFlow.setStep("paste")}
           onNext={() => drawFlow.setStep("ratings")}
+          playerDatabase={db}
+          onLinkPlayer={drawFlow.handleLinkSignupToPlayer}
         />
       )}
 
@@ -86,6 +117,8 @@ export default function App() {
       )}
 
       {screen === "teams" && (
+        <>
+        <ScreenHeadline eyebrow="Sorteio pronto" title="Times" className="mb-5" />
         <TeamsStep
           playersPerTeam={drawFlow.playersPerTeam}
           onPlayersPerTeamChange={drawFlow.setPlayersPerTeam}
@@ -105,6 +138,8 @@ export default function App() {
           onTeamNameChange={drawFlow.handleTeamNameChange}
           onCaptainChange={drawFlow.handleCaptainChange}
           onTeamColorChange={drawFlow.handleTeamColorChange}
+          clubs={drawFlow.clubs}
+          onTeamClubChange={drawFlow.handleTeamClubChange}
           onAddPlayerToTeam={drawFlow.handleAddPlayerToTeam}
           onAddTeam={drawFlow.handleAddTeam}
           onSaveEdits={drawFlow.handleSaveTeamEdits}
@@ -114,6 +149,7 @@ export default function App() {
             setScreen("prepare");
           }}
         />
+        </>
       )}
 
       {(screen === "match" || screen === "tournament") && (

@@ -1,5 +1,6 @@
 import { ChevronLeft, Copy, Play, Plus, Save, Sparkles, UserPlus } from "lucide-react";
 import { useState, type ChangeEvent, type FormEvent } from "react";
+import type { Club } from "../../types/club";
 import type { PlayerDatabase, RatedPlayer, Stars, Team, TeamColorKey } from "../../types/player";
 import { normalize } from "../../utils/normalize";
 import { TEAM_COLOR_KEYS, defaultTeamName } from "../../utils/teamColors";
@@ -33,6 +34,8 @@ interface TeamsStepProps {
   onTeamNameChange: (teamIndex: number, name: string) => void;
   onCaptainChange: (teamIndex: number, playerKey: string | null) => void;
   onTeamColorChange: (teamIndex: number, color: TeamColorKey) => void;
+  clubs: Club[];
+  onTeamClubChange: (teamIndex: number, clubId: string | null) => void;
   onAddPlayerToTeam: (teamIndex: number, name: string, stars: Stars) => void;
   onAddTeam: (name: string) => void;
   onSaveEdits: () => void;
@@ -59,6 +62,8 @@ export function TeamsStep({
   onTeamNameChange,
   onCaptainChange,
   onTeamColorChange,
+  clubs,
+  onTeamClubChange,
   onAddPlayerToTeam,
   onAddTeam,
   onSaveEdits,
@@ -123,15 +128,17 @@ export function TeamsStep({
               bare
             />
           )}
-          <div className="pb-2 text-xs text-zinc-500">
+          <div className="pb-2 text-xs text-[var(--ink-soft)]">
             {outfieldCount} jogadores de linha · {predictedTeams} times previstos
           </div>
         </div>
-        <Button onClick={onGenerate} fullWidth className="mt-4">
-          <Sparkles size={16} />
-          {teams ? "Sortear de novo e salvar" : "Sortear times equilibrados"}
-        </Button>
-        {saveStatus && <Alert className="mt-3">{saveStatus}</Alert>}
+        <div className="chalk-divider mt-4 space-y-3 pt-4">
+          <Button onClick={onGenerate} fullWidth>
+            <Sparkles size={16} />
+            {teams ? "Sortear de novo e salvar" : "Sortear times equilibrados"}
+          </Button>
+          {saveStatus && <Alert>{saveStatus}</Alert>}
+        </div>
       </Card>
 
       {teams && (
@@ -165,28 +172,30 @@ export function TeamsStep({
 
           <Card as="form" className="space-y-3" onSubmit={handleAddPlayer}>
             <SectionHeader icon={UserPlus} title="Adicionar jogador" />
-            <TextField
-              value={newPlayerName}
-              onChange={handleNewPlayerNameChange}
-              list="known-players"
-              placeholder="Nome do jogador"
-            />
-            <datalist id="known-players">
-              {playerOptions.map((player) => (
-                <option key={player.key} value={player.name} />
-              ))}
-            </datalist>
-            <div className="grid grid-cols-1 gap-3">
-              <SelectField label="Time" value={newPlayerTeamIndex} options={teamSelectOptions} onChange={(value) => setNewPlayerTeamIndex(Number(value))} />
-              <div>
-                <span className="mb-1 block text-xs text-zinc-500">Estrelas</span>
-                <StarPicker value={newPlayerStars} onChange={setNewPlayerStars} />
+            <div className="chalk-divider space-y-3 pt-3">
+              <TextField
+                value={newPlayerName}
+                onChange={handleNewPlayerNameChange}
+                list="known-players"
+                placeholder="Nome do jogador"
+              />
+              <datalist id="known-players">
+                {playerOptions.map((player) => (
+                  <option key={player.key} value={player.name} />
+                ))}
+              </datalist>
+              <div className="grid grid-cols-1 gap-3">
+                <SelectField label="Time" value={newPlayerTeamIndex} options={teamSelectOptions} onChange={(value) => setNewPlayerTeamIndex(Number(value))} />
+                <div>
+                  <span className="mb-1 block text-xs text-[var(--ink-soft)]">Estrelas</span>
+                  <StarPicker value={newPlayerStars} onChange={setNewPlayerStars} />
+                </div>
               </div>
+              <Button type="submit" fullWidth>
+                <UserPlus size={16} />
+                Adicionar e salvar
+              </Button>
             </div>
-            <Button type="submit" fullWidth>
-              <UserPlus size={16} />
-              Adicionar e salvar
-            </Button>
           </Card>
 
           <div className="anim-stagger grid gap-3 sm:grid-cols-2">
@@ -201,12 +210,14 @@ export function TeamsStep({
                 onNameChange={onTeamNameChange}
                 onCaptainChange={onCaptainChange}
                 onColorChange={onTeamColorChange}
+                clubs={clubs}
+                onClubChange={onTeamClubChange}
               />
             ))}
           </div>
 
           {goalkeeperLeftover.length > 0 && (
-            <div className="rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-zinc-500">
+            <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs text-[var(--ink-soft)]">
               Goleiro(s) sem time fixo: {goalkeeperLeftover.map((g) => g.name).join(", ")}
             </div>
           )}

@@ -1,8 +1,9 @@
 import { Maximize2, Minimize2, Square } from "lucide-react";
 import { useState } from "react";
 import type { MatchRecord, Team } from "../../types/player";
-import { defaultTeamName, teamColorFor } from "../../utils/teamColors";
+import { defaultTeamName, teamBandBackground, teamBandBorder, teamColorFor } from "../../utils/teamColors";
 import { Alert } from "../ui/Alert";
+import { Badge } from "../ui/Badge";
 import { GoalEntryWizard } from "./GoalEntryWizard";
 import { GoalList } from "./GoalList";
 import { TimeUpActions } from "./TimeUpActions";
@@ -69,63 +70,62 @@ export function LiveMatchScreen({
 
   return (
     <div className="anim-fade-up space-y-4">
-      <section className="app-card relative overflow-hidden rounded-2xl p-4 sm:p-6">
-        <div className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full bg-emerald-500/5 blur-3xl" />
+      <section className="app-card shape-pennant relative overflow-hidden p-4 sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-16 size-48 rounded-full bg-[var(--brand)]/5 blur-3xl" />
         <div className="relative">
           {!immersive && (
             <div className="mb-5 flex items-center justify-between gap-3">
-              <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.16em] ${
-                match.status === "running" ? "bg-emerald-500/10 text-emerald-300" : match.status === "finished" ? "bg-zinc-800 text-zinc-400" : "bg-amber-500/10 text-amber-300"
-              }`}>
-                <span className={`size-1.5 rounded-full ${match.status === "running" ? "animate-pulse bg-emerald-400" : match.status === "finished" ? "bg-zinc-500" : "bg-amber-400"}`} />
+              <Badge tone={match.status === "running" ? "live" : match.status === "finished" ? "finished" : "warning"}>
                 {match.status === "running" ? "Ao vivo" : match.status === "finished" ? "Encerrada" : "Preparada"}
-              </span>
-              {isTournamentMatch && <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-zinc-500">Torneio</span>}
+              </Badge>
+              {isTournamentMatch && <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--ink-soft)]">Torneio</span>}
             </div>
           )}
 
           <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-5">
             <div className="min-w-0 text-center">
               <div
-                className={`mx-auto mb-2 grid size-10 place-items-center rounded-xl text-xs font-black sm:size-12 ${homeColor.chipBg} ${homeColor.chipText} ${homeColor.chipRing} ${homeColor.glow}`}
+                className="shape-pennant mx-auto mb-2 grid size-10 place-items-center border text-xs font-black text-[var(--ink)] sm:size-12"
+                style={{ background: teamBandBackground(homeColor.hex), borderColor: teamBandBorder(homeColor.hex), ["--pennant-notch" as string]: "6px" }}
               >
                 {(homeTeam?.name || "T1").slice(0, 2).toUpperCase()}
               </div>
-              <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{homeTeam?.name || defaultTeamName(homeTeam?.color, 0)}</p>
+              <p className="truncate text-xs font-bold text-[var(--ink)] sm:text-base">{homeTeam?.name || defaultTeamName(homeTeam?.color, 0)}</p>
             </div>
             <div className="flex items-center gap-2 sm:gap-4">
-              <strong key={`home-${match.homeScore}`} className="anim-pop min-w-[1ch] text-4xl font-black tabular-nums tracking-tight sm:text-6xl">
+              <strong key={`home-${match.homeScore}`} className="anim-pop min-w-[1ch] font-[var(--font-display)] text-5xl font-bold tabular-nums tracking-tight sm:text-7xl">
                 {match.homeScore}
               </strong>
-              <span className="text-xl font-light text-zinc-600 sm:text-3xl">:</span>
-              <strong key={`away-${match.awayScore}`} className="anim-pop min-w-[1ch] text-4xl font-black tabular-nums tracking-tight sm:text-6xl">
+              <span className="text-xl font-light text-[var(--ink-soft)] sm:text-3xl">:</span>
+              <strong key={`away-${match.awayScore}`} className="anim-pop min-w-[1ch] font-[var(--font-display)] text-5xl font-bold tabular-nums tracking-tight sm:text-7xl">
                 {match.awayScore}
               </strong>
             </div>
             <div className="min-w-0 text-center">
               <div
-                className={`mx-auto mb-2 grid size-10 place-items-center rounded-xl text-xs font-black sm:size-12 ${awayColor.chipBg} ${awayColor.chipText} ${awayColor.chipRing} ${awayColor.glow}`}
+                className="shape-pennant mx-auto mb-2 grid size-10 place-items-center border text-xs font-black text-[var(--ink)] sm:size-12"
+                style={{ background: teamBandBackground(awayColor.hex), borderColor: teamBandBorder(awayColor.hex), ["--pennant-notch" as string]: "6px" }}
               >
                 {(awayTeam?.name || "T2").slice(0, 2).toUpperCase()}
               </div>
-              <p className="truncate text-xs font-bold text-zinc-200 sm:text-base">{awayTeam?.name || defaultTeamName(awayTeam?.color, 1)}</p>
+              <p className="truncate text-xs font-bold text-[var(--ink)] sm:text-base">{awayTeam?.name || defaultTeamName(awayTeam?.color, 1)}</p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => match.status === "running" && setImmersiveEnabled((value) => !value)}
-            className={`mx-auto mt-5 flex items-center gap-2 rounded-full border text-[11px] text-zinc-400 transition-all duration-300 ${
+            className={`mx-auto mt-5 flex items-center gap-2 rounded-full border text-[11px] text-[var(--ink-soft)] transition-all duration-300 ${
               immersive ? "w-full justify-center py-5" : "w-fit"
             } ${
               match.status === "running"
-                ? "border-emerald-500/40 bg-emerald-500/10 px-4 py-2 sm:px-3 sm:py-1.5"
-                : "border-zinc-700/60 bg-zinc-900/70 px-3 py-1.5"
+                ? "border-[var(--brand)]/40 bg-[var(--brand)]/10 px-4 py-2 sm:px-3 sm:py-1.5"
+                : "border-[var(--border)] bg-[var(--surface)] px-3 py-1.5"
             }`}
           >
             <span
               key={`${match.status}-${immersive}`}
-              className={`anim-pop font-mono font-black tabular-nums text-emerald-300 transition-all duration-300 ${
+              className={`anim-pop font-[var(--font-mono)] font-black tabular-nums text-[var(--brand)] transition-all duration-300 ${
                 immersive ? "text-6xl sm:text-7xl" : match.status === "running" ? "text-2xl sm:text-2xl" : "text-xs"
               }`}
             >
@@ -133,14 +133,14 @@ export function LiveMatchScreen({
             </span>
             {!immersive && (
               <>
-                <span className="text-zinc-600">·</span>
+                <span className="text-[var(--ink-soft)]">·</span>
                 <span>{match.status === "running" ? "tempo restante" : match.status === "finished" ? "partida encerrada" : "duração da partida"}</span>
-                <span className="hidden text-zinc-600 sm:inline">·</span>
+                <span className="hidden text-[var(--ink-soft)] sm:inline">·</span>
                 <span className="hidden sm:inline">limite de {match.goalLimit} gols</span>
               </>
             )}
             {match.status === "running" &&
-              (immersive ? <Minimize2 size={14} className="ml-2 shrink-0 text-emerald-400" /> : <Maximize2 size={11} className="shrink-0 text-emerald-400" />)}
+              (immersive ? <Minimize2 size={14} className="ml-2 shrink-0 text-[var(--brand)]" /> : <Maximize2 size={11} className="shrink-0 text-[var(--brand)]" />)}
           </button>
         </div>
 
@@ -161,7 +161,7 @@ export function LiveMatchScreen({
             type="button"
             disabled={match.status !== "running"}
             onClick={onFinish}
-            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-zinc-800 bg-zinc-900/60 px-4 py-3 text-sm font-semibold text-zinc-400 hover:border-rose-900/70 hover:text-rose-300 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm font-semibold text-[var(--ink-soft)] hover:border-[var(--danger)]/60 hover:text-[var(--danger)] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Square size={14} /> Finalizar partida
           </button>

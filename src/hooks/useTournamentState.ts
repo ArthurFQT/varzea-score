@@ -1,114 +1,137 @@
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MatchRecord, Team } from "../types/player";
-import { buildTournamentFixtures, calculateTournamentStandings, type TournamentFixture } from "../utils/tournament";
+import {
+  MAX_TOURNAMENT_TEAMS,
+  MIN_TOURNAMENT_TEAMS,
+  buildTournamentFixtures,
+  calculateTournamentStandings,
+  type TournamentFixture,
+} from "../utils/tournament";
+import * as tournamentApi from "../utils/tournamentApi";
+import { clearLegacyTournament, readLegacyTournament } from "../utils/tournamentMigration";
 
-interface StoredTournament {
-  teamIds: string[];
-  fixtureMatchIds: Record<string, string>;
-  durationMinutes: number;
-  finalDurationMinutes: number;
-  goalLimit: number;
-}
+type State = tournamentApi.TournamentState;
 
-function isStoredTournament(value: unknown): value is StoredTournament {
-  if (!value || typeof value !== "object" || !("teamIds" in value) || !Array.isArray(value.teamIds)) return false;
-  if (!("fixtureMatchIds" in value) || !value.fixtureMatchIds || typeof value.fixtureMatchIds !== "object") return false;
-  const settings = value as Partial<StoredTournament>;
-  return value.teamIds.every((id) => typeof id === "string") &&
-    Object.entries(value.fixtureMatchIds).every(([key, id]) => typeof key === "string" && typeof id === "string") &&
-    (settings.durationMinutes === undefined || (Number.isInteger(settings.durationMinutes) && settings.durationMinutes >= 1 && settings.durationMinutes <= 120)) &&
-    (settings.finalDurationMinutes === undefined || (Number.isInteger(settings.finalDurationMinutes) && settings.finalDurationMinutes >= 1 && settings.finalDurationMinutes <= 120)) &&
-    (settings.goalLimit === undefined || (Number.isInteger(settings.goalLimit) && settings.goalLimit >= 1 && settings.goalLimit <= 30));
-}
-
-const DEFAULT_TOURNAMENT: StoredTournament = {
+const DEFAULT: Omit<State, "drawEventId"> = {
   teamIds: [],
-  fixtureMatchIds: {},
-  durationMinutes: 10,
+  legs: "single",
+  finalStage: "final",
+  groupDurationMinutes: 10,
   finalDurationMinutes: 20,
   goalLimit: 30,
+  fixtureMatchIds: {},
 };
-
-function getStoredTournament(drawEventId: string | null, teams: Team[]): StoredTournament {
-  const validTeams = teams.filter((team) => team.id && team.players.length + Number(Boolean(team.goalkeeper)) === 5);
-  if (!drawEventId) return { ...DEFAULT_TOURNAMENT };
-
-  const saved = window.localStorage.getItem(`tournament:${drawEventId}`);
-  if (saved) {
-    const parsed: unknown = JSON.parse(saved);
-    if (isStoredTournament(parsed)) {
-      return {
-        teamIds: parsed.teamIds.filter((id) => validTeams.some((team) => team.id === id)).slice(0, 4),
-        fixtureMatchIds: Object.fromEntries(
-          Object.entries(parsed.fixtureMatchIds).filter(
-            ([fixtureId, matchId]) =>
-              ["group-1", "group-2", "group-3", "group-4", "group-5", "group-6", "final"].includes(fixtureId) &&
-              typeof matchId === "string"
-          )
-        ),
-        durationMinutes: parsed.durationMinutes ?? DEFAULT_TOURNAMENT.durationMinutes,
-        finalDurationMinutes: parsed.finalDurationMinutes ?? DEFAULT_TOURNAMENT.finalDurationMinutes,
-        goalLimit: parsed.goalLimit ?? DEFAULT_TOURNAMENT.goalLimit,
-      };
-    }
-    throw new Error("Os dados locais do torneio estao em formato invalido.");
-  }
-
-  return { ...DEFAULT_TOURNAMENT, teamIds: validTeams.slice(0, 4).map((team) => team.id || "") };
-}
-
-function loadTournament(drawEventId: string | null, teams: Team[]) {
-  try {
-    return { value: getStoredTournament(drawEventId, teams), error: "" };
-  } catch (error) {
-    console.error("Nao foi possivel carregar o torneio salvo", error);
-    return { value: { ...DEFAULT_TOURNAMENT }, error: "Nao foi possivel carregar os dados locais do torneio." };
-  }
-}
 
 interface UseTournamentStateOptions {
   drawEventId: string | null;
   teams: Team[];
   matches: MatchRecord[];
   currentMatch: MatchRecord | null;
-  onStartFixture: (homeTeamId: string, awayTeamId: string, durationMinutes: number, goalLimit: number) => Promise<MatchRecord | null>;
+  onStartFixture: (
+    homeTeamId: string,
+    awayTeamId: string,
+    durationMinutes: number,
+    goalLimit: number
+  ) => Promise<MatchRecord | null>;
 }
 
-export function useTournamentState({ drawEventId, teams, matches, currentMatch, onStartFixture }: UseTournamentStateOptions) {
-  const [initialTournament] = useState(() => loadTournament(drawEventId, teams));
-  const [tournament, setTournament] = useState(initialTournament.value);
-  const [storageError, setStorageError] = useState(initialTournament.error);
+export function useTournamentState({
+  drawEventId,
+  teams,
+  matches,
+  currentMatch,
+  onStartFixture,
+}: UseTournamentStateOptions) {
+  const [tournament, setTournament] = useState<State>({ drawEventId: drawEventId ?? "", ...DEFAULT });
+  const [storageError, setStorageError] = useState("");
   const [actionError, setActionError] = useState("");
-
-  function saveTournament(next: StoredTournament) {
-    setTournament(next);
-    if (!drawEventId) return;
-    try {
-      window.localStorage.setItem(`tournament:${drawEventId}`, JSON.stringify(next));
-      setStorageError("");
-    } catch (error) {
-      console.error("Nao foi possivel salvar os dados locais do torneio", error);
-      setStorageError("Nao foi possivel salvar os vinculos do torneio neste navegador.");
-    }
-  }
+  // Derivado, não armazenado: evita setState dentro do efeito e some sozinho
+  // quando o sorteio carregado passa a ser o selecionado.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const loading = Boolean(drawEventId) && loadedFor !== drawEventId;
+  const migrated = useRef<string | null>(null);
 
   const validTeams = useMemo(
-    () => teams.filter((team) => team.id && team.players.length + Number(Boolean(team.goalkeeper)) === 5),
+    () => teams.filter((team) => team.id && team.players.length + Number(Boolean(team.goalkeeper)) > 0),
     [teams]
   );
+
+  /**
+   * Carrega do banco e, só na primeira vez por sorteio, puxa o que tiver
+   * sobrado no `localStorage` deste navegador. Migrar é o que impede um
+   * torneio já em andamento de parecer que nunca começou.
+   */
+  useEffect(() => {
+    if (!drawEventId) return;
+    let active = true;
+
+    (async () => {
+      try {
+        let state = await tournamentApi.getTournament(drawEventId);
+
+        if (!state && migrated.current !== drawEventId) {
+          migrated.current = drawEventId;
+          const legacy = readLegacyTournament(drawEventId);
+          if (legacy && legacy.format.teamIds.length >= MIN_TOURNAMENT_TEAMS) {
+            state = await tournamentApi.saveTournament(drawEventId, legacy.format);
+            for (const [fixtureId, matchId] of Object.entries(legacy.fixtureMatchIds)) {
+              state = await tournamentApi.linkFixture(drawEventId, fixtureId, matchId);
+            }
+            clearLegacyTournament(drawEventId);
+          }
+        }
+
+        if (!active) return;
+        setTournament(state ?? { drawEventId, ...DEFAULT });
+        setStorageError("");
+      } catch (error) {
+        console.error("Nao foi possivel carregar o torneio", error);
+        if (active) setStorageError("Nao foi possivel carregar o torneio deste sorteio.");
+      } finally {
+        if (active) setLoadedFor(drawEventId);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [drawEventId]);
+
+  const persist = useCallback(
+    async (next: State) => {
+      setTournament(next);
+      if (!drawEventId) return;
+      try {
+        await tournamentApi.saveTournament(drawEventId, {
+          teamIds: next.teamIds,
+          legs: next.legs,
+          finalStage: next.finalStage,
+          groupDurationMinutes: next.groupDurationMinutes,
+          finalDurationMinutes: next.finalDurationMinutes,
+          goalLimit: next.goalLimit,
+        });
+        setStorageError("");
+      } catch (error) {
+        console.error("Nao foi possivel salvar o torneio", error);
+        setStorageError("Nao foi possivel salvar o torneio. A mudanca pode nao valer em outro aparelho.");
+      }
+    },
+    [drawEventId]
+  );
+
   const selectedTeams = useMemo(
-    () => tournament.teamIds.map((id) => validTeams.find((team) => team.id === id)).filter((team): team is Team => Boolean(team)),
+    () =>
+      tournament.teamIds
+        .map((id) => validTeams.find((team) => team.id === id))
+        .filter((team): team is Team => Boolean(team)),
     [tournament.teamIds, validTeams]
   );
+
   const fixtures = useMemo(
-    () =>
-      buildTournamentFixtures(
-        selectedTeams.map((team) => team.id || ""),
-        tournament.durationMinutes,
-        tournament.finalDurationMinutes
-      ),
-    [selectedTeams, tournament.durationMinutes, tournament.finalDurationMinutes]
+    () => buildTournamentFixtures(selectedTeams.map((team) => team.id || ""), tournamentApi.toFormat(tournament)),
+    [selectedTeams, tournament]
   );
+
   const matchesByFixture = useMemo(
     () =>
       Object.fromEntries(
@@ -121,15 +144,18 @@ export function useTournamentState({ drawEventId, teams, matches, currentMatch, 
       ),
     [currentMatch, matches, tournament.fixtureMatchIds]
   );
+
   const standings = useMemo(
     () => calculateTournamentStandings(selectedTeams, fixtures, matchesByFixture),
     [fixtures, matchesByFixture, selectedTeams]
   );
-  const classificationFixtures = fixtures.filter((fixture) => !fixture.isFinal);
-  const allClassificationFinished = classificationFixtures.every(
-    (fixture) => matchesByFixture[fixture.id]?.status === "finished"
-  );
-  const activeTournamentMatch = currentMatch && Object.values(tournament.fixtureMatchIds).includes(currentMatch.id) ? currentMatch : null;
+
+  const classificationFixtures = fixtures.filter((fixture) => fixture.stage === "group");
+  const allClassificationFinished =
+    classificationFixtures.length > 0 &&
+    classificationFixtures.every((fixture) => matchesByFixture[fixture.id]?.status === "finished");
+  const activeTournamentMatch =
+    currentMatch && Object.values(tournament.fixtureMatchIds).includes(currentMatch.id) ? currentMatch : null;
   const finalParticipants = standings.slice(0, 2);
   const hasStarted = Object.keys(tournament.fixtureMatchIds).length > 0;
   const runningTournamentFixture =
@@ -138,29 +164,72 @@ export function useTournamentState({ drawEventId, teams, matches, currentMatch, 
       : undefined;
 
   function toggleTeam(teamId: string) {
+    if (hasStarted) return;
     const selected = tournament.teamIds.includes(teamId)
       ? tournament.teamIds.filter((id) => id !== teamId)
-      : tournament.teamIds.length < 4
+      : tournament.teamIds.length < MAX_TOURNAMENT_TEAMS
         ? [...tournament.teamIds, teamId]
         : tournament.teamIds;
-    saveTournament({ ...tournament, teamIds: selected });
+
+    // O servidor exige o mínimo de times, então escolher o primeiro ou tirar
+    // o terceiro daria 400 e um alerta de erro no meio de uma seleção normal.
+    // Abaixo do mínimo a escolha vive só na tela; o banco recebe quando ela
+    // volta a ser um torneio possível.
+    setTournament((current) => ({ ...current, teamIds: selected }));
+    if (selected.length >= MIN_TOURNAMENT_TEAMS) void persist({ ...tournament, teamIds: selected });
   }
 
-  function updateRule(rule: "durationMinutes" | "finalDurationMinutes" | "goalLimit", value: number) {
+  function updateRule(
+    rule: "groupDurationMinutes" | "finalDurationMinutes" | "goalLimit" | "legs" | "finalStage",
+    value: number | string
+  ) {
     if (hasStarted) return;
-    saveTournament({ ...tournament, [rule]: value });
+    void persist({ ...tournament, [rule]: value } as State);
+  }
+
+  /**
+   * Quem entra num jogo de mata-mata.
+   *
+   * Semifinal cruza 1º×4º e 2º×3º, e a final recebe quem venceu cada uma. Com
+   * a lógica anterior as duas semifinais começavam com os mesmos dois times e
+   * a final ignorava quem tinha passado — no formato de final direta isso não
+   * aparecia, porque ali os dois primeiros são mesmo os finalistas.
+   */
+  function knockoutTeams(fixture: TournamentFixture): [string | undefined, string | undefined] {
+    if (fixture.stage === "group") return [fixture.homeTeamId, fixture.awayTeamId];
+
+    const hasSemis = fixtures.some((candidate) => candidate.stage === "semi");
+    if (fixture.stage === "semi") {
+      const [first, second, third, fourth] = standings;
+      return fixture.id === "semi-1"
+        ? [first?.team.id, fourth?.team.id]
+        : [second?.team.id, third?.team.id];
+    }
+
+    if (!hasSemis) return [finalParticipants[0]?.team.id, finalParticipants[1]?.team.id];
+
+    // Final com semifinal: entram os vencedores, e só depois de ambas terminarem.
+    const winnerOf = (semiId: string) => {
+      const match = matchesByFixture[semiId];
+      if (!match || match.status !== "finished") return undefined;
+      if (match.homeScore === match.awayScore) return match.penaltyWinnerTeamId ?? undefined;
+      return match.homeScore > match.awayScore ? match.homeTeamId : match.awayTeamId;
+    };
+    return [winnerOf("semi-1"), winnerOf("semi-2")];
   }
 
   async function startFixture(fixture: TournamentFixture) {
     setActionError("");
-    const homeTeamId = fixture.isFinal ? finalParticipants[0]?.team.id : fixture.homeTeamId;
-    const awayTeamId = fixture.isFinal ? finalParticipants[1]?.team.id : fixture.awayTeamId;
-    if (!homeTeamId || !awayTeamId) return;
+    const [homeTeamId, awayTeamId] = knockoutTeams(fixture);
+    if (!homeTeamId || !awayTeamId || !drawEventId) {
+      if (fixture.stage !== "group") setActionError("Termine as semifinais antes de iniciar a final.");
+      return;
+    }
 
     try {
       const match = await onStartFixture(homeTeamId, awayTeamId, fixture.durationMinutes, tournament.goalLimit);
       if (!match) return;
-      saveTournament({ ...tournament, fixtureMatchIds: { ...tournament.fixtureMatchIds, [fixture.id]: match.id } });
+      setTournament(await tournamentApi.linkFixture(drawEventId, fixture.id, match.id));
     } catch (error) {
       console.error("Nao foi possivel iniciar o jogo do torneio", error);
       setActionError("Nao foi possivel iniciar esta partida do torneio.");
@@ -169,6 +238,7 @@ export function useTournamentState({ drawEventId, teams, matches, currentMatch, 
 
   return {
     tournament,
+    loading,
     storageError,
     actionError,
     validTeams,
