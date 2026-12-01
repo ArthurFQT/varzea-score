@@ -35,6 +35,18 @@ export function isTerminal(status: EventStatus): boolean {
   return TRANSITIONS[status].length === 0;
 }
 
+/**
+ * Se o admin ainda pode lançar na mão quem confirmou pelo WhatsApp.
+ *
+ * Não é a mesma pergunta que "a inscrição está aberta". Fechar a lista
+ * encerra o cadastro pelo link — que é do jogador —, e o admin continua
+ * precisando anotar quem apareceu em cima da hora. Só evento encerrado
+ * trava a lista, porque aí o histórico já está escrito.
+ */
+export function canAdminAddParticipant(status: EventStatus): boolean {
+  return !isTerminal(status);
+}
+
 /** Destinos válidos a partir de um estado, para a UI não oferecer o impossível. */
 export function nextStatuses(status: EventStatus): EventStatus[] {
   return [...TRANSITIONS[status]];

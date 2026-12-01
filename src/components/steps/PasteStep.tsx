@@ -1,9 +1,11 @@
 import { ChevronRight, ClipboardPaste } from "lucide-react";
 import type { SignupWindow } from "../../types/player";
 import type { OpenWindowInput } from "../../utils/signupApi";
+import { canAdminAddParticipant } from "../../utils/eventStatus";
 import { EXAMPLE_LIST } from "../../utils/exampleList";
 import { Button } from "../ui/Button";
 import { Card } from "../ui/Card";
+import { EventParticipants } from "../events/EventParticipants";
 import { SignupWindowPanel } from "./SignupWindowPanel";
 
 interface PasteStepProps {
@@ -46,6 +48,15 @@ export function PasteStep({
         onRefresh={onRefreshSignups}
       />
 
+      {signupWindow && (
+        <EventParticipants
+          eventId={signupWindow.id}
+          canManage
+          canAdd={canAdminAddParticipant(signupWindow.status)}
+          onChanged={onRefreshSignups}
+        />
+      )}
+
       <Card className="space-y-4">
         <div className="flex items-center gap-2 text-sm text-[var(--ink-soft)]">
           <ClipboardPaste size={16} className="text-[var(--brand)]" />
@@ -65,8 +76,15 @@ export function PasteStep({
           >
             usar exemplo
           </button>
-          <Button onClick={onSubmit} disabled={!value.trim()}>
-            Analisar lista <ChevronRight size={16} />
+          {/*
+            O avanço não pode depender de colar texto: com gente confirmada
+            pelo link, o admin ficava travado aqui com o botão apagado, e a
+            lista do WhatsApp virava obrigatória num fluxo que deveria aceitar
+            as duas entradas.
+          */}
+          <Button onClick={onSubmit} disabled={!value.trim() && confirmedCount === 0}>
+            {value.trim() ? "Analisar lista" : `Continuar com ${confirmedCount} confirmado(s)`}
+            <ChevronRight size={16} />
           </Button>
         </div>
       </Card>

@@ -279,63 +279,52 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
   const teamById = new Map(existingTeams.map((team) => [team.id, team]));
   const teamByOrder = new Map(existingTeams.map((team) => [team.sortOrder, team]));
 
-  const savedTeams = await Promise.all(
-    inputTeams.map(async (team, teamIndex) => {
-      const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
-      const savedTeam = existingTeam
-        ? (
-            await db
-              .update(teams)
-              .set({
-                name: team.name,
-                captainPlayerKey: team.captainPlayerKey || null,
-                totalStars: team.totalStars,
-                sortOrder: teamIndex,
-                color: team.color || null,
-        clubId: team.clubId ?? null,
-              })
-              .where(eq(teams.id, existingTeam.id))
-              .returning()
-          )[0]
-        : (
-            await db
-              .insert(teams)
-              .values({
-                drawEventId,
-                name: team.name,
-                captainPlayerKey: team.captainPlayerKey || null,
-                totalStars: team.totalStars,
-                sortOrder: teamIndex,
-                color: team.color || null,
-        clubId: team.clubId ?? null,
-              })
-              .returning()
-          )[0];
+  // Em sequência, não em Promise.all: as gravações disputam a mesma restrição
+  // de (sorteio, ordem), e em paralelo uma derruba a outra por conflito.
+  const savedTeams = [];
+  for (const [teamIndex, team] of inputTeams.entries()) {
+    const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
+    const values = {
+      drawEventId,
+      name: team.name,
+      captainPlayerKey: team.captainPlayerKey || null,
+      totalStars: team.totalStars,
+      sortOrder: teamIndex,
+      color: team.color || null,
+      clubId: team.clubId ?? null,
+    };
 
-      await db.delete(teamPlayers).where(eq(teamPlayers.teamId, savedTeam.id));
+    // Upsert pela posição no sorteio. Antes era "procura, senão insere", e
+    // entre procurar e inserir cabia uma segunda chamada fazendo o mesmo —
+    // foi assim que um sorteio de 4 times virou 8.
+    const [savedTeam] = existingTeam
+      ? await db.update(teams).set(values).where(eq(teams.id, existingTeam.id)).returning()
+      : await db
+          .insert(teams)
+          .values(values)
+          .onConflictDoUpdate({ target: [teams.drawEventId, teams.sortOrder], set: values })
+          .returning();
 
-      const rows = team.players.map((player, playerIndex) => ({
-        teamId: savedTeam.id,
-        playerKey: player.key,
-        sortOrder: playerIndex,
-        isGoalkeeper: player.isGoalkeeper ? 1 : 0,
-      }));
+    await db.delete(teamPlayers).where(eq(teamPlayers.teamId, savedTeam.id));
 
-      if (rows.length > 0) {
-        await db.insert(teamPlayers).values(rows);
-      }
+    const rows = team.players.map((player, playerIndex) => ({
+      teamId: savedTeam.id,
+      playerKey: player.key,
+      sortOrder: playerIndex,
+      isGoalkeeper: player.isGoalkeeper ? 1 : 0,
+    }));
+    if (rows.length > 0) await db.insert(teamPlayers).values(rows);
 
-      return {
-        id: savedTeam.id,
-        name: savedTeam.name,
-        captainPlayerKey: savedTeam.captainPlayerKey,
-        totalStars: savedTeam.totalStars,
-        color: savedTeam.color,
+    savedTeams.push({
+      id: savedTeam.id,
+      name: savedTeam.name,
+      captainPlayerKey: savedTeam.captainPlayerKey,
+      totalStars: savedTeam.totalStars,
+      color: savedTeam.color,
       clubId: savedTeam.clubId ?? null,
-        players: team.players,
-      };
-    })
-  );
+      players: team.players,
+    });
+  }
 
   return { drawEventId, teams: savedTeams };
 }

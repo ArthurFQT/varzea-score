@@ -12,6 +12,7 @@ import type { MySignup } from "./types/player";
 import { apiRequest } from "./utils/apiClient";
 import { getMe } from "./utils/authApi";
 import { STATUS_LABEL, TYPE_LABEL, formatEventDate } from "./utils/eventLabels";
+import { canAdminAddParticipant } from "./utils/eventStatus";
 import * as signupApi from "./utils/signupApi";
 
 /** O detalhe público traz as contagens de vaga junto, mas nunca os nomes. */
@@ -191,7 +192,7 @@ export default function EventApp({ eventId }: { eventId: string }) {
         <EventParticipants
           eventId={eventId}
           canManage={user?.role === "admin"}
-          open={open}
+          canAdd={canAdminAddParticipant(event.status)}
           onChanged={() => void refresh()}
         />
 
