@@ -29,6 +29,22 @@ async function contar(tabela: string): Promise<number> {
 
 const bloqueios: string[] = [];
 
+// Conta é por banco: trocar o DATABASE_URL troca quem consegue entrar. Sem
+// isso aqui, "senha errada" no login parece bug e é só outra tabela users.
+if (await existe("users")) {
+  const rows = (await sql.query(
+    `select count(*)::int as total,
+            count(*) filter (where role = 'admin')::int as admins
+       from users`
+  )) as { total: number; admins: number }[];
+  const { total, admins } = rows[0];
+  console.log(`users: ${total} conta(s), ${admins} admin(s)`);
+  if (total === 0) console.log("  -> ninguém cadastrado: o primeiro cadastro vira admin");
+} else {
+  console.log("users: não existe");
+}
+
+
 // 1. A 0009 copia signup_windows para events. push cria events vazia e depois
 //    oferece dropar signup_windows: o histórico de inscrição iria junto.
 const temEvents = await existe("events");
