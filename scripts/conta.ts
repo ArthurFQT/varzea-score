@@ -10,6 +10,7 @@
  * Sem --confirmar, só mostra o que faria.
  */
 import "dotenv/config";
+import { createInterface } from "node:readline";
 import bcrypt from "bcryptjs";
 import { neon } from "@neondatabase/serverless";
 
@@ -59,15 +60,12 @@ if (comando === "promover") {
 }
 
 // A senha entra por stdin para não ficar no histórico do shell nem no ps.
-const senha = await new Promise<string>((resolve) => {
-  let buffer = "";
-  process.stdin.setEncoding("utf-8");
-  process.stdin.on("data", (chunk) => (buffer += chunk));
-  process.stdin.on("end", () => resolve(buffer.trim()));
-  if (process.stdin.isTTY) {
-    process.stderr.write("nova senha (digite e dê Enter): ");
-  }
-});
+// Uma linha, terminada por Enter: esperar o fim do stdin obrigaria a um
+// Ctrl+Z no Windows, que ninguém adivinha.
+const leitor = createInterface({ input: process.stdin, output: process.stderr, terminal: false });
+process.stderr.write("nova senha (digite e dê Enter): ");
+const senha = ((await leitor[Symbol.asyncIterator]().next()).value ?? "").toString().trim();
+leitor.close();
 
 if (senha.length < 8) {
   console.error("Senha muito curta: mínimo 8 caracteres.");
