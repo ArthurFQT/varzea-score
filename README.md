@@ -53,7 +53,7 @@ flowchart LR
     C --> D["🎲 Sortear<br/>times equilibrados"]
     D --> E["⚽ Jogo ao vivo<br/>gols e assistências"]
     E --> F["📊 Estatísticas<br/>e perfil do jogador"]
-    D -.4 times.-> G["🏆 Torneio<br/>classificação + final"]
+    D -.3 a 8 times.-> G["🏆 Torneio<br/>classificação + final"]
     E -.-> H["🌐 /resultados<br/>público, sem login"]
 ```
 
@@ -63,35 +63,63 @@ As duas portas de entrada da lista coexistem de propósito: nem todo mundo da pe
 
 ## 📸 Capturas de tela
 
+### Área do organizador
+
+A navegação é lateral e cada tela resolve uma coisa: **Agenda · Elenco · Clubes · Preparar · Jogo · Torneio**.
+
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/screenshots/preparar.jpg" alt="Tela de preparar: colar a lista do WhatsApp" />
-      <p align="center"><sub><b>1. Preparar</b> — cole a lista do grupo</sub></p>
+      <img src="docs/screenshots/agenda.jpg" alt="Agenda: eventos acontecendo agora, próximos e encerrados" />
+      <p align="center"><sub><b>Agenda</b> — a tela que abre. O que está rolando, o que vem e o histórico</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/conferir.jpg" alt="Tela de conferência dos jogadores confirmados" />
-      <p align="center"><sub><b>2. Conferir</b> — quem confirmou e quem pagou</sub></p>
+      <img src="docs/screenshots/preparar.jpg" alt="Preparar: lista aberta, participantes e os quatro passos do sorteio" />
+      <p align="center"><sub><b>Preparar</b> — lista aberta e os passos: colar, conferir, notas, times</sub></p>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/screenshots/times.jpg" alt="Tela de sorteio e edição dos times" />
-      <p align="center"><sub><b>3. Times</b> — sorteie e ajuste na mão</sub></p>
+      <img src="docs/screenshots/elenco.jpg" alt="Elenco com destaques, busca, ordenação e notas em estrelas" />
+      <p align="center"><sub><b>Elenco</b> — destaques do grupo, notas, busca e export/import</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/screenshots/jogo-historico.jpg" alt="Histórico de partidas com placares" />
-      <p align="center"><sub><b>4. Jogo</b> — placar ao vivo e histórico</sub></p>
+      <img src="docs/screenshots/jogo.jpg" alt="Jogo: montagem da partida com times, minutos, gols e pênaltis" />
+      <p align="center"><sub><b>Jogo</b> — preparar, ao vivo, histórico e estatísticas</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="docs/screenshots/estatisticas.jpg" alt="Estatísticas por período com artilharia" />
+      <p align="center"><sub><b>Estatísticas</b> — artilharia e assistências no período escolhido</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/screenshots/torneio.jpg" alt="Torneio: duração das partidas, limite de gols e seleção de times" />
+      <p align="center"><sub><b>Torneio</b> — de 3 a 8 times, durações e limite de gols</sub></p>
     </td>
   </tr>
 </table>
 
-<details>
-<summary><b>Ver o modo torneio</b></summary>
-<br/>
-<img src="docs/screenshots/torneio.jpg" alt="Tela do torneio com quatro times" />
-<p><sub>Quatro times, todos contra todos, tabela por pontos e saldo, final para os dois primeiros.</sub></p>
-</details>
+### Páginas públicas
+
+Abrem sem login. São o que o organizador compartilha no grupo.
+
+<table>
+  <tr>
+    <td width="33%">
+      <img src="docs/screenshots/landing.jpg" alt="Página de entrada do VárzeaScore" />
+      <p align="center"><sub><b><code>/</code></b> — entrada</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/screenshots/evento.jpg" alt="Página pública do evento com vagas de linha e goleiro" />
+      <p align="center"><sub><b><code>/evento/&lt;id&gt;</code></b> — o convite</sub></p>
+    </td>
+    <td width="33%">
+      <img src="docs/screenshots/resultados.jpg" alt="Resultados públicos com campeão do dia e vice" />
+      <p align="center"><sub><b><code>/resultados/&lt;id&gt;</code></b> — campeão do dia</sub></p>
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -108,7 +136,8 @@ As duas portas de entrada da lista coexistem de propósito: nem todo mundo da pe
 | 🎲 **Sorteio equilibrado** | Distribui por nível entre os times, com edição manual depois: mover, trocar, renomear, marcar goleiro e capitão. |
 | 🧢 **Clubes e escudos** | Clube persiste entre eventos, com escudo, cores e plantel próprio. O time do dia morre com o sorteio; o clube não. |
 | ⚽ **Placar ao vivo** | Cronômetro ou limite de gols, acréscimo, pênaltis, gol com autor e assistente, correção antes de finalizar. |
-| 🏆 **Modo torneio** | Quatro times, classificatórias, tabela por pontos, saldo e gols marcados, e final para os dois melhores. O desempate por confronto direto vale para dois times empatados; com três, a posição fica compartilhada — limitação conhecida, fixada por teste. |
+| 🏆 **Torneio configurável** | De **3 a 8 times**, turno único ou ida e volta, e fase final à escolha: nenhuma, só a final, ou semis + final. Tabela por pontos, saldo e gols marcados; duração das classificatórias, da final e limite de gols são seus. O desempate por confronto direto vale para dois times empatados; com três, a posição fica compartilhada — limitação conhecida, fixada por teste. |
+| 💾 **Export/import do elenco** | O elenco inteiro sai e entra em `.json`, para levar o grupo a outro aparelho ou guardar backup. Na importação, quem já existe tem a nota atualizada pelo arquivo. |
 | 📊 **Estatísticas por período** | Artilharia e assistências com recorte de datas, montadas dos dados persistidos — não do estado da tela. |
 | 👥 **Gestão de contas** | Promover jogador a admin e ver quem já criou conta. |
 | ☁️ **Histórico preservado** | Sorteio novo não apaga o anterior. Cancelar um evento não apaga o que já foi jogado. |
@@ -298,6 +327,20 @@ api/
 drizzle/                    migrações SQL
 scripts/                    operação do banco e de contas
 ```
+
+### As telas do organizador
+
+`App.tsx` mantém uma única `AppScreen` e a sidebar troca entre elas. Vale saber que **`teams` não tem item de menu**: ela é o fim do fluxo de Preparar, não um destino independente.
+
+| `AppScreen` | Na sidebar | Como se chega |
+|---|---|---|
+| `agenda` | Agenda | É a tela inicial |
+| `players` | Elenco | Menu |
+| `clubs` | Clubes | Menu |
+| `prepare` | Preparar | Menu. Tem quatro passos internos: colar lista → conferir → notas → times |
+| `teams` | — | Ao gerar o sorteio, ou ao abrir pela Agenda um evento que já tem sorteio |
+| `match` | Jogo | Menu. Abas: preparar, ao vivo, histórico, estatísticas |
+| `tournament` | Torneio | Menu |
 
 ### Decisões que sustentam o resto
 
