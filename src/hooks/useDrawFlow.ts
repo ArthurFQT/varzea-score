@@ -142,8 +142,13 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
       setSignupWindow(window);
 
       if (!window) {
-        setPlayers((prev) => mergeSignupEntries(prev, []));
-        setGoalkeepers((prev) => mergeSignupEntries(prev, []));
+        // Sem alvo explícito, "não achei lista aberta" não quer dizer "ninguém
+        // confirmou": pode ser que a lista acabou de fechar. Limpar aí apagava
+        // os inscritos já carregados e travava o avanço em zero.
+        if (target) {
+          setPlayers((prev) => mergeSignupEntries(prev, []));
+          setGoalkeepers((prev) => mergeSignupEntries(prev, []));
+        }
         return;
       }
 
@@ -205,7 +210,11 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
     try {
       if (!signupWindow) return;
       await signupApi.closeWindow(signupWindow.id);
-      setSignupWindow(null);
+      // Zerar o signupWindow aqui apagava da tela a lista de participantes e o
+      // campo de lançar nome na mão, que é justo o que o admin usa depois de
+      // fechar: quem chegou atrasado. O evento continua existindo, só mudou de
+      // estado — então recarrega, não some.
+      await refreshSignups(signupWindow.id);
       setSignupStatus("Lista fechada.");
     } catch (error) {
       console.error("Nao foi possivel fechar a lista", error);

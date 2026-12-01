@@ -15,7 +15,9 @@ interface TabsProps<T extends string> {
 }
 
 export function Tabs<T extends string>({ items, value, onChange, variant = "pill", className = "" }: TabsProps<T>) {
-  const activeIndex = Math.max(0, items.findIndex((item) => item.key === value));
+  // -1 quando a tela atual não está no menu (Times, por exemplo). Virar 0 com
+  // Math.max acendia "Agenda" numa tela que não é ela; melhor não acender nada.
+  const activeIndex = items.findIndex((item) => item.key === value);
   const isBottomNav = variant === "bottom-nav";
 
   const tablist = (
@@ -24,16 +26,18 @@ export function Tabs<T extends string>({ items, value, onChange, variant = "pill
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
       className={`relative grid gap-1 rounded-2xl p-1.5 ${isBottomNav ? "" : "border border-[var(--border)] bg-[var(--surface)]"} ${className}`}
     >
-      <div
-        aria-hidden="true"
-        style={{
-          width: `calc(${100 / items.length}% - 0.3rem)`,
-          transform: `translateX(${activeIndex * 100}%)`,
-        }}
-        className={`absolute inset-y-1.5 left-1.5 rounded-xl transition-transform duration-300 ease-out ${
-          isBottomNav ? "bg-[var(--brand)]/10" : "bg-[var(--brand)] shadow-md shadow-black/20"
-        }`}
-      />
+      {activeIndex >= 0 && (
+        <div
+          aria-hidden="true"
+          style={{
+            width: `calc(${100 / items.length}% - 0.3rem)`,
+            transform: `translateX(${activeIndex * 100}%)`,
+          }}
+          className={`absolute inset-y-1.5 left-1.5 rounded-xl transition-transform duration-300 ease-out ${
+            isBottomNav ? "bg-[var(--brand)]/10" : "bg-[var(--brand)] shadow-md shadow-black/20"
+          }`}
+        />
+      )}
       {items.map(({ key, label, icon: Icon }) => (
         <button
           key={key}

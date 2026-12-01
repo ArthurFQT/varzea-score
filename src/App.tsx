@@ -38,10 +38,7 @@ export default function App() {
   return (
     <AppShell
       screen={screen}
-      onNavigate={(nextScreen) => {
-        if (nextScreen === "teams") drawFlow.setStep("teams");
-        setScreen(nextScreen);
-      }}
+      onNavigate={setScreen}
       onPrepare={drawFlow.openPrepareScreen}
       showUsersPanel={showUsersPanel}
       onToggleUsers={() => setShowUsersPanel((visible) => !visible)}

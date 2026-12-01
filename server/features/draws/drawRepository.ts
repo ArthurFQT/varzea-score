@@ -281,7 +281,10 @@ async function updateTeamsForDraw(drawEventId: string, inputTeams: DrawTeamInput
 
   // Em sequência, não em Promise.all: as gravações disputam a mesma restrição
   // de (sorteio, ordem), e em paralelo uma derruba a outra por conflito.
-  const savedTeams = [];
+  const savedTeams: (Pick<
+    typeof teams.$inferSelect,
+    "id" | "name" | "captainPlayerKey" | "totalStars" | "color" | "clubId"
+  > & { players: DrawTeamInput["players"] })[] = [];
   for (const [teamIndex, team] of inputTeams.entries()) {
     const existingTeam = team.id ? teamById.get(team.id) : teamByOrder.get(teamIndex);
     const values = {

@@ -97,7 +97,21 @@ Done and merged into `v2`:
 ## Remaining Before `v2` Reaches Production
 
 - Set `JWT_SECRET` in every Vercel environment; it does not exist in any of them yet.
-- Run `npm run db:push` against the production Neon. It has never had the `users`, `signup_windows` or `signups` tables.
+- Migrate the production Neon **before** the new code is live, in this order. `db:push` alone is not enough and loses data: it only derives DDL from `schema.ts`, so it would create `events` empty and then offer to drop `signup_windows`, and `0009` is the migration that copies the rows across.
+
+  ```
+  export DATABASE_URL="<producao>"            # vence o .env: dotenv não sobrescreve
+  npx tsx scripts/run-sql.ts drizzle/0009_events.sql
+  npx tsx scripts/run-sql.ts drizzle/0010_clubs.sql
+  npx tsx scripts/run-sql.ts drizzle/0011_tournaments.sql
+  npx tsx scripts/run-sql.ts drizzle/0012_club_players.sql
+  npx tsx scripts/run-sql.ts drizzle/0013_guest_signups.sql
+  npx tsx scripts/run-sql.ts drizzle/0014_teams_unique_order.sql
+  npm run db:push                             # só para acertar sobras de formato
+  ```
+
+  Take a Neon branch of production first; it is the rollback. `run-sql.ts` prints row counts before and after and aborts if any tracked table shrinks.
+- The order of `0014` and the deploy is not interchangeable. `updateTeamsForDraw` issues `ON CONFLICT (draw_event_id, sort_order)`, which Postgres rejects with `42P10` when the constraint is missing — so code live before the migration turns every team save into a 500. And `db:push` run before `0014` fails on the duplicate rows the migration exists to clear.
 - Register the organizer account immediately after the deploy — the first signup becomes admin.
 - Merge `v2` into `main` and delete the stale feature branches.
 
