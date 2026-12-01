@@ -26,6 +26,10 @@ concurrency:
 jobs:
   migrar:
     runs-on: ubuntu-latest
+    # Sem --force, o push para e pede confirmação diante de perda de dados.
+    # Num runner não há quem responda, então ele ficaria pendurado: o limite
+    # transforma esse impasse em falha, que é o desfecho certo.
+    timeout-minutes: 10
     environment: ${{ inputs.ambiente }}
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -57,6 +61,13 @@ jobs:
       - name: Aplicar migrações
         if: ${{ !inputs.apenas_checar }}
         run: npm run --silent db:migrate
+
+      # As migrações aplicam o que está escrito nelas; só o push compara com o
+      # schema.ts. Sem --force ele nunca trunca nem dropa: no máximo falha, e
+      # aí a diferença é real e merece olho humano.
+      - name: Acertar diferença com o schema
+        if: ${{ !inputs.apenas_checar }}
+        run: npm run --silent db:push -- --verbose
 
       - name: Estado depois
         if: ${{ !inputs.apenas_checar }}
