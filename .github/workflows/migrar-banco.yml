@@ -1,0 +1,71 @@
+# Migração de banco por botão, em vez de comando na máquina de alguém.
+#
+# O segredo mora no Environment do GitHub, não no .env de um notebook, e o
+# Environment é onde se exige aprovação antes de tocar na produção. Roda só
+# por acionamento manual: migração é decisão, não consequência de um push.
+name: Migrar banco
+
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Qual banco
+        type: environment
+        required: true
+      apenas_checar:
+        description: Só diagnosticar, sem escrever nada
+        type: boolean
+        default: true
+
+concurrency:
+  # Duas migrações no mesmo banco ao mesmo tempo é a corrida que a 0014 existe
+  # para impedir, um nível acima.
+  group: migrar-${{ inputs.ambiente }}
+  cancel-in-progress: false
+
+jobs:
+  migrar:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.ambiente }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Confere se o segredo existe
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::DATABASE_URL não está definido no environment '${{ inputs.ambiente }}'."
+            exit 1
+          fi
+
+      - name: Estado antes
+        run: |
+          echo '## Antes' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          npm run --silent db:check | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Aplicar migrações
+        if: ${{ !inputs.apenas_checar }}
+        run: npm run --silent db:migrate
+
+      - name: Estado depois
+        if: ${{ !inputs.apenas_checar }}
+        run: |
+          echo '## Depois' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          npm run --silent db:check | tee -a "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Aviso quando foi só diagnóstico
+        if: ${{ inputs.apenas_checar }}
+        run: echo '> Nada foi escrito. Rode de novo com **apenas_checar** desmarcado para aplicar.' >> "$GITHUB_STEP_SUMMARY"
