@@ -1,5 +1,13 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { buildTournamentFixtures } from "./tournament";
 import { clearLegacyTournament, readLegacyTournament } from "./tournamentMigration";
+
+/** Acha o id do jogo novo que ficou com determinada partida. */
+function idDe(migrado: { fixtureMatchIds: Record<string, string> }, matchId: string): string {
+  const achado = Object.entries(migrado.fixtureMatchIds).find(([, id]) => id === matchId);
+  if (!achado) throw new Error(`partida ${matchId} nao foi migrada`);
+  return achado[0];
+}
 
 /** localStorage de mentira: o teste roda em node, sem window. */
 function stubStorage(entries: Record<string, string> = {}) {
@@ -32,15 +40,45 @@ describe("readLegacyTournament", () => {
     expect(readLegacyTournament(DRAW)).toBeNull();
   });
 
-  test("traduz os ids antigos do chaveamento para os novos", () => {
+  test("traduz cada id antigo para o jogo do MESMO confronto", () => {
     stubStorage({ [`tournament:${DRAW}`]: legacy() });
+    const migrado = readLegacyTournament(DRAW)!;
 
-    // group-1 era a rodada 1 jogo 1; group-3 era a rodada 2 jogo 1.
-    expect(readLegacyTournament(DRAW)?.fixtureMatchIds).toEqual({
-      "g-1-1": "m1",
-      "g-2-1": "m3",
-      final: "mf",
+    // A primeira versão mapeou por posição e errou: "group-1" era t1·t2 e foi
+    // parar num jogo t1·t4. Aqui a asserção é o confronto, não o id, porque é
+    // o confronto que decide de quem é o gol na classificação.
+    const novos = buildTournamentFixtures(migrado.format.teamIds);
+    const confronto = (fixtureId: string) => {
+      const f = novos.find((candidate) => candidate.id === fixtureId)!;
+      return [f.homeTeamId, f.awayTeamId].sort().join("x");
+    };
+
+    expect(confronto(idDe(migrado, "m1"))).toBe("t1xt2"); // group-1
+    expect(confronto(idDe(migrado, "m3"))).toBe("t1xt3"); // group-3
+    expect(migrado.fixtureMatchIds.final).toBe("mf");
+  });
+
+  test("não embaralha os confrontos ao migrar a fase inteira", () => {
+    stubStorage({
+      [`tournament:${DRAW}`]: legacy({
+        fixtureMatchIds: {
+          "group-1": "m1", "group-2": "m2", "group-3": "m3",
+          "group-4": "m4", "group-5": "m5", "group-6": "m6",
+        },
+      }),
     });
+    const migrado = readLegacyTournament(DRAW)!;
+    const novos = buildTournamentFixtures(migrado.format.teamIds);
+    const confronto = (fixtureId: string) => {
+      const f = novos.find((candidate) => candidate.id === fixtureId)!;
+      return [f.homeTeamId, f.awayTeamId].sort().join("x");
+    };
+
+    // Os seis confrontos do formato antigo, na ordem em que ele os listava.
+    expect([
+      confronto(idDe(migrado, "m1")), confronto(idDe(migrado, "m2")), confronto(idDe(migrado, "m3")),
+      confronto(idDe(migrado, "m4")), confronto(idDe(migrado, "m5")), confronto(idDe(migrado, "m6")),
+    ]).toEqual(["t1xt2", "t3xt4", "t1xt3", "t2xt4", "t1xt4", "t2xt3"]);
   });
 
   test("preserva times, duração e limite de gols", () => {
@@ -76,8 +114,14 @@ describe("readLegacyTournament", () => {
     stubStorage({
       [`tournament:${DRAW}`]: legacy({ fixtureMatchIds: { "group-1": "m1", inventado: "mx" } }),
     });
+    const migrado = readLegacyTournament(DRAW)!;
 
-    expect(readLegacyTournament(DRAW)?.fixtureMatchIds).toEqual({ "g-1-1": "m1" });
+    expect(Object.values(migrado.fixtureMatchIds)).toEqual(["m1"]);
+    // E o jogo de destino é mesmo o confronto que "group-1" representava.
+    const destino = buildTournamentFixtures(migrado.format.teamIds).find(
+      (f) => f.id === idDe(migrado, "m1")
+    )!;
+    expect([destino.homeTeamId, destino.awayTeamId].sort()).toEqual(["t1", "t2"]);
   });
 
   test("devolve null com json quebrado, em vez de explodir", () => {

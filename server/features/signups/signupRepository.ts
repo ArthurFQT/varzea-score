@@ -11,14 +11,11 @@ export interface OpenSignupWindowOptions {
 }
 
 export async function openSignupWindow(title: string, createdByUserId: string, options: OpenSignupWindowOptions = {}) {
-  // Abrir uma lista nova encerra a inscrição da anterior. Encerrar inscrição
-  // não é encerrar o evento: ele segue para in_progress, que é onde a pelada
-  // de fato acontece.
-  await db
-    .update(events)
-    .set({ status: "in_progress", startedAt: new Date() })
-    .where(eq(events.status, "signups_open"));
-
+  // Antes isto fechava TODA lista aberta do sistema. Com agenda, vários
+  // eventos podem estar com inscrição aberta ao mesmo tempo — e abrir uma
+  // lista aqui colocava todos os outros em andamento, carimbando startedAt em
+  // evento que ninguém tocou. Abrir uma lista nova não decide nada sobre as
+  // outras; quem encerra inscrição de um evento é o botão daquele evento.
   const [window] = await db
     .insert(events)
     .values({

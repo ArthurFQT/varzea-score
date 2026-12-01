@@ -44,8 +44,9 @@ export function updateWindowDetails(windowId: string, input: Partial<OpenWindowI
   });
 }
 
-export function closeWindow(): Promise<void> {
-  return apiRequest<void>("/signups/window/close", { method: "POST" });
+/** Encerra a inscrição de um evento específico, não "a lista aberta". */
+export function closeWindow(windowId: string): Promise<SignupWindow | null> {
+  return apiRequest<SignupWindow | null>(`/signups/window/${windowId}/close`, { method: "POST" });
 }
 
 export function listSignups(windowId: string): Promise<SignupRow[]> {

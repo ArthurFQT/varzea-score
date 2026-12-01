@@ -203,7 +203,8 @@ export function useDrawFlow({ db, rateMany, confirm, prompt, navigateTo }: UseDr
 
   async function handleCloseSignupWindow() {
     try {
-      await signupApi.closeWindow();
+      if (!signupWindow) return;
+      await signupApi.closeWindow(signupWindow.id);
       setSignupWindow(null);
       setSignupStatus("Lista fechada.");
     } catch (error) {

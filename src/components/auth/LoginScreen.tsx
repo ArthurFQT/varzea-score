@@ -59,7 +59,11 @@ export function LoginScreen({ onBack }: LoginScreenProps) {
     };
   }, [mode]);
 
-  const isNewPlayer = claimablePlayers.length === 0 || playerKey === NOT_LISTED;
+  // Sem escolha feita, trata como jogador novo: o campo de Nome precisa
+  // aparecer. Antes ficava escondido e o cadastro ia com playerKey vazio, que
+  // o servidor recusa — e a mensagem caía no campo errado, dizendo que o
+  // problema era a senha.
+  const isNewPlayer = claimablePlayers.length === 0 || playerKey === NOT_LISTED || playerKey === "";
   const isRegister = mode === "register";
 
   function switchMode(next: Mode) {

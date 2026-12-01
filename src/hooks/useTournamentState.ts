@@ -170,7 +170,13 @@ export function useTournamentState({
       : tournament.teamIds.length < MAX_TOURNAMENT_TEAMS
         ? [...tournament.teamIds, teamId]
         : tournament.teamIds;
-    void persist({ ...tournament, teamIds: selected });
+
+    // O servidor exige o mínimo de times, então escolher o primeiro ou tirar
+    // o terceiro daria 400 e um alerta de erro no meio de uma seleção normal.
+    // Abaixo do mínimo a escolha vive só na tela; o banco recebe quando ela
+    // volta a ser um torneio possível.
+    setTournament((current) => ({ ...current, teamIds: selected }));
+    if (selected.length >= MIN_TOURNAMENT_TEAMS) void persist({ ...tournament, teamIds: selected });
   }
 
   function updateRule(
@@ -181,14 +187,44 @@ export function useTournamentState({
     void persist({ ...tournament, [rule]: value } as State);
   }
 
+  /**
+   * Quem entra num jogo de mata-mata.
+   *
+   * Semifinal cruza 1º×4º e 2º×3º, e a final recebe quem venceu cada uma. Com
+   * a lógica anterior as duas semifinais começavam com os mesmos dois times e
+   * a final ignorava quem tinha passado — no formato de final direta isso não
+   * aparecia, porque ali os dois primeiros são mesmo os finalistas.
+   */
+  function knockoutTeams(fixture: TournamentFixture): [string | undefined, string | undefined] {
+    if (fixture.stage === "group") return [fixture.homeTeamId, fixture.awayTeamId];
+
+    const hasSemis = fixtures.some((candidate) => candidate.stage === "semi");
+    if (fixture.stage === "semi") {
+      const [first, second, third, fourth] = standings;
+      return fixture.id === "semi-1"
+        ? [first?.team.id, fourth?.team.id]
+        : [second?.team.id, third?.team.id];
+    }
+
+    if (!hasSemis) return [finalParticipants[0]?.team.id, finalParticipants[1]?.team.id];
+
+    // Final com semifinal: entram os vencedores, e só depois de ambas terminarem.
+    const winnerOf = (semiId: string) => {
+      const match = matchesByFixture[semiId];
+      if (!match || match.status !== "finished") return undefined;
+      if (match.homeScore === match.awayScore) return match.penaltyWinnerTeamId ?? undefined;
+      return match.homeScore > match.awayScore ? match.homeTeamId : match.awayTeamId;
+    };
+    return [winnerOf("semi-1"), winnerOf("semi-2")];
+  }
+
   async function startFixture(fixture: TournamentFixture) {
     setActionError("");
-    // Semifinal e final só existem depois da classificação, então os times
-    // saem da tabela, não do chaveamento.
-    const seeded = fixture.stage === "group";
-    const homeTeamId = seeded ? fixture.homeTeamId : finalParticipants[0]?.team.id;
-    const awayTeamId = seeded ? fixture.awayTeamId : finalParticipants[1]?.team.id;
-    if (!homeTeamId || !awayTeamId || !drawEventId) return;
+    const [homeTeamId, awayTeamId] = knockoutTeams(fixture);
+    if (!homeTeamId || !awayTeamId || !drawEventId) {
+      if (fixture.stage !== "group") setActionError("Termine as semifinais antes de iniciar a final.");
+      return;
+    }
 
     try {
       const match = await onStartFixture(homeTeamId, awayTeamId, fixture.durationMinutes, tournament.goalLimit);

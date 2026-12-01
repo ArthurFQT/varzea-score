@@ -98,7 +98,7 @@ export function TournamentScreen({
         <SectionHeader
           icon={UsersRound}
           title="Times do torneio"
-          action={<span className="text-xs text-[var(--ink-soft)]">{t.selectedTeams.length}/4 selecionados</span>}
+          action={<span className="text-xs text-[var(--ink-soft)]">{t.selectedTeams.length}/{MAX_TOURNAMENT_TEAMS} selecionados</span>}
         />
         <div className="mt-3 space-y-2">
           {t.validTeams.map((team) => {

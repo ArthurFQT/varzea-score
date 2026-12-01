@@ -14,8 +14,8 @@ interface PasteStepProps {
   signupStatus: string;
   confirmedCount: number;
   onOpenSignupWindow: (input: OpenWindowInput) => void;
-  onUpdateSignupWindow: (input: Partial<OpenWindowInput>) => void;
-  onUpdateSignupWindowLimits: (lineLimit: number | null, goalkeeperLimit: number | null) => void;
+  onUpdateSignupWindow: (input: Partial<OpenWindowInput>) => Promise<void>;
+  onUpdateSignupWindowLimits: (lineLimit: number | null, goalkeeperLimit: number | null) => Promise<void>;
   onCloseSignupWindow: () => void;
   onRefreshSignups: () => void;
 }
