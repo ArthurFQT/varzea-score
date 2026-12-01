@@ -51,6 +51,29 @@ export function requireAuth(request: Request, _response: Response, next: NextFun
   next();
 }
 
+/**
+ * Diz se quem pede é admin, sem exigir sessão e sem responder 401.
+ *
+ * Serve a rota que é pública mas devolve menos para visitante — hoje o
+ * sorteio, cujo payload de admin carrega as estrelas dos jogadores. Um
+ * `requireAdmin` ali fecharia a página de resultados, e devolver o payload de
+ * admin para todo mundo era o vazamento.
+ *
+ * Sem cookie não consulta o banco: visitante anônimo, que é o caso comum da
+ * página pública, não paga nenhuma query a mais. Como `requireAdmin`, o papel
+ * vem do banco e não do JWT, então admin rebaixado perde na hora.
+ */
+export async function isAdminRequest(request: Request): Promise<boolean> {
+  const token = request.cookies?.[SESSION_COOKIE];
+  if (typeof token !== "string") return false;
+
+  const session = verifySession(token);
+  if (!session) return false;
+
+  const user = await findUserById(session.sub);
+  return user?.role === "admin";
+}
+
 export function requireAdmin(request: Request, response: Response, next: NextFunction) {
   requireAuth(request, response, async (error?: unknown) => {
     if (error) {

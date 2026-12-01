@@ -115,13 +115,25 @@ export async function listMatchesForDraw(drawEventId: string) {
   return rows.map((row) => detailsById.get(row.id)).filter(Boolean);
 }
 
+/**
+ * Partida que o UPDATE não encontrou.
+ *
+ * `returning()` devolve lista vazia para id inexistente, e seguir para
+ * `match.id` virava TypeError — ou seja, 500 "Internal server error" num caso
+ * que é só id errado. 404 é a resposta, e o cliente consegue distinguir.
+ */
+function requireUpdated<T>(match: T | undefined): T {
+  if (!match) throw Object.assign(new Error("Partida nao encontrada."), { statusCode: 404 });
+  return match;
+}
+
 export async function startMatch(matchId: string) {
   const [match] = await db
     .update(matches)
     .set({ status: "running", startedAt: sql`coalesce(${matches.startedAt}, now())` })
     .where(eq(matches.id, matchId))
     .returning();
-  return getMatchDetails(match.id);
+  return getMatchDetails(requireUpdated(match).id);
 }
 
 export async function finishMatch(matchId: string, input: FinishMatchInput = { finishReason: "manual" }) {
@@ -135,7 +147,7 @@ export async function finishMatch(matchId: string, input: FinishMatchInput = { f
     })
     .where(eq(matches.id, matchId))
     .returning();
-  return getMatchDetails(match.id);
+  return getMatchDetails(requireUpdated(match).id);
 }
 
 export async function addExtraTime(matchId: string, minutes: number) {
@@ -144,7 +156,7 @@ export async function addExtraTime(matchId: string, minutes: number) {
     .set({ ruleLimit: sql`${matches.ruleLimit} + ${minutes}` })
     .where(eq(matches.id, matchId))
     .returning();
-  return getMatchDetails(match.id);
+  return getMatchDetails(requireUpdated(match).id);
 }
 
 export async function addGoal(matchId: string, input: AddGoalInput) {

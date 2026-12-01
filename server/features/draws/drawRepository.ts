@@ -82,7 +82,7 @@ export async function listDraws(limit = 60) {
  * `getCurrentDrawIdForEvent`; aqui ficou apenas o fallback de quem ainda não
  * escolheu um, e os sorteios legados, que nasceram sem evento.
  */
-export async function getLatestDraw() {
+export async function getLatestDraw(options: DrawDetailOptions) {
   const drawRows = await db.execute<{ id: string }>(sql`
     select id
     from draw_events
@@ -92,14 +92,39 @@ export async function getLatestDraw() {
   const drawEventId = drawRows.rows[0]?.id;
   if (!drawEventId) return null;
 
-  return getDrawDetailById(drawEventId);
+  return getDrawDetailById(drawEventId, options);
 }
 
-export async function getDrawById(drawEventId: string) {
-  return getDrawDetailById(drawEventId);
+export async function getDrawById(drawEventId: string, options: DrawDetailOptions) {
+  return getDrawDetailById(drawEventId, options);
 }
 
-async function getDrawDetailById(drawEventId: string) {
+/**
+ * Quem pode ver a nota dos jogadores no sorteio.
+ *
+ * A estrela é dado de organizador: o app a esconde do elenco, do perfil e da
+ * etapa de cadastro ("nunca estrelas", em três rotas). Mas `/api/draws` é
+ * pública de propósito — é ela que alimenta `/resultados` sem login —, e o
+ * payload vinha com `p.stars` de cada jogador e o `total_stars` de cada time.
+ * A tela não desenhava nada disso, então nada aparecia errado; bastava um
+ * `curl /api/draws/current` para ler a nota de todo mundo.
+ *
+ * Fechar a rota não serve: ela precisa continuar aberta. Zerar o campo para
+ * todos também não — o admin carrega um sorteio salvo direto no editor de
+ * times, e `toPayloadTeam` manda essas notas de volta no próximo salvamento
+ * (`stars: player.stars ?? 1`), que num payload sem nota rebaixaria o elenco
+ * inteiro para uma estrela. Então o recorte é por papel.
+ *
+ * Mantém a chave presente, com `stars: null` e `totalStars: 0`, em vez de
+ * omitir: `RatedPlayer.stars` já é `Stars | null` no front, e o contrato
+ * segue total para quem consome os dois recortes.
+ */
+interface DrawDetailOptions {
+  /** Só admin recebe as notas; ver a nota do comentário acima. */
+  includeRatings: boolean;
+}
+
+async function getDrawDetailById(drawEventId: string, { includeRatings }: DrawDetailOptions) {
   const rows = await db.execute<SavedTeamPlayerRow>(sql`
     select
       d.title as draw_title,
@@ -146,7 +171,7 @@ async function getDrawDetailById(drawEventId: string) {
         id: row.team_id,
         name: row.team_name,
         captainPlayerKey: row.captain_player_key,
-        totalStars: row.total_stars,
+        totalStars: includeRatings ? row.total_stars : 0,
         order: row.team_order,
         color: row.team_color,
         clubId: row.team_club_id,
@@ -161,7 +186,7 @@ async function getDrawDetailById(drawEventId: string) {
       id: row.player_key,
       key: row.player_key,
       name: row.player_name,
-      stars: row.player_stars,
+      stars: includeRatings ? row.player_stars : null,
       isPago: true,
       hasCheck: true,
       include: true,

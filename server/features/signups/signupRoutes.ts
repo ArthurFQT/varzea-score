@@ -73,28 +73,29 @@ signupRoutes.patch("/window/:windowId", requireAdmin, async (request, response, 
 signupRoutes.post("/window/:windowId/close", requireAdmin, async (request, response, next) => {
   try {
     const { windowId } = uuidParams("windowId").parse(request.params);
-    response.json(await toWindowPayload(await closeSignupWindow(windowId)));
-  } catch (error) {
-    next(error);
-  }
-});
-
-signupRoutes.post("/window/close", requireAdmin, async (_request, response, next) => {
-  try {
-    const current = await getOpenSignupWindow();
-    if (!current) {
-      response.status(404).json({ error: "No open signup window" });
+    const window = await closeSignupWindow(windowId);
+    if (!window) {
+      response.status(404).json({ error: "Signup window not found" });
       return;
     }
-
-    response.json(await closeSignupWindow(current.id));
+    response.json(await toWindowPayload(window));
   } catch (error) {
     next(error);
   }
 });
 
-/** Monta o recorte que a tela consome: limites do evento mais a contagem de vagas. */
-async function toWindowPayload(window: Awaited<ReturnType<typeof getOpenSignupWindow>>) {
+/**
+ * Monta o recorte que a tela consome: limites do evento mais a contagem de vagas.
+ *
+ * O parâmetro é estrutural, e não a linha inteira do Drizzle, porque as
+ * origens são duas: a consulta do evento e o retorno de `updateEventStatus`.
+ */
+type WindowSource = Pick<
+  NonNullable<Awaited<ReturnType<typeof getOpenSignupWindow>>>,
+  "id" | "title" | "status" | "lineLimit" | "goalkeeperLimit" | "eventType" | "scheduledAt" | "formatNotes"
+>;
+
+async function toWindowPayload(window: WindowSource | null) {
   if (!window) return null;
   return {
     id: window.id,

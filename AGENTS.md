@@ -117,8 +117,12 @@ Done and merged into `v2`:
 
 ## Known Issues
 
-- Vercel's build type-checks `api/` with the root `tsconfig.json`, which has `"files": []` and never sees `server/types/express.d.ts`. That logs 13 type errors per build. They are not fatal today (esbuild strips types and the build completes), and `npm run build` is clean locally because `build:api` uses `tsconfig.server.json`.
 - `calculateTournamentStandings` breaks ties by head-to-head only for a group of exactly two teams (`src/utils/tournament.ts:102`). Three teams level on points, goal difference and goals scored all share the same position even when they played each other. Pinned by a test so the behaviour is deliberate, not a surprise; revisit when Stage 6 generalises the format.
+
+## Verification
+
+- `.github/workflows/verificar.yml` runs build, lint and test on every push to `main`/`v2` and on every PR. The Definition of Done below is what it checks, so a red PR is a PR that misses the bar — it is not a separate opinion about the code.
+- The augmentation of `request.user` lives in `server/types/express.ts`, a module imported by `app.ts`, not in a `.d.ts`. A `.d.ts` only compiles when the tsconfig in use includes it, and Vercel type-checks `api/` with the root `tsconfig.json` (`"files": []`), which never did — it logged 11 `TS2339` errors per build. Keep it a module, keep the import in `app.ts`, and any config that reaches the server gets the type.
 
 ## Definition of Done
 

@@ -1,6 +1,9 @@
 import cookieParser from "cookie-parser";
 import express from "express";
 import path from "node:path";
+// Augmentation de `request.user`. Import de efeito: é o que garante que ela
+// valha mesmo quando o tsconfig em uso não inclui `server/types/`.
+import "./types/express.js";
 import { requireAdmin } from "./features/auth/authMiddleware.js";
 import { authRoutes } from "./features/auth/authRoutes.js";
 import { clubRoutes } from "./features/clubs/clubRoutes.js";
